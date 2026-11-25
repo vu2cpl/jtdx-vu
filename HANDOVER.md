@@ -1,6 +1,6 @@
 # HANDOVER — JTDX-VU
 
-Last updated: 2026-11-21
+Last updated: 2026-11-25
 
 ## Current state
 
@@ -283,6 +283,32 @@ Last updated: 2026-11-21
   `spctl -a -vv -t exec` → "Notarized Developer ID".
 
 ## What changed
+
+### 2026-11-25 — IH9 / IG9 / IT9 and the other '*' areas count as their DXCC entity (for the next build)
+
+Manoj: IH9YMC decodes were coloured **new DXCC**; *"african italy is not a
+seperate dxcc"*. Right: in cty.dat a `*` before the master prefix marks a
+CQ/WAE-only entity. `big/cty.csv` gives African Italy (`*IG9`) and Sicily
+(`*IT9`) DXCC **248, the same as Italy**. Stock JTDX loaded the six `*`
+entities (4U1V, GM/s, IG9, IT9, JW/b, TA1) as separate countries, so a QSO
+with Italy never covered IH9. His only "African Italy" QSO in Club Log
+(IH9/OK6RA 2019 CW) is unconfirmed, so with Confirmed only it looked like an
+ATNO. (I first told him the flag was right; it was not.)
+
+- **Fix:** `CountryDat::load` maps each `*` entity to its DXCC parent
+  (IG9, IT9 -> I; 4U1V -> OE; GM/s -> GM; JW/b -> JW; TA1 -> TA). Its
+  entries get the parent's prefix and name, but keep their own continent
+  and CQ/ITU zones, so zone status and directed CQ still see IH9 as AF,
+  CQ 33. An unknown `*` entity stays as cty.dat has it. The DXCC worked
+  key is now `ADIF::dxccKey` = prefix + name, without the continent (it was
+  continent,prefix,name), so IH9 (AF) and Italy (EU), or TA1 (EU) and
+  Turkey (AS), share one key. Decodes now show "Italy" for IH9.
+- **Tested:** `tools/dxcc_modegroup_test.cpp` now has 31 checks (IH9, IG9 and IT9 are
+  Italy, 4U1V is Austria, TA1 is Turkey, Svalbard stays itself, IH9 keeps
+  AF/33/37, a confirmed Italy QSO covers IH9 but not a new band), all pass.
+  Against his real Club Log export (TCI FLEX HF, Confirmed only), IH9YMC
+  is now worked and confirmed, 40m included. Built locally; not yet
+  installed or tried on air.
 
 ### 2026-11-21 — Halt and queue: the station's RR73/73 calls him, RR73/73 marker off too (ZF2OO)
 

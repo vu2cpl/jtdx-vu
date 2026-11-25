@@ -56,6 +56,11 @@ class ADIF
         // them: "CW", "PHONE" (SSB/AM/FM and digital voice) or "DATA"
         // (everything else: FT8, FT4, RTTY, PSK, JTTY ...); "" for no mode
         static QString dxccModeGroup(QString const& mode);
+        // JTDX-VU: the worked-status key of a CountryDat::find() result
+        // ("continent,prefix,name,cqz,ituz" split on ','): prefix + name,
+        // without the continent, so the CQ/WAE-only parts of one DXCC entity
+        // (IG9/IH9 in Africa, Italy in Europe) count as that one entity
+        static QString dxccKey(QStringList const& items);
 
     private:
         struct QSO

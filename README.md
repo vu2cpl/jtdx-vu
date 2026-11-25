@@ -483,6 +483,11 @@ or Pi 5 is recommended.
   RTTY QSO covers FT8 (since the next release; up to v0.7.6 it compared
   the mode name, and called FT8 new after an RTTY QSO). The decode
   colour "New DXCC on Mode" and AutoSeq's ranking use the same groups.
+  CQ/WAE-only areas count as their DXCC entity (since the next release):
+  IG9/IH9 (Lampedusa, Pantelleria) and IT9 (Sicily) are Italy, 4U1V is
+  Austria, GM/s Shetland is Scotland, JW/b Bear Island is Svalbard and TA1
+  is Turkey, as for Club Log and LoTW. Up to v0.7.6 each was its own
+  country, so IH9 showed as a new DXCC after Italy was worked.
   Alerts go to macOS notifications and/or Telegram,
   with a per-call/band cooldown (5–60 min).
   - The Club Log app password and the Telegram bot token are stored in

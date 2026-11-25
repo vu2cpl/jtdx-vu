@@ -49,7 +49,9 @@ namespace
     // Mongolia: SSB only, confirmed
     "<CALL:5>JT1CO<QSO_DATE:8>20200101<TIME_ON:4>1000<BAND:3>20M<MODE:3>SSB<LOTW_QSL_RCVD:1>Y<EOR>\n"
     // Chad: FT4 (MFSK + SUBMODE), confirmed
-    "<CALL:5>TT8XX<QSO_DATE:8>20240101<TIME_ON:4>1000<BAND:3>15M<MODE:4>MFSK<SUBMODE:3>FT4<LOTW_QSL_RCVD:1>Y<EOR>\n";
+    "<CALL:5>TT8XX<QSO_DATE:8>20240101<TIME_ON:4>1000<BAND:3>15M<MODE:4>MFSK<SUBMODE:3>FT4<LOTW_QSL_RCVD:1>Y<EOR>\n"
+    // Italy: one confirmed QSO with the mainland
+    "<CALL:5>I2XYZ<QSO_DATE:8>20220101<TIME_ON:4>1000<BAND:3>20M<MODE:3>FT8<LOTW_QSL_RCVD:1>Y<EOR>\n";
 }
 
 int main (int argc, char * argv[])
@@ -81,13 +83,25 @@ int main (int argc, char * argv[])
   countries.init (argv[1], "");
   countries.load ();
   auto entity = [&] (char const * call) {
-    auto const c = countries.find (call).split (',');
-    return c.size () < 3 ? QString {} : c[0] + ',' + c[1] + ',' + c[2];
+    return ADIF::dxccKey (countries.find (call).split (','));
   };
   auto const cameroon = entity ("TJ1GD");
   auto const mongolia = entity ("JT1CO");
   auto const chad = entity ("TT8XX");
   check (!cameroon.isEmpty () && !mongolia.isEmpty () && !chad.isEmpty (), "cty.dat resolves the test calls");
+
+  // CQ/WAE-only '*' entities are part of their DXCC parent (IH9 is Italy)
+  check (entity ("IH9YMC") == entity ("I2XYZ"), "IH9YMC (Pantelleria) is DXCC Italy");
+  check (entity ("IG9A") == entity ("I2XYZ"), "IG9 (Lampedusa) is DXCC Italy");
+  check (entity ("IT9ABC") == entity ("I2XYZ"), "IT9 (Sicily) is DXCC Italy");
+  check (entity ("4U1VIC") == entity ("OE1ABC"), "4U1V is DXCC Austria");
+  check (entity ("TA1ABC") == entity ("TA2ABC"), "TA1 is DXCC Turkey");
+  check (entity ("JW/LA1ABC") != entity ("I2XYZ") && !entity ("JW/LA1ABC").isEmpty (), "Svalbard stays Svalbard");
+  {
+    auto const ih9 = countries.find ("IH9YMC").split (',');
+    check (ih9.size () == 5 && ih9[0] == "AF" && ih9[3] == "33" && ih9[4] == "37",
+           "IH9 keeps its own continent (AF) and zones (CQ 33, ITU 37)");
+  }
 
   // Club Log with "Confirmed only" ticked: the unconfirmed TJ1GD FT8 is skipped
   ADIF adif;
@@ -105,6 +119,8 @@ int main (int argc, char * argv[])
   check (!adif.matchCountryModeGroup (mongolia, "CW"), "Mongolia, SSB only: CW is still a new mode");
   check (adif.matchCountryModeGroup (chad, "FT8"), "Chad: FT4 (MFSK submode) covers FT8");
   check (adif.matchCountryModeGroup (mongolia, ""), "no mode: nothing to flag");
+  check (adif.matchCountry (entity ("IH9YMC"), "", ""), "confirmed Italy QSO: IH9YMC is not a new DXCC");
+  check (!adif.matchCountry (entity ("IH9YMC"), "40m", ""), "IH9YMC on 40m is still a new band (Italy only on 20m)");
 
   // all QSOs: the unconfirmed TJ1GD FT8 counts as well
   ADIF all;

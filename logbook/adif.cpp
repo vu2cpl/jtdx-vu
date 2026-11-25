@@ -164,11 +164,11 @@ void ADIF::_loadFile(const QString filename, const QString mycall, const QString
                     QString country = counts_for_status ? _countries.find(q.call) : QString {};
                     if (!country.isEmpty ()) { //  country was found
                         QStringList items = country.split(',');
-                        _countriesWorked.insert(items[0]+','+items[1]+','+items[2], _countriesWorked.value(items[0]+','+items[1]+','+items[2],0)+1);
-                        _countriesbandWorked.insert(items[0]+','+items[1]+','+items[2]+q.band, _countriesWorked.value(items[0]+','+items[1]+','+items[2]+q.band,0)+1);
-                        _countriesmodeWorked.insert(items[0]+','+items[1]+','+items[2]+q.mode, _countriesWorked.value(items[0]+','+items[1]+','+items[2]+q.mode,0)+1);
-                        _countriesmodegroupWorked.insert(items[0]+','+items[1]+','+items[2]+'|'+dxccModeGroup(q.mode), 1);
-                        _countriesbandmodeWorked.insert(items[0]+','+items[1]+','+items[2]+q.band+q.mode, _countriesWorked.value(items[0]+','+items[1]+','+items[2]+q.band+q.mode,0)+1);
+                        _countriesWorked.insert(dxccKey(items), _countriesWorked.value(dxccKey(items),0)+1);
+                        _countriesbandWorked.insert(dxccKey(items)+q.band, _countriesWorked.value(dxccKey(items)+q.band,0)+1);
+                        _countriesmodeWorked.insert(dxccKey(items)+q.mode, _countriesWorked.value(dxccKey(items)+q.mode,0)+1);
+                        _countriesmodegroupWorked.insert(dxccKey(items)+'|'+dxccModeGroup(q.mode), 1);
+                        _countriesbandmodeWorked.insert(dxccKey(items)+q.band+q.mode, _countriesWorked.value(dxccKey(items)+q.band+q.mode,0)+1);
                         _cqzWorked.insert(items[3],_cqzWorked.value(items[3],0)+1);
                         _cqzbandWorked.insert(items[3]+q.band,_cqzbandWorked.value(items[3]+q.band,0)+1);
                         _cqzmodeWorked.insert(items[3]+q.mode,_cqzmodeWorked.value(items[3]+q.mode,0)+1);
@@ -238,11 +238,11 @@ void ADIF::add(const QString call, const QString band, const QString mode, const
     QString country = _countries.find(q.call);
     if (!country.isEmpty ()) {
         QStringList items = country.split(',');
-        _countriesWorked.insert(items[0]+','+items[1]+','+items[2], _countriesWorked.value(items[0]+','+items[1]+','+items[2],0)+1);
-        _countriesbandWorked.insert(items[0]+','+items[1]+','+items[2]+q.band, _countriesWorked.value(items[0]+','+items[1]+','+items[2]+q.band,0)+1);
-        _countriesmodeWorked.insert(items[0]+','+items[1]+','+items[2]+q.mode, _countriesWorked.value(items[0]+','+items[1]+','+items[2]+q.mode,0)+1);
-        _countriesmodegroupWorked.insert(items[0]+','+items[1]+','+items[2]+'|'+dxccModeGroup(q.mode), 1);
-        _countriesbandmodeWorked.insert(items[0]+','+items[1]+','+items[2]+q.band+q.mode, _countriesWorked.value(items[0]+','+items[1]+','+items[2]+q.band+q.mode,0)+1);
+        _countriesWorked.insert(dxccKey(items), _countriesWorked.value(dxccKey(items),0)+1);
+        _countriesbandWorked.insert(dxccKey(items)+q.band, _countriesWorked.value(dxccKey(items)+q.band,0)+1);
+        _countriesmodeWorked.insert(dxccKey(items)+q.mode, _countriesWorked.value(dxccKey(items)+q.mode,0)+1);
+        _countriesmodegroupWorked.insert(dxccKey(items)+'|'+dxccModeGroup(q.mode), 1);
+        _countriesbandmodeWorked.insert(dxccKey(items)+q.band+q.mode, _countriesWorked.value(dxccKey(items)+q.band+q.mode,0)+1);
         _cqzWorked.insert(items[3],_cqzWorked.value(items[3],0)+1);
         _cqzbandWorked.insert(items[3]+q.band,_cqzbandWorked.value(items[3]+q.band,0)+1);
         _cqzmodeWorked.insert(items[3]+q.mode,_cqzmodeWorked.value(items[3]+q.mode,0)+1);
@@ -335,6 +335,11 @@ bool ADIF::matchCountry(const QString countryName, const QString band, const QSt
     else if (band.isEmpty ()) return _countriesmodeWorked.value(countryName+mode,0) > 0;
     else if (mode.isEmpty ()) return _countriesbandWorked.value(countryName+band,0) > 0;
     else return _countriesbandmodeWorked.value(countryName+band+mode,0) > 0;
+}
+
+QString ADIF::dxccKey(QStringList const& items)
+{
+    return items.size () < 3 ? QString {} : items[1]+','+items[2];
 }
 
 // JTDX-VU: DXCC "per mode" asks about the award's mode groups, not mode

@@ -548,6 +548,30 @@ void CountryDat::load()
        }
     inputFile.close();
     }
+    // JTDX-VU: cty.dat marks CQ/WAE-only entities with '*' before the master
+    // prefix. They are not DXCC entities: for DXCC, Club Log and LoTW they
+    // belong to a parent (IG9/IH9 African Italy and IT9 Sicily are Italy).
+    // Load them under the parent's prefix and name, keeping their own zones
+    // and continent, so a QSO with Italy covers IH9 and IH9 is not shown as
+    // a new DXCC. An unknown '*' entity stays as cty.dat has it.
+    {
+        static QHash<QString, QString> const parent_of {
+            {"*4U1V", "OE"}, {"*GM/S", "GM"}, {"*IG9", "I"},
+            {"*IT9", "I"}, {"*JW/B", "JW"}, {"*TA1", "TA"}};
+        QHash<QString, QString> parent_name;   // master prefix -> "prefix,name"
+        for (auto it = _data.cbegin (); it != _data.cend (); ++it) {
+            auto const items = it.value ().split (',');
+            if (items.size () > 2 && !items[1].startsWith ('*') && parent_of.key (items[1]).size ())
+                parent_name.insert (items[1], items[1] + ',' + items[2]);
+        }
+        for (auto it = _data.begin (); it != _data.end (); ++it) {
+            auto items = it.value ().split (',');
+            if (items.size () < 5 || !items[1].startsWith ('*')) continue;
+            auto const parent = parent_name.value (parent_of.value (items[1]));
+            if (parent.isEmpty ()) continue;
+            it.value () = items[0] + ',' + parent + ',' + items[3] + ',' + items[4];
+        }
+    }
     _data2.clear();
   
     QFile inputFile2(_filename2);

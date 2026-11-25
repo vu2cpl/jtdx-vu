@@ -138,7 +138,7 @@ void LogBook::matchDXCC(/*in*/const QString call,
         }
         if (!countryName.isEmpty () && countryName.left(5) != "  ,?,") { //  is there, do checks
             QStringList items = countryName.split(',');
-            QString country = items[0]+','+items[1]+','+items[2];
+            QString country = ADIF::dxccKey(items);
             WorkedBefore = _log.matchCountry(country, "", "");
             if (!WorkedBefore) {
                 WorkedBeforeBandMode = false;
@@ -166,7 +166,7 @@ void LogBook::matchDXCCModeGroup(/*in*/const QString call,
     }
     if (!countryName.isEmpty () && countryName.left(5) != "  ,?,") {
         QStringList items = countryName.split(',');
-        QString country = items[0]+','+items[1]+','+items[2];
+        QString country = ADIF::dxccKey(items);
         WorkedBefore = _log.matchCountry(country, "", "");
         WorkedBeforeMode = WorkedBefore && _log.matchCountryModeGroup(country, mode);
     } else {
