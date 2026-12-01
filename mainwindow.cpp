@@ -8554,9 +8554,11 @@ void MainWindow::transmitDisplay (bool transmitting)
 }
 
 // Takes a decoded message line and sets it up for reply
-void MainWindow::replyToUDP (QTime time, qint32 snr, float delta_time, quint32 delta_frequency, QString const& mode, QString const& message_text
+void MainWindow::replyToUDP (QTime time, qint32 snr, float delta_time, quint32 delta_frequency, QString const& mode_in, QString const& message_text
 							, bool /*low_confidence*/, quint8 /*modifiers*/)
 {
+  // JTDX-VU: postDecode sends FT2 decodes with mode "FT2"; the decoded line itself has ':'
+  QString const mode = (mode_in == "FT2") ? QString {":"} : mode_in;
   if(m_config.write_decoded_debug()) writeToALLTXT("UDP Reply request received: " + message_text);
   if (!m_config.accept_udp_requests ()) { if(m_config.write_decoded_debug()) writeToALLTXT("UDP Reply request ignored: UDP accept option disabled"); return; }
 
@@ -8665,10 +8667,13 @@ void MainWindow::postDecode (bool is_new, QString const& message)
   if (parts.size () >= 5) {
       auto has_seconds = parts[0].size () > 4;
       bool low_confidence=(QChar {'*'} == decode.mid (has_seconds ? 23 + 24 : 21 + 24, 1)) || (QChar {'^'} == decode.mid (has_seconds ? 23 + 24 : 21 + 24, 1));
+      // JTDX-VU: FT2 lines carry FT4's ':' marker, which UDP clients read as FT4.
+      // Send the mode name instead, as MSHV does; replyToUDP maps it back.
+      QString const udp_mode = (parts[4] == ":" && m_mode == "FT2") ? QString {"FT2"} : parts[4];
       m_messageClient->decode (is_new
                                , QTime::fromString (parts[0], has_seconds ? "hhmmss" : "hhmm")
                                , parts[1].toInt ()
-                               , parts[2].toFloat (), parts[3].toUInt (), parts[4]
+                               , parts[2].toFloat (), parts[3].toUInt (), udp_mode
                                , decode.mid (has_seconds ? 23 : 21, 23)
                                , low_confidence
                                , m_diskData);

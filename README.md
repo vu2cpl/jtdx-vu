@@ -578,6 +578,9 @@ or Pi 5 is recommended.
   keeps a call pair across short quiet spells and accepts decodes by MSHV's
   own rule; at -15 dB that roughly doubled the decodes (25 -> 47 of 120,
   MSHV 61), with no false AP7 decodes.
+  Over UDP, FT2 decodes carry the mode `FT2`, as MSHV sends them (until
+  v0.7.6 they carried FT4's `:` marker, so logging programs took them for
+  FT4; issue #10).
 
 ## Build on other platforms
 

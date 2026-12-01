@@ -1,6 +1,6 @@
 # HANDOVER — JTDX-VU
 
-Last updated: 2026-11-25
+Last updated: 2026-12-02
 
 ## Current state
 
@@ -283,6 +283,23 @@ Last updated: 2026-11-25
   `spctl -a -vv -t exec` → "Notarized Developer ID".
 
 ## What changed
+
+### 2026-12-02 — FT2 decodes go out over UDP as "FT2", not as FT4 (issue #10, for the next build)
+
+SM3ULU (issue #10): FT2 decodes from the primary UDP server arrive as FT4.
+Right: the FT2 decoder writes its lines with FT4's `:` marker
+(`lib/decoder.f90`, `ft2_decoded`), and `postDecode` sent that marker as
+the mode field of the UDP Decode message, which clients map to FT4. The
+Status message already sent `FT2`. MSHV sends the full mode name in the
+Decode mode field (`radionetw.cpp`, `decode_TXT(..., s_mode, ...)`).
+
+- **Fix:** `postDecode` sends `FT2` in place of `:` while the mode is FT2.
+  `replyToUDP` maps an incoming `FT2` back to `:`, because it rebuilds the
+  decoded line from the Reply's fields to find it in Band Activity;
+  without that, clicking an FT2 decode in JTAlert / GridTracker would do
+  nothing. The decoder marker itself stays `:` (parsing, colouring and
+  AutoSeq test for it in many places).
+- **Tested:** builds. Not yet tried with FT2 decodes and a UDP client.
 
 ### 2026-11-25 — IH9 / IG9 / IT9 and the other '*' areas count as their DXCC entity (for the next build)
 
@@ -4592,6 +4609,13 @@ must carry it. Text entry, Send, F1–F8 templates. Then credits/README.
 
 ## Open items
 
+- [ ] **Issue #10 (SM3ULU): FT2 decodes sent as FT4 over UDP.** Fixed 2026-12-02
+      (decodes now carry `FT2`, replies map it back). Try with FT2 decodes + a UDP
+      client (JTAlert / GridTracker / message_aggregator), incl. a Reply click; then
+      reply on the issue and close it once SM3ULU confirms.
+- [ ] **Issue #9 (VU2OY): SmartSDR for Mac TCI.** Connection works (his correction,
+      2026-11-24); RX audio arrives at ~73 % of real time, measured with his own
+      client, so it looks like SmartSDR's side. Waiting on his SmartSDR check.
 - [ ] **After v0.7.6 (2026-11-16):** still to try on air: India crossband (Misc
       menu, needs Split), Ignore CALL, no repeat logging, the Flex key-up fix on the
       FLEX-6600 (watch `flex_trace.txt` for "xmit 1 not confirmed"), both queue items.
