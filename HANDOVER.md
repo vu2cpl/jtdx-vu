@@ -293,6 +293,28 @@ Last updated: 2026-12-02
 
 ## What changed
 
+### 2026-12-02 — Fade halt keeps Tx on when others call us (for the next build)
+
+On air (rc5-priv, 30 m CQ run, 16:42–16:44 UTC) SN6P called, decoded only by
+rx-hub's 24DXUB; AutoSeq answered him twice, he wasn't decoded again, and the
+fade halt stopped Tx at 16:43:45 while SV3ALC was still sending us R-14
+(also remote only). Manoj had to double-click SV3ALC.
+
+- `fadeCheck` (mainwindow.cpp): `m_callerHeard` is set in the decode loop for
+  any decode to our call from someone other than the DX; it builds up into
+  `m_callersWhileMissed` over the missed Rx periods. If set when the DX is
+  declared faded, he is queued and `clearDX`'d as before but **Tx is not
+  halted** and no "Waiting CALL" button; `process_Auto` (run right after)
+  answers a caller. No callers: halt as before.
+- Private repo: remote (rx-hub) decodes to us count as callers too.
+- Test (fake TCI, `SCHED=0:cq,4:caller`, caller.wav = ft8sim
+  `VU2CPL K2XYZ FN20`): SP9IMY called twice, faded at 16:51:13, K2XYZ
+  answered with `K2XYZ VU2CPL -14` in the next Tx period; when K2XYZ went
+  silent too (no callers) it halted as before.
+- Open question for Manoj: should the fade halt apply at all when the DX
+  answered our CQ (a CQ run)? Stock AutoSeq's answer counters already drop
+  a silent caller and go back to CQ.
+
 ### 2026-12-02 — 0.7.7-rc4 for KK4CDK (test build)
 
 Manoj: "make an rc, draft a mail to miguel". `Versions.cmake` 0.7.7-rc1 ->
@@ -4776,6 +4798,7 @@ must carry it. Text entry, Send, F1–F8 templates. Then credits/README.
       since then always on, resume follows "Halt TX if operator I called
       answered to other operator". Passed on the fake TCI band; to try on air.
       rc5 (no tick) mailed to Miguel 2026-12-02; waiting on his report.
+      Since rc5: Tx stays on when others call during the fade (next build).
 - [ ] **Flex copies 3-4 TX relay** (2026-12-02): built, passes on the fake 6700
       (`STATION_TX=2`); to try on the 6600 with three copies, then in the rc for Miguel.
 - [ ] **Flex copies 3-4 in VITA-49 mode have no TX audio** (superseded by the relay above if it works on air) on a real FLEX-6700

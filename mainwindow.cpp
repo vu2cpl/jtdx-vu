@@ -3685,6 +3685,7 @@ void MainWindow::decode()                                       //decode()
   m_reply_CQ73 = false;
   m_queueHeard.clear ();
   m_dxHeard = false;
+  m_callerHeard = false;
   ui->DecodeButton->setChecked (true);
   if(!m_manualDecode) { m_processAuto_done = false; m_callFirst73 = false; }
   m_used_freq = 0;
@@ -4013,25 +4014,43 @@ void MainWindow::queuePickHeard ()
 // of him (if he is working someone else, only with "Halt TX if operator I
 // called answered to other operator" off).  His AutoSeq history is kept, as for Halt
 // and queue, so his report or RR73 to us still counts if he comes back.
+// If other stations called us during those periods, Tx is not stopped: he is
+// queued the same way and AutoSeq answers a caller (Manoj, 2026-12-02).
 void MainWindow::fadeCheck ()
 {
   auto const base = m_hisCall.isEmpty () ? QString {} : Radio::base_callsign (m_hisCall);
-  if (base != m_dxMissedCall) { m_dxMissedCall = base; m_dxMissed = 0; }
+  if (base != m_dxMissedCall) { m_dxMissedCall = base; m_dxMissed = 0; m_callersWhileMissed = false; }
   if (!m_autoseq || m_houndMode || m_mode == "JTTY" || base.isEmpty ()
       || !m_enableTx || !m_curMsgTx.startsWith (m_hisCall + " ")) {
     m_dxMissed = 0;
+    m_callersWhileMissed = false;
     return;
   }
-  if (m_dxHeard) { m_dxMissed = 0; return; }
+  if (m_dxHeard) { m_dxMissed = 0; m_callersWhileMissed = false; return; }
   // only our Rx periods count (the same test process_Auto uses for "the
   // period just decoded was the other station's")
   auto const ms = m_msDecStarted % 86400000;
   auto const secs = round (ms / 1000.0) + 1;
   int const nmod = fmod (double (secs), 2.0 * m_TRperiod);
   if (m_txFirst == (nmod != 0)) return;
+  if (m_callerHeard) m_callersWhileMissed = true;
   if (++m_dxMissed < kFadePeriods) return;
   m_dxMissed = 0;
   auto const call = m_hisCall;
+  if (m_callersWhileMissed) {
+    // others are calling us: don't stop. Queue him and clear the DX call, so
+    // AutoSeq (process_Auto, right after this) answers a caller; the queue
+    // calls him again when he is decoded and we are free
+    m_callersWhileMissed = false;
+    clearDX (" cleared, " + call + " faded out, queued, answering callers");   // keeps his AutoSeq history
+    if (!m_queue.contains (call)) m_queue << call;
+    m_queueWait.remove (base);
+    queueChanged ();
+    showStatusMessage (tr ("%1 not decoded for %2 Rx periods: queued, answering the stations calling you")
+                       .arg (call).arg (kFadePeriods), 30000);
+    if (m_config.write_decoded_debug ()) writeToALLTXT ("Fade: " + call + " not decoded, queued, callers answered");
+    return;
+  }
   m_haltKeepHistory = true;
   haltTx ("halted, " + call + " faded out, queued ");
   m_haltKeepHistory = false;
@@ -4599,6 +4618,10 @@ void MainWindow::readFromStdout()                             //readFromStdout
       if (!decodedtext.isDebug () && !deCall.isEmpty () && !m_hisCall.isEmpty ()
           && Radio::base_callsign (deCall) == Radio::base_callsign (m_hisCall))
         m_dxHeard = true;   // JTDX-VU: fadeCheck
+      if (!decodedtext.isDebug () && mycallinmsg && !deCall.isEmpty ()
+          && Radio::base_callsign (deCall) != m_baseCall
+          && (m_hisCall.isEmpty () || Radio::base_callsign (deCall) != Radio::base_callsign (m_hisCall)))
+        m_callerHeard = true;   // JTDX-VU: fadeCheck - someone else calls us
       if (!deCall.isEmpty() && !m_reply_me && Radio::base_callsign (deCall) == Radio::base_callsign (m_hisCall)) {
           if (mycallinmsg) {
              m_reply_me = true;

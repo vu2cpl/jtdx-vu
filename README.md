@@ -252,6 +252,8 @@ or Pi 5 is recommended.
   RR73/73. A report or RR73 he sends you meanwhile is still answered.
   The same setting also keeps a plain-queued station from being picked
   while he works someone else.
+  If other stations called you during those 2 periods, Tx does not stop:
+  he is queued the same way and AutoSeq answers a caller.
 - **160m crossband with India** (since v0.7.6): **Misc >
   Crossband 160m operation with India**, beside stock JTDX's Japan and
   Korea options. On FT8, a station outside India on dial **1.808**

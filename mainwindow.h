@@ -613,6 +613,8 @@ private:
   bool m_haltKeepHistory {false}; // JTDX-VU: Halt and queue keeps his AutoSeq history (he may call back)
   bool m_dxHeard {false};         // JTDX-VU: the DX call was decoded in this decode
   int m_dxMissed {0};             // JTDX-VU: our Rx periods in a row without a decode of m_dxMissedCall
+  bool m_callerHeard {false};     // JTDX-VU: someone else called us in this decode (fadeCheck)
+  bool m_callersWhileMissed {false}; // JTDX-VU: someone else called us during the missed periods
   QString m_dxMissedCall;
   QString m_fadeWaitCall;         // JTDX-VU: station halted and queued by fadeCheck: Enable Tx shows "Waiting CALL"
   QString m_enableTxText;         // JTDX-VU: the Enable Tx button's own text, put back after "Waiting CALL"
