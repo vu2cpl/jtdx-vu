@@ -4770,7 +4770,7 @@ must carry it. Text entry, Send, F1–F8 templates. Then credits/README.
 - [ ] **Waiting CALL fade halt** (KK4CDK, 2026-12-02): in rc4 as a menu tick;
       since then always on, resume follows "Halt TX if operator I called
       answered to other operator". Passed on the fake TCI band; to try on air.
-      Tell Miguel no tick is needed in the next build.
+      rc5 (no tick) mailed to Miguel 2026-12-02; waiting on his report.
 - [ ] **Flex copies 3-4 TX relay** (2026-12-02): built, passes on the fake 6700
       (`STATION_TX=2`); to try on the 6600 with three copies, then in the rc for Miguel.
 - [ ] **Flex copies 3-4 in VITA-49 mode have no TX audio** (superseded by the relay above if it works on air) on a real FLEX-6700
