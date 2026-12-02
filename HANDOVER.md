@@ -13,9 +13,11 @@ Last updated: 2026-12-02
   release v0.1.0–v0.7.0 is on GitHub with its files. Correspondence, QSO files and other people's
   recordings live in `~/projects/JTDX-records/` (outside this public repo, with a README), not in
   `~/Downloads`.
-- **Version:** `Versions.cmake` is **0.7.7-rc5** since 2026-12-02, published
-  as GitHub pre-release `v0.7.7-rc5` (fade halt always on, one Halt and queue
-  item; resume follows "Halt TX if ... answered to other operator"). rc4
+- **Version:** `Versions.cmake` is **0.7.7-rc6** since 2026-12-02, published
+  as GitHub pre-release `v0.7.7-rc6` (fade halt keeps Tx on when others call;
+  callers during Waiting CALL switch Enable Tx back on). rc5 (same day) had
+  the fade halt always on, one Halt and queue item; resume follows "Halt TX
+  if ... answered to other operator". rc4
   (same day, for KK4CDK) had the fade halt as a menu tick, plus the Flex
   copies 3-4 TX relay and everything since v0.7.6. rc2 and rc3 were
   skipped in public: those numbers are the private `-priv` builds (see
