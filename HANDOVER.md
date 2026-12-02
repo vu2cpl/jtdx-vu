@@ -13,9 +13,11 @@ Last updated: 2026-12-02
   release v0.1.0–v0.7.0 is on GitHub with its files. Correspondence, QSO files and other people's
   recordings live in `~/projects/JTDX-records/` (outside this public repo, with a README), not in
   `~/Downloads`.
-- **Version:** `Versions.cmake` is **0.7.7-rc4** since 2026-12-02, published
-  as GitHub pre-release `v0.7.7-rc4` for KK4CDK (fade halt + Waiting button,
-  Flex copies 3-4 TX relay, and everything since v0.7.6). rc2 and rc3 were
+- **Version:** `Versions.cmake` is **0.7.7-rc5** since 2026-12-02, published
+  as GitHub pre-release `v0.7.7-rc5` (fade halt always on, one Halt and queue
+  item; resume follows "Halt TX if ... answered to other operator"). rc4
+  (same day, for KK4CDK) had the fade halt as a menu tick, plus the Flex
+  copies 3-4 TX relay and everything since v0.7.6. rc2 and rc3 were
   skipped in public: those numbers are the private `-priv` builds (see
   jtdx-vu-private PRIVATE.md); 0.7.7-rc1 (2026-11-17) was never published. Latest release: JTDX-VU **0.7.6**,
   2026-11-16 (rc1-rc9
