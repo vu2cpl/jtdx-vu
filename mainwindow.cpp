@@ -146,6 +146,7 @@ namespace
   QRegularExpression dxCall_alphabet {"[A-Za-z0-9/]*"};
   QRegularExpression dxGrid_alphabet {"[A-Ra-r]{2,2}[0-9]{2,2}[A-Xa-x]{2,2}[0-9]{2,2}[A-Xa-x]{2,2}"};
   QRegularExpression words_re {R"(^(?:(?<word1>(?:CQ|DE|QRZ)(?:\s?DX|\s(?:[A-Z]{2}|\d{3}))|[A-Z0-9/]+)\s)(?:(?<word2>[A-Z0-9/]+)(?:\s(?<word3>[-+A-Z0-9]+)(?:\s(?<word4>(?:OOO|(?!RR73)[A-R]{2}[0-9]{2})))?)?)?)"};
+  constexpr int kFadePeriods {2};   // JTDX-VU: Rx periods without the DX before "Halt and queue when he fades out"
   constexpr int default_rx_audio_buffer_frames {-1}; // lets Qt decide
   constexpr int default_tx_audio_buffer_frames {-1}; // lets Qt decide
 
@@ -3681,6 +3682,7 @@ void MainWindow::decode()                                       //decode()
   m_reply_other = false;
   m_reply_CQ73 = false;
   m_queueHeard.clear ();
+  m_dxHeard = false;
   ui->DecodeButton->setChecked (true);
   if(!m_manualDecode) { m_processAuto_done = false; m_callFirst73 = false; }
   m_used_freq = 0;
@@ -3913,6 +3915,7 @@ void MainWindow::queueSetupUi ()
   // JTDX-VU: ignored stations - right-click a decode > Ignore; AutoSeq never
   // answers them (for a caller who keeps calling after the QSO is logged)
   m_ignored = m_settings->value ("JTDXVU/Ignored").toStringList ();
+  m_haltOnFade = m_settings->value ("JTDXVU/HaltOnFade", false).toBool ();
   m_ignoreLabel = new QLabel {tr ("Ignored (never answered)")};
   box->addWidget (m_ignoreLabel);
   m_ignoreList = new QListWidget;
@@ -3957,6 +3960,18 @@ void MainWindow::queueSetupUi ()
       a->setEnabled (!call.isEmpty () && m_mode != "JTTY");
       a->setToolTip (tr ("Stop calling, clear the DX call and queue the station:\n"
                          "AutoSeq calls it again when it sends CQ or RR73/73 to someone else."));
+      menu.addSeparator ();
+      auto * f = menu.addAction (tr ("Halt and queue when he fades out"));
+      f->setCheckable (true);
+      f->setChecked (m_haltOnFade);
+      f->setToolTip (tr ("While AutoSeq calls a station, Tx stops when he has not been decoded\n"
+                         "in %1 of your Rx periods in a row (QSB, fading), and he is queued:\n"
+                         "AutoSeq calls him again as soon as he is decoded.").arg (kFadePeriods));
+      connect (f, &QAction::toggled, this, [this] (bool on) {
+          m_haltOnFade = on;
+          m_dxMissed = 0;
+          m_settings->setValue ("JTDXVU/HaltOnFade", on);
+        });
       menu.setToolTipsVisible (true);
       menu.exec (ui->stopTxButton->mapToGlobal (pos));
     });
@@ -3993,6 +4008,44 @@ void MainWindow::queuePickHeard ()
     if (m_config.write_decoded_debug ()) writeToALLTXT ("Queue: " + m_hisCall + " heard, picked");
     return;
   }
+}
+
+// JTDX-VU (KK4CDK): Halt Tx right-click > "Halt and queue when he fades out".
+// Called at the end of each decode.  While AutoSeq calls the DX (our last
+// message went to him, Enable Tx on), every Rx period of ours with no decode
+// of him counts; kFadePeriods in a row stop Tx and queue him the plain way
+// (no wait for his CQ), so queuePickHeard calls him again on the next decode
+// of him, whoever he is working.  His AutoSeq history is kept, as for Halt
+// and queue, so his report or RR73 to us still counts if he comes back.
+void MainWindow::fadeCheck ()
+{
+  auto const base = m_hisCall.isEmpty () ? QString {} : Radio::base_callsign (m_hisCall);
+  if (base != m_dxMissedCall) { m_dxMissedCall = base; m_dxMissed = 0; }
+  if (!m_haltOnFade || !m_autoseq || m_houndMode || m_mode == "JTTY" || base.isEmpty ()
+      || !m_enableTx || !m_curMsgTx.startsWith (m_hisCall + " ")) {
+    m_dxMissed = 0;
+    return;
+  }
+  if (m_dxHeard) { m_dxMissed = 0; return; }
+  // only our Rx periods count (the same test process_Auto uses for "the
+  // period just decoded was the other station's")
+  auto const ms = m_msDecStarted % 86400000;
+  auto const secs = round (ms / 1000.0) + 1;
+  int const nmod = fmod (double (secs), 2.0 * m_TRperiod);
+  if (m_txFirst == (nmod != 0)) return;
+  if (++m_dxMissed < kFadePeriods) return;
+  m_dxMissed = 0;
+  auto const call = m_hisCall;
+  m_haltKeepHistory = true;
+  haltTx ("halted, " + call + " faded out, queued ");
+  m_haltKeepHistory = false;
+  clearDX (" cleared, " + call + " faded out, queued");
+  if (!m_queue.contains (call)) m_queue << call;
+  m_queueWait.remove (base);   // called on any decode of him, not only his CQ
+  queueChanged ();
+  showStatusMessage (tr ("Waiting for %1: not decoded for %2 Rx periods, called again when decoded")
+                     .arg (call).arg (kFadePeriods), 30000);
+  if (m_config.write_decoded_debug ()) writeToALLTXT ("Fade: " + call + " not decoded, halted and queued");
 }
 
 void MainWindow::queueToggle (QString const& call)
@@ -4355,6 +4408,7 @@ void MainWindow::readFromStdout()                             //readFromStdout
       int indxncand=t.indexOf("<ncand>")+7; m_ncand=t.mid(indxncand,5).toInt();
       int indxdt=t.indexOf("<avexdt>")+8; QString avexdt = t.mid(indxdt,6).trimmed();
 //  printf("%s(%0.1f) Timing decode stop, %d candidates\n",m_jtdxtime->currentDateTimeUtc2().toString("hh:mm:ss.zzz").toStdString().c_str(),m_jtdxtime->GetOffset(),m_ncand);
+      if (!m_manualDecode) fadeCheck ();        // JTDX-VU: DX faded out -> halt and queue him
       if (!m_manualDecode) queuePickHeard ();   // JTDX-VU: ahead of AutoSeq's own picks
       if (m_autoseq && !m_processAuto_done && !m_manualDecode) { m_processAuto_done = true; process_Auto(); }
       m_okToPost=true;
@@ -4499,6 +4553,9 @@ void MainWindow::readFromStdout()                             //readFromStdout
       // JTDX-VU: a queued station heard, whatever he sends (not to us: AutoSeq answers that)
       if (!decodedtext.isDebug () && !mycallinmsg && !deCall.isEmpty () && queued (deCall))
         m_queueHeard.insert (Radio::base_callsign (deCall), decodedtext.string ());
+      if (!decodedtext.isDebug () && !deCall.isEmpty () && !m_hisCall.isEmpty ()
+          && Radio::base_callsign (deCall) == Radio::base_callsign (m_hisCall))
+        m_dxHeard = true;   // JTDX-VU: fadeCheck
       if (!deCall.isEmpty() && !m_reply_me && Radio::base_callsign (deCall) == Radio::base_callsign (m_hisCall)) {
           if (mycallinmsg) {
              m_reply_me = true;
@@ -8613,7 +8670,11 @@ void MainWindow::replyToUDP (QTime time, qint32 snr, float delta_time, quint32 d
           }
           // find the linefeed at the end of the line
           position = ui->decodedTextBrowser->toPlainText().indexOf("\n",position);
+          // JTDX-VU: the newest decode, last in the window, has no linefeed after it
+          // (-1 here made the reply do nothing)
+          if (position < 0) position = messages.size ();
           auto start = messages.left (position).lastIndexOf (QChar::LineFeed) + 1;
+          if(m_config.write_decoded_debug()) writeToALLTXT(QString {"UDP Reply line at %1: "}.arg (position) + messages.mid (start, position - start));
           DecodedText message {messages.mid (start, position - start),this};
           m_decodedText2 = true;
 // keyboard modifiers and low confidence(Hint) '*' symbol are not supported yet in UDP 'reply' procedure
@@ -8623,7 +8684,7 @@ void MainWindow::replyToUDP (QTime time, qint32 snr, float delta_time, quint32 d
           txwatchdog (false);
           if(m_windowPopup) QApplication::alert (this); // raise up task bar under window popup option, Logger32 compatibility
           m_decodedText2 = false;
-          if(m_config.write_decoded_debug()) writeToALLTXT("UDP Reply request processed");
+          if(m_config.write_decoded_debug()) writeToALLTXT("UDP Reply request processed, DX call " + m_hisCall + (m_enableTx ? ", Enable Tx on" : ", Enable Tx off"));
       } else {
 //          qDebug () << "reply to message request ignored, decode not found:" << msgText;
           if(m_config.write_decoded_debug()) writeToALLTXT("UDP Reply request ignored, decode not found: " + msgText);

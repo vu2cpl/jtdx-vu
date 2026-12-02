@@ -240,6 +240,13 @@ or Pi 5 is recommended.
   ignored).
   To queue a station that way without calling him first, right-click
   his decode > **Queue CALL (wait for his CQ)** (since v0.7.6).
+  **Right-click Halt Tx > Halt and queue when he fades out** (tick, kept
+  per profile; since 0.7.7, asked for by KK4CDK): while AutoSeq calls a
+  station, Tx stops when he has not been decoded in 2 of your Rx periods
+  in a row (QSB, a fading DXpedition), and he is queued. The status bar
+  says "Waiting for CALL". AutoSeq calls him again as soon as he is
+  decoded, whoever he is working, and a report or RR73 he sends you
+  meanwhile is still answered. Off by default.
 - **160m crossband with India** (since v0.7.6): **Misc >
   Crossband 160m operation with India**, beside stock JTDX's Japan and
   Korea options. On FT8, a station outside India on dial **1.808**

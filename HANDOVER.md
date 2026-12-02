@@ -284,6 +284,41 @@ Last updated: 2026-12-02
 
 ## What changed
 
+### 2026-12-02 — Halt and queue when the DX fades out (KK4CDK); UDP Reply to the newest decode (for the next build)
+
+Miguel KK4CDK (mail 2026-12-02, screenshot of stock JTDX's Enable Tx button
+showing "Waiting SP9IMY"): in a DXpedition pile-up, stop Tx when the DX
+fades out and call again when he is back. Halt and queue (since v0.7.5) needs
+a click and then waits for his CQ or RR73/73, so this was the missing piece.
+- **New:** Halt Tx right-click menu > **Halt and queue when he fades out**
+  (checkable, `JTDXVU/HaltOnFade`, off by default). `MainWindow::fadeCheck`
+  runs at every `<DecodeFinished>`, just before `queuePickHeard`. With
+  AutoSeq and Enable Tx on and our last Tx message to the DX
+  (`m_curMsgTx` starts with `m_hisCall`), each of our Rx periods with no
+  decode of him (`m_dxHeard`, set in the decode-line loop) counts. The
+  period test is the same one `process_Auto` uses. After `kFadePeriods` (2)
+  misses in a row: `haltTx` with `m_haltKeepHistory`, `clearDX`, and the
+  DX queued the plain way (taken out of `m_queueWait`), so any decode of
+  him gets him picked again. Status bar: "Waiting for CALL: not decoded for
+  2 Rx periods, called again when decoded". ALL.TXT debug: "Fade: CALL not
+  decoded, halted and queued". Not in Hound, JTTY or manual decodes.
+- **Fixed on the way (stock bug):** a UDP Reply (a JTAlert / GridTracker
+  click) to the **last** decode in Band Activity did nothing. `replyToUDP`
+  looked for a linefeed after the line, there is none after the newest one,
+  and `position -1` gave `processMessage` an empty line. It now uses the
+  end of the text. Debug lines: "UDP Reply line at N: ..." and "processed,
+  DX call X, Enable Tx on/off".
+- **Tested** on a fake TCI band (scratch `fade_sim.py` on
+  `tools/ft2_tci_sim.py`'s server, ft8sim signals at -8 dB, a UDP Reply as
+  the double-click, `build/bundle/JTDX-VU.app`). SP9IMY: CQ in period 0,
+  silent in 2 and 4, "K1ABC SP9IMY -10" in 6, CQ in 8. Option on: Tx in
+  1 and 3, "Fade: SP9IMY ... halted and queued" after 4, no Tx in 5, "Queue:
+  SP9IMY heard, picked" after 6, Tx in 7 and 9. Option off: Tx in 1, 3 and
+  5, then stock "Halt TX if operator I called answered to other" stops it
+  when he answers K1ABC (a UDP Reply is not a double-click pick, so the
+  v0.7.6 exemption does not cover it; unchanged). Not on air yet.
+- Still open from the same mail: Flex copies 3-4 TX (see Open items).
+
 ### 2026-12-02 — FT2 decodes go out over UDP as "FT2", not as FT4 (issue #10, for the next build)
 
 SM3ULU (issue #10): FT2 decodes from the primary UDP server arrive as FT4.
@@ -4626,11 +4661,15 @@ must carry it. Text entry, Send, F1–F8 templates. Then credits/README.
       asked for on 2026-10-29 never came. Cause still unknown; reopen if he (or
       anyone with an amp on TX1) sends a trace. Trace is under hidden
       %LOCALAPPDATA%\JTDX-VU (File > Open log directory) and logs `sub tx all`.
+- [ ] **Halt and queue when he fades out** (KK4CDK, 2026-12-02): passed on the
+      fake TCI band; to try on air, then into the next rc for Miguel (Manoj holds
+      the rc until the Flex copies 3-4 TX workaround is tried).
 - [ ] **Flex copies 3-4 in VITA-49 mode have no TX audio** on a real FLEX-6700
       (KK4CDK trace: own dax_tx stream stays tx=0). rc6 warns ("no TX audio"). Ideas
       not built: copy 3 sends on copy 1's stream id (unknown if the radio accepts it),
       or copies 3-4 relay audio to copy 1/2 over localhost, DAX-style. Miguel is fine
       with the limit for now (2026-10-20); SmartSDR+DAX works for four copies.
+      Miguel asked again 2026-12-02; Manoj to try the workarounds before the next rc.
 - [ ] **AetherSDR (dev build, local/dev-build):** its ~1.2 s main-thread stalls overflow
       the TCI RX audio backlog and drop the client (seen 2026-10-18 23:25 / 23:59).
       JTDX-VU now recovers; the stall itself is not reported upstream yet.
