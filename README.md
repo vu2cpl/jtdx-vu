@@ -254,6 +254,8 @@ or Pi 5 is recommended.
   while he works someone else.
   If other stations called you during those 2 periods, Tx does not stop:
   he is queued the same way and AutoSeq answers a caller.
+  If someone calls you later, while he waits, Enable Tx goes back on and
+  AutoSeq answers the caller; the queue calls him when that QSO is over.
 - **160m crossband with India** (since v0.7.6): **Misc >
   Crossband 160m operation with India**, beside stock JTDX's Japan and
   Korea options. On FT8, a station outside India on dial **1.808**

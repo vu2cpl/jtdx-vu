@@ -293,6 +293,24 @@ Last updated: 2026-12-02
 
 ## What changed
 
+### 2026-12-02 — Callers during Waiting CALL switch Enable Tx back on (for the next build)
+
+Manoj: what if nobody called at the fade, and callers come a few periods
+later? Simulator (`SCHED=0:cq,8:caller,10:caller,12:cq`) showed two bugs:
+AutoSeq put K2XYZ in DX Call with Enable Tx off, so he was never answered;
+and with DX Call filled, `queuePickHeard` (needs it empty) never called
+SP9IMY back when he CQ'd again.
+
+- `process_Auto`: the existing "queued pick switches Enable Tx on (and sets
+  our Tx period)" also applies when `m_fadeWaitCall` is set and the pick is
+  a station calling us (status not RCQ/SCQ/SCALL). The faded DX stays queued.
+- Test (`SCHED=0:cq,8:caller,10:caller,12:cq,14:cq TOTAL=17`): SP9IMY halted
+  17:13:13; K2XYZ called 17:14:00 and was answered 17:14:15; SP9IMY's CQ at
+  17:15:00 didn't interrupt; K2XYZ went silent, halt at 17:15:43 and the
+  queue picked SP9IMY the same moment; he answered -07.
+- The queue is not saved: quitting JTDX-VU empties it (only the Ignored
+  list is kept in the ini). Manoj asked for that; it already was so.
+
 ### 2026-12-02 — Fade halt keeps Tx on when others call us (for the next build)
 
 On air (rc5-priv, 30 m CQ run, 16:42–16:44 UTC) SN6P called, decoded only by

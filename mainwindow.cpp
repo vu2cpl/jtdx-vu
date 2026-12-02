@@ -4325,11 +4325,20 @@ void MainWindow::process_Auto()
       m_cqRunQso = (m_status != QsoHistory::RCQ && m_status != QsoHistory::SCQ && m_status != QsoHistory::SCALL) || queued (hisCall);
       // JTDX-VU: a queued pick switches Enable Tx on. With Tx off both periods are
       // received, so first put our Tx period opposite the one it was heard in
-      if (queued (hisCall) && !m_enableTx && m_mode != "JTTY") {
+      // JTDX-VU: so does a station calling us while a faded-out DX waits
+      // ("Waiting CALL"): Tx was stopped only because nobody else called
+      bool const fadeCaller = !m_fadeWaitCall.isEmpty () && !queued (hisCall)
+        && m_status != QsoHistory::RCQ && m_status != QsoHistory::SCQ && m_status != QsoHistory::SCALL;
+      if ((queued (hisCall) || fadeCaller) && !m_enableTx && m_mode != "JTTY") {
+        auto const waiting = m_fadeWaitCall;   // Enable Tx on clears it
         bool const first = fmod (double (m_qsoHistory.lastTime ()), 2.0 * m_TRperiod) != 0;
         if (m_txFirst != first) ui->TxMinuteButton->click ();
         ui->enableTxButton->click ();
-        showStatusMessage (tr ("%1 (queued) heard: Enable Tx switched on").arg (hisCall), 15000);
+        if (fadeCaller) {
+          showStatusMessage (tr ("%1 calls you: Enable Tx switched on, %2 stays queued").arg (hisCall, waiting), 15000);
+          if (m_config.write_decoded_debug ()) writeToALLTXT ("Fade: " + hisCall + " calls us while waiting, Enable Tx on");
+        } else
+          showStatusMessage (tr ("%1 (queued) heard: Enable Tx switched on").arg (hisCall), 15000);
       }
       if(m_mode=="JT9+JT65" && m_modeTx != mode) {
       m_modeTx = mode;
