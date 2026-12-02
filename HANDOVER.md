@@ -295,6 +295,16 @@ Last updated: 2026-12-02
 
 ## What changed
 
+### 2026-12-02 — rc tags build no Intel Mac zip
+
+Manoj: only full releases get an Intel Mac build. `macos.yml`'s matrix is
+now `fromJSON(...)`: a tag whose name contains `-rc` builds arm64 only;
+release tags and manual runs (workflow_dispatch) build both. From rc7 on
+(rc6 still built Intel). **Before tagging a full release**, if no Intel job
+ran in the last 7 days the keg cache is gone and the Intel job compiles for
+~6 h (rc4 was cancelled at the limit): run the macOS workflow by hand
+(Actions > macos > Run workflow) a day ahead to refill the cache.
+
 ### 2026-12-02 — Callers during Waiting CALL switch Enable Tx back on (for the next build)
 
 Manoj: what if nobody called at the fade, and callers come a few periods

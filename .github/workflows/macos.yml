@@ -2,6 +2,7 @@
 # macOS 15+; GitHub retired macos-14 in 2026-11) and Intel (macos-15-intel). Each is a self-contained,
 # ad-hoc signed JTDX-VU.app from macos-bundle.sh, zipped with ditto.
 # Runs on demand or on a v* tag; on a tag the zips go to that release.
+# rc tags (v*-rc*) build Apple silicon only; releases build both.
 # Release zips are then re-signed with the Developer ID, notarised and
 # re-uploaded from the maintainer's Mac (macos-notarize.sh), so the
 # certificate never goes into GitHub secrets.
@@ -19,12 +20,12 @@ jobs:
   build:
     strategy:
       fail-fast: false
+      # Intel only on full releases and manual runs, not on rc tags (Manoj,
+      # 2026-12-02): rc testers are on Apple silicon or Windows, and the Intel
+      # job can take ~6 h when its keg cache has expired.  A manual run a day
+      # before a release refills that cache (it expires after 7 days unused).
       matrix:
-        include:
-          - runner: macos-15
-            arch: arm64
-          - runner: macos-15-intel
-            arch: x86_64
+        include: ${{ fromJSON(contains(github.ref_name, '-rc') && '[{"runner":"macos-15","arch":"arm64"}]' || '[{"runner":"macos-15","arch":"arm64"},{"runner":"macos-15-intel","arch":"x86_64"}]') }}
     runs-on: ${{ matrix.runner }}
     # Homebrew no longer has Intel bottles for the newest versions of
     # Qt's dependencies, so the Intel job compiles them (openssl, qt@5 ...)
