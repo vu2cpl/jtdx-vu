@@ -223,7 +223,12 @@ Last updated: 2026-12-02
   exit when `brew list` shows all formulae; it also **caches the Intel
   job's source-built kegs** (`actions/cache`, one tarball of the kegs
   that step installed, key `brew-kegs-macos-15-intel-v1`; bump the
-  suffix to rebuild) so later releases skip the ~3.5 h compile. All
+  suffix to rebuild) so later releases skip the ~3.5 h compile.
+  **The cache expires after 7 days unused** (GitHub evicts it): rc4 on
+  2026-12-02 compiled for 5 h 50 and was cancelled at the 6 h job limit in
+  Bundle, after saving a fresh cache. Fix: when an Intel job starts on a
+  cache miss and another has just saved the cache, cancel it and
+  `gh run rerun <id> --failed`; the rerun takes ~10 min (rc5 did this). All
   these commits are after the tag; the tag itself was not moved.
   **Two more lost Intel runs on the way** (tag run 2 h 20, first
   seeding run 3 h 45, both with everything compiled): `brew unlink
