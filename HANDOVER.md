@@ -13,9 +13,11 @@ Last updated: 2026-12-02
   release v0.1.0–v0.7.0 is on GitHub with its files. Correspondence, QSO files and other people's
   recordings live in `~/projects/JTDX-records/` (outside this public repo, with a README), not in
   `~/Downloads`.
-- **Version:** `Versions.cmake` is **0.7.7-rc1** since 2026-11-17 (the TCI
-  start-up wait and the DXCC mode groups; not tagged, no release, no CI
-  zips: Manoj wants to try it first). Latest release: JTDX-VU **0.7.6**,
+- **Version:** `Versions.cmake` is **0.7.7-rc4** since 2026-12-02, published
+  as GitHub pre-release `v0.7.7-rc4` for KK4CDK (fade halt + Waiting button,
+  Flex copies 3-4 TX relay, and everything since v0.7.6). rc2 and rc3 were
+  skipped in public: those numbers are the private `-priv` builds (see
+  jtdx-vu-private PRIVATE.md); 0.7.7-rc1 (2026-11-17) was never published. Latest release: JTDX-VU **0.7.6**,
   2026-11-16 (rc1-rc9
   plus the wait-for-CQ queue item). Previous release 0.7.5 (2026-10-17).
   Previous line, kept for history: JTDX-VU **0.7.5** (released 2026-10-17) (`JTDXVU_VERSION` in `Versions.cmake`),
@@ -283,6 +285,19 @@ Last updated: 2026-12-02
   `spctl -a -vv -t exec` → "Notarized Developer ID".
 
 ## What changed
+
+### 2026-12-02 — 0.7.7-rc4 for KK4CDK (test build)
+
+Manoj: "make an rc, draft a mail to miguel". `Versions.cmake` 0.7.7-rc1 ->
+0.7.7-rc4 (rc2/rc3 are the private builds' numbers; public never published
+rc1). rc4 = v0.7.6 + TCI wait for a still-starting SDR program, DXCC new mode
+by CW / Phone / Data, Halt and queue keeps the AutoSeq history and calls on
+RR73/73 with the marker off, missed-caller answers, IH9 / '*' areas as their
+DXCC entity, FT2 over UDP as "FT2" (#10), Halt and queue when he fades out
+with the Waiting button, UDP Reply to the newest decode, and the Flex copies
+3-4 TX relay. No Fortran changed since v0.7.6. Tag `v0.7.7-rc4`, GitHub
+pre-release (notes: "the in-app update check ignores it"). Mail to Miguel
+drafted in `~/projects/JTDX-records/jtdx-vu-reply-to-KK4CDK-2026-12-02.txt`.
 
 ### 2026-12-02 — Flex copies 3 and 4 transmit through the station's JTDX-VU (TX relay; fake radio only, for the next build)
 
