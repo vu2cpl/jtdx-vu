@@ -430,14 +430,20 @@ or Pi 5 is recommended.
   6700 and 8800 have 8 (an M suffix changes nothing). Start the copies one
   after another, give every copy a different slice letter, and close them
   with Quit so each removes the slice it made. Asked for by KK4CDK.
-  **Only the first two copies can transmit:** on a real FLEX-6700 the third
-  and fourth copies receive and key PTT, but the radio takes no transmit
-  audio from them (their DAX TX stream stays `tx=0`), so they would go out
-  silent; since v0.7.6 they say so on the status bar instead
-  ("the radio gives this copy no transmit audio"). To transmit from four
-  copies, run them all through SmartSDR and DAX with your usual CAT and DAX
-  sound devices, as stock JTDX does (DAX mixes the copies onto one station),
-  not as VITA-49 copies. Connecting and
+  **The third and fourth copies transmit through the first copy** (since
+  0.7.7, test build): on a real FLEX-6700 the radio takes transmit audio
+  only from a station's GUI client (a joined copy's own DAX TX stream stays
+  `tx=0`). So a joined copy sends its transmit audio over the computer's
+  own network (localhost, so all copies on one computer) to the JTDX-VU copy
+  whose station it joined, and
+  that copy passes it on to the radio on its own stream. The Flex panel
+  then says "transmit (via station)". That first copy must keep running, and
+  while it transmits itself the joined copies' audio is dropped (a station
+  has one transmitter). If the station belongs to SmartSDR rather than a
+  JTDX-VU copy, the joined copy still says "the radio gives this copy no
+  transmit audio"; then run all copies through SmartSDR and DAX with your
+  usual CAT and DAX sound devices, as stock JTDX does. Tested only on the
+  fake radio so far. Connecting and
   receiving work on a FLEX-6600; transmit is so far verified only against a
   software stand-in (`tools/flex_selftest.sh`). Each connection appends a
   trace to `flex_trace.txt` in the profile's data folder. If you copy a

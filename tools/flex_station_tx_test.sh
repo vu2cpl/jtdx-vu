@@ -10,7 +10,9 @@
 # NODAX_A=1: flexa runs without DAX audio, so its station has no dax_tx stream and
 # flexc makes the station's stream and flexd, finding it under flexc's handle, warns
 # "no DAX TX stream" on the status bar (flexa is not keyed).
-# usage: [BIN=.../jtdx] [HOLD=45] [SETTLE=15] [NODAX_A=1] tools/flex_station_tx_test.sh
+# STATION_TX=2: the fake is KK4CDK's 6700 (joined copies' own stream dead, others hidden,
+# packets only from the owner's port): copies 3-4 are heard only through the TX relay.
+# usage: [BIN=.../jtdx] [HOLD=45] [SETTLE=15] [NODAX_A=1] [STATION_TX=2] tools/flex_station_tx_test.sh
 S=${S:-$(mktemp -d /tmp/jtdxvu-test.XXXXXX)}; J="$(cd "$(dirname "$0")/.." && pwd)"
 if [ "$(uname)" = Darwin ]; then
   BIN=${BIN:-$J/build/bundle/JTDX-VU.app/Contents/MacOS/jtdx}
@@ -25,7 +27,7 @@ fi
 COPIES="flexa:A:2299:2289 flexb:A:2297:2287 flexc:B:2295:2285 flexd:C:2293:2283"
 for spec in $COPIES; do n=${spec%%:*}; [ -e "$(INI $n)" ] && { echo "$n ini exists"; exit 1; }; done
 pgrep -f "fake_flex.py --port 4993" >/dev/null && { echo "fake running"; exit 1; }
-(cd $S && FAKE_STATION_TX=1 python3 $J/tools/fake_flex.py --port 4993 --log $S/ff_station.log --txdir $S/tx --wait 1 --forever > $S/ff_station.out 2>&1 &); sleep 2
+(cd $S && FAKE_STATION_TX=${STATION_TX:-1} python3 $J/tools/fake_flex.py --port 4993 --log $S/ff_station.log --txdir $S/tx --wait 1 --forever > $S/ff_station.out 2>&1 &); sleep 2
 for spec in $COPIES; do IFS=: read n L u1 u2 <<< "$spec"
 cat > "$(INI $n)" <<INI
 [Common]
@@ -54,8 +56,8 @@ for spec in $COPIES; do IFS=: read n L u1 u2 <<< "$spec"
   sleep $(( ${HOLD:-45} - 5 ))     # Linux: the screen near the end, the status bar of the top window
   [ "$(uname)" != Darwin ] && command -v import >/dev/null && import -window root $S/screen_$n.png; wait; sleep 3; done
 for spec in $COPIES; do n=${spec%%:*}; echo "== $n"
-  grep -h -E "======== start|refused|joined GUI client|dax_tx|DAX TX|no DAX TX|start failed|do_ptt 1" "$(DATA $n)/flex_trace.txt" 2>/dev/null | tail -8 | cut -c1-150; done
-echo "== fake"; grep -E "client gui|client bind|stream create|F3000001|TX " $S/ff_station.log | cut -c1-130
+  grep -h -E "======== start|refused|joined GUI client|dax_tx|DAX TX|no DAX TX|relay|start failed|do_ptt 1" "$(DATA $n)/flex_trace.txt" 2>/dev/null | tail -8 | cut -c1-150; done
+echo "== fake"; grep -E "client gui|client bind|stream create|F3000001|TX |dropped" $S/ff_station.log | cut -c1-130
 for spec in $COPIES; do n=${spec%%:*}; pkill -f "jtdx -r $n\$"; done; sleep 4
 for spec in $COPIES; do n=${spec%%:*}; pkill -9 -f "jtdx -r $n\$"; pkill -f "jtdxjt9 -s JTDX-VU - $n"; done; pkill -f "[f]ake_flex.py --port 4993"; sleep 1
 for spec in $COPIES; do n=${spec%%:*}; cp "$(DATA $n)/flex_trace.txt" $S/trace_$n.txt 2>/dev/null; rm -f "$(INI $n)"; rm -rf "$(DATA $n)"; done

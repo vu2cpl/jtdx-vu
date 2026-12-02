@@ -284,6 +284,51 @@ Last updated: 2026-12-02
 
 ## What changed
 
+### 2026-12-02 — Flex copies 3 and 4 transmit through the station's JTDX-VU (TX relay; fake radio only, for the next build)
+
+Miguel asked again (2026-12-02 mail) for TX on his third and fourth VITA-49
+copies; Manoj: "try the slice 3 and 4 tx workaround". His 2026-10-19 trace
+showed the radio takes DAX TX audio only from a station's own GUI client: a
+joined copy's dax_tx stream is granted but stays `tx=0`, and other clients'
+streams are never reported to it, so the 2026-10-18 "send on the station's
+stream" fallback never ran. Chosen: the relay (the 2026-10-19 second idea),
+because the radio then sees nothing new - the GUI copy's own stream from its
+own registered UDP port.
+- `FlexTransceiver`: a GUI copy with a TX stream (`!bound_handle_`) opens
+  `relay_in_` on 127.0.0.1 (any port) and writes the port to
+  `<temp>/JTDX-VU-flex-relay-<host>-<handle>.txt` (`relay_path`; Mac
+  `$TMPDIR`, Windows `%TEMP%`); removed in `release`. A joined copy reads the
+  file for `bound_handle_` at start-up and at every key-up (`relay_lookup`,
+  so a GUI copy that restarts is found) and, with `relay_to_` set, sends its
+  VITA-49 TX packets to that port instead of the radio. `on_relay` in the GUI
+  copy puts its own stream id and packet count in and sends them to the radio
+  on 4991 from its own socket. While the GUI copy is keyed itself, relayed
+  packets are dropped (traced: one transmitter per station). Joined copy
+  with a relay: `use_tx_stream` (so `do_ptt` keys the audio), panel "transmit
+  (via station)", `tx_missing` false. Station owned by SmartSDR (no file):
+  as before (borrow if reported, else the "no TX audio" warning). Traces:
+  "TX relay for joined copies on 127.0.0.1:N", "TX audio through the
+  station's JTDX-VU (client 0x..., relay port N)", "TX relay: sending a joined
+  copy's audio on our stream".
+- `tools/fake_flex.py` `FAKE_STATION_TX=2`: Miguel's 6700 as the trace showed
+  it, made strict - a joined client's dax_tx granted dead (`tx=0`, told only
+  to it), other streams hidden, and TX packets counted only on a live stream
+  from the UDP port its owner gave in `client udpport`.
+  `tools/flex_station_tx_test.sh` takes `STATION_TX=2`.
+- **Tested** (`S=.../relaytest STATION_TX=2 tools/flex_station_tx_test.sh`,
+  bundle): flexa and flexb GUI clients on their own streams, flexc and flexd
+  refused, joined flexa's station, got dead streams, found flexa's relay.
+  Each copy called CQ in turn: six overs at the fake, a and b on their own
+  streams, c's two and d's two on flexa's stream 0x84003C2D, all 13.59 s
+  (the last 6.99 s, cut by the test's halt), same RMS (~21850) and 1498 Hz
+  tone as a direct over; no packets dropped.
+- **Unknown until a real radio:** that the radio sends the station stream's
+  audio out on the joined copy's slice when that slice is the TX slice
+  (`slice set n tx=1` + `xmit 1` from the joined copy). A station has one
+  DAX TX stream feeding whichever slice transmits, so it should; Manoj can
+  check on the 6600 with three copies (third copy's `flex_trace.txt`, and
+  the radio's FWDPWR / a receiver). Copies must be on one computer.
+
 ### 2026-12-02 — Halt and queue when the DX fades out (KK4CDK); UDP Reply to the newest decode (for the next build)
 
 Miguel KK4CDK (mail 2026-12-02, screenshot of stock JTDX's Enable Tx button
@@ -4672,8 +4717,10 @@ must carry it. Text entry, Send, F1–F8 templates. Then credits/README.
       %LOCALAPPDATA%\JTDX-VU (File > Open log directory) and logs `sub tx all`.
 - [ ] **Halt and queue when he fades out** (KK4CDK, 2026-12-02): passed on the
       fake TCI band; to try on air, then into the next rc for Miguel (Manoj holds
-      the rc until the Flex copies 3-4 TX workaround is tried).
-- [ ] **Flex copies 3-4 in VITA-49 mode have no TX audio** on a real FLEX-6700
+      the rc until the Flex copies 3-4 TX relay is tried).
+- [ ] **Flex copies 3-4 TX relay** (2026-12-02): built, passes on the fake 6700
+      (`STATION_TX=2`); to try on the 6600 with three copies, then in the rc for Miguel.
+- [ ] **Flex copies 3-4 in VITA-49 mode have no TX audio** (superseded by the relay above if it works on air) on a real FLEX-6700
       (KK4CDK trace: own dax_tx stream stays tx=0). rc6 warns ("no TX audio"). Ideas
       not built: copy 3 sends on copy 1's stream id (unknown if the radio accepts it),
       or copies 3-4 relay audio to copy 1/2 over localhost, DAX-style. Miguel is fine

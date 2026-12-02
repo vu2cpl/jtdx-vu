@@ -10,6 +10,7 @@
 #include <QRegularExpression>
 #include <QThread>
 #include <QDir>
+#include <QFile>
 #include <QStandardPaths>
 #include <qmath.h>
 #include <limits>
@@ -777,10 +778,100 @@ bool FlexTransceiver::start_session ()
           tx_borrowed_ = tx_stream_ != 0;
           if (tx_borrowed_) trace (QString ("own dax_tx refused - sending on the station's DAX TX stream 0x%1").arg (tx_stream_, 0, 16));
         }
-      if (tx_stream_) use_tx_stream ();
+      relay_lookup ();               // a joined copy: through the station's JTDX-VU
+      if (tx_stream_ || relay_to_) use_tx_stream ();
       else trace ("!! no DAX TX stream: PTT will key with no audio");
+      if (!bound_handle_ && tx_stream_) relay_open ();   // a GUI copy: relay for copies that join us
     }
   return true;
+}
+
+// ---------------------------------------------------------------- TX relay
+QString FlexTransceiver::relay_path (quint32 handle) const
+{
+  QString host = host_;
+  host.replace (QRegularExpression {"[^A-Za-z0-9.-]"}, "_");
+  return QDir {QStandardPaths::writableLocation (QStandardPaths::TempLocation)}
+    .filePath (QString ("JTDX-VU-flex-relay-%1-%2.txt").arg (host).arg (handle, 8, 16, QChar ('0')));
+}
+
+void FlexTransceiver::relay_open ()
+{
+  relay_close ();
+  relay_in_ = new QUdpSocket {this};
+  if (!relay_in_->bind (QHostAddress {QHostAddress::LocalHost}, 0))
+    {
+      trace ("!! TX relay: no localhost port - copies that join this station will have no TX audio");
+      relay_in_->deleteLater (); relay_in_ = nullptr;
+      return;
+    }
+  connect (relay_in_, &QUdpSocket::readyRead, this, &FlexTransceiver::on_relay);
+  relay_file_ = relay_path (handle_);
+  QFile f {relay_file_};
+  if (f.open (QIODevice::WriteOnly | QIODevice::Truncate))
+    {
+      f.write (QByteArray::number (relay_in_->localPort ()));
+      f.close ();
+    }
+  relay_packets_ = 0;
+  trace (QString ("TX relay for joined copies on 127.0.0.1:%1 (%2)").arg (relay_in_->localPort ()).arg (relay_file_));
+}
+
+void FlexTransceiver::relay_close ()
+{
+  if (!relay_file_.isEmpty ()) QFile::remove (relay_file_);
+  relay_file_.clear ();
+  if (relay_in_) {relay_in_->close (); relay_in_->deleteLater (); relay_in_ = nullptr;}
+}
+
+// A joined copy: the station's GUI client is a JTDX-VU with a relay?  Read at
+// start-up and at each key-up, so a GUI copy that (re)starts later is found.
+void FlexTransceiver::relay_lookup ()
+{
+  quint16 port = 0;
+  if (bound_handle_ && tci_audio_)
+    {
+      QFile f {relay_path (bound_handle_)};
+      if (f.open (QIODevice::ReadOnly)) port = quint16 (f.readAll ().trimmed ().toUInt ());
+    }
+  if (port != relay_to_)
+    {
+      relay_to_ = port;
+      trace (port ? QString ("TX audio through the station's JTDX-VU (client 0x%1, relay port %2)").arg (bound_handle_, 0, 16).arg (port)
+                  : QString ("!! no TX relay from the station's GUI client 0x%1 (not a JTDX-VU, or closed)").arg (bound_handle_, 0, 16));
+      publish_status ();
+    }
+}
+
+// The GUI copy: a joined copy's DAX TX packets, sent on to the radio on our
+// own stream (its stream id and packet count replaced) from our own UDP port,
+// as if we sent them.  Not while we transmit ourselves: one transmitter.
+void FlexTransceiver::on_relay ()
+{
+  while (relay_in_ && relay_in_->hasPendingDatagrams ())
+    {
+      QByteArray pkt;
+      pkt.resize (int (relay_in_->pendingDatagramSize ()));
+      relay_in_->readDatagram (pkt.data (), pkt.size ());
+      if (pkt.size () < 28 || !tx_stream_ || !audio_ || !connected_ || !socket_) continue;
+      char * d = pkt.data ();
+      quint32 const cls = (quint32 (quint8 (d[12])) << 24) | (quint32 (quint8 (d[13])) << 16) | (quint32 (quint8 (d[14])) << 8) | quint8 (d[15]);
+      if (cls != flex_tx_class) continue;
+      qint64 const now = QDateTime::currentMSecsSinceEpoch ();
+      if (tx_keyed_)
+        {
+          if (now - relay_last_ms_ > 1000) trace ("!! TX relay: a joined copy keyed while this copy transmits - its audio dropped");
+          relay_last_ms_ = now;
+          continue;
+        }
+      if (now - relay_last_ms_ > 1000) {trace ("TX relay: sending a joined copy's audio on our stream"); relay_packets_ = 0;}
+      relay_last_ms_ = now;
+      put_be32 (d, 0x18D00047u | (quint32 (tx_packet_count_ & 0x0f) << 16));
+      put_be32 (d + 4, tx_stream_);
+      audio_->writeDatagram (pkt, socket_->peerAddress (), flex_vita_port);
+      tx_packet_count_ = quint8 ((tx_packet_count_ + 1) & 0x0f);
+      ++relay_packets_;
+    }
 }
 
 void FlexTransceiver::release (bool tell_radio)
@@ -796,6 +887,8 @@ void FlexTransceiver::release (bool tell_radio)
       if (slice_ >= 0 && slice_created_) send (QString ("slice remove %1").arg (slice_));
       if (socket_) socket_->flush ();
     }
+  relay_close ();
+  relay_to_ = 0;
   rx_stream_ = tx_stream_ = 0;
   tx_dax_ = tx_borrowed_ = tx_refused_ = false;
   slice_ = -1;
@@ -1232,7 +1325,8 @@ void FlexTransceiver::parse_meters (char const * buf, int len)
 void FlexTransceiver::publish_status ()
 {
   QString const line = QString ("Slice %1, DAX channel %2%3").arg (QChar ('A' + slice_letter_)).arg (dax_ch_)
-    .arg (tx_refused_ ? tr (", no TX audio")
+    .arg (relay_to_ ? tr (", transmit (via station)")
+          : tx_refused_ ? tr (", no TX audio")
           : tx_borrowed_ ? tr (", transmit (station's)") : tx_dax_ ? tr (", transmit")
           : tci_audio_ ? tr (", no TX audio") : tr (", receive only"));
   FlexShared::instance ().update ([&] (FlexStatus & st) {
@@ -1241,7 +1335,7 @@ void FlexTransceiver::publish_status ()
       st.slice = slice_;
       st.dax_channel = dax_ch_;
       st.tx = tx_dax_;
-      st.tx_missing = tci_audio_ && (!tx_dax_ || tx_refused_);
+      st.tx_missing = tci_audio_ && !relay_to_ && (!tx_dax_ || tx_refused_);
       st.frequency = qint64 (frequency_);
       if (!model_.isEmpty ()) st.model = model_;
     });
@@ -1366,7 +1460,8 @@ void FlexTransceiver::tx_audio (bool keyed)
 {
   if (keyed)
     {
-      if (!tx_stream_ || tx_keyed_) return;
+      if (bound_handle_) relay_lookup ();
+      if ((!tx_stream_ && !relay_to_) || tx_keyed_) return;
       tx_packet_count_ = 0;
       tx_sent_frames_ = 0;
       tx_clock_.start ();
@@ -1382,7 +1477,7 @@ void FlexTransceiver::tx_audio (bool keyed)
 
 void FlexTransceiver::on_tx_tick ()
 {
-  if (!tx_keyed_ || !tx_stream_ || !audio_ || !connected_) return;
+  if (!tx_keyed_ || (!tx_stream_ && !relay_to_) || !audio_ || !connected_) return;
   // whole packets against the clock, so a late timer cannot starve the radio
   qint64 const due = (tx_clock_.elapsed () * qint64 (flex_rate)) / 1000;
   int packets = int ((due - tx_sent_frames_) / flex_frames_per_packet);
@@ -1411,7 +1506,8 @@ void FlexTransceiver::on_tx_tick ()
           d[28 + i * 2] = char ((w >> 8) & 0xff);
           d[28 + i * 2 + 1] = char (w & 0xff);
         }
-      audio_->writeDatagram (pkt, radio, flex_vita_port);
+      if (relay_to_) audio_->writeDatagram (pkt, QHostAddress {QHostAddress::LocalHost}, relay_to_);   // via the station's JTDX-VU
+      else audio_->writeDatagram (pkt, radio, flex_vita_port);
       tx_packet_count_ = quint8 ((tx_packet_count_ + 1) & 0x0f);
       tx_sent_frames_ += flex_frames_per_packet;
     }

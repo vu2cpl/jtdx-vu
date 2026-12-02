@@ -55,6 +55,7 @@ private slots:
   void on_audio ();
   void on_tx_tick ();
   void on_panel_commands ();          // the Flex panel's commands, from FlexShared
+  void on_relay ();                   // station's GUI copy: a joined copy's TX packets
 
 signals:
   void flex_done ();
@@ -170,6 +171,21 @@ private:
   QHash<quint32, QString> client_station_;  // client handle -> station= from its client status
   quint32 station_tx_stream () const;       // the joined station's dax_tx stream, 0 = none
   void use_tx_stream ();             // transmit set dax=1 and route our DAX channel's TX to our slice
+  // JTDX-VU TX relay (KK4CDK's third and fourth copies, FLEX-6700): the radio
+  // takes DAX TX audio only from a station's GUI client, so a copy that joined
+  // a station sends its TX packets over localhost to the JTDX-VU copy that is
+  // that GUI client, which sends them on to the radio on its own stream.  The
+  // GUI copy names its relay port in a file in the temp folder, one per
+  // radio + client handle; the joined copy looks it up at each key-up.
+  QUdpSocket * relay_in_ {nullptr};  // GUI copy: where joined copies send
+  QString relay_file_;               // GUI copy: the file naming relay_in_'s port
+  quint16 relay_to_ {0};             // joined copy: the GUI copy's relay port, 0 = none
+  qint64 relay_last_ms_ {0};
+  quint32 relay_packets_ {0};
+  QString relay_path (quint32 handle) const;
+  void relay_open ();
+  void relay_close ();
+  void relay_lookup ();
 
   Frequency frequency_;              // from the radio
   Frequency last_set_frequency_;
