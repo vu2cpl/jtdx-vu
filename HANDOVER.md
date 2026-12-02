@@ -344,6 +344,41 @@ own registered UDP port.
   check on the 6600 with three copies (third copy's `flex_trace.txt`, and
   the radio's FWDPWR / a receiver). Copies must be on one computer.
 
+### 2026-12-02 — Windows CI: Qt5 modules from repo.msys2.org (rc4 Windows zip)
+
+The v0.7.7-rc4 Windows job failed: MSYS2 dropped the Qt5 add-on modules from
+its package list. `windows.yml` keeps `qt5-base` in the setup-msys2 list and a
+"Qt5 modules" step runs `pacman -U` on pinned 5.15.19 files from
+repo.msys2.org/mingw/mingw64 (base, multimedia, serialport, websockets, tools,
+svg, activeqt, translations). The rc4 Windows zip on the release comes from
+the workflow_dispatch rerun (run 46827146524) artifact, checksum verified.
+When those files leave the repo too, the pins need new versions (or a move
+to Qt6).
+
+### 2026-12-02 — Fade halt: always on, one Halt and queue item, resume follows "Halt TX if ... answered to other operator"
+
+Manoj: "Halt and queue when he fades out" was poor wording next to "Halt and
+queue CALL", and two menu items for one idea. Now:
+- The right-click Halt Tx menu has only **Halt and queue CALL**. The fade
+  checkbox and `JTDXVU/HaltOnFade` are gone (an old ini key is ignored);
+  `fadeCheck` runs always (AutoSeq on, not Hound/JTTY).
+- `queuePickHeard`: with Preferences > Sequencing **Halt TX if operator I
+  called answered to other operator** (`halttxreplyother`, default on), a
+  queued station heard working someone else (message not CQ and no "73") is
+  not picked; his CQ or RR73/73 picks him. Off: picked on any decode, as
+  before. This applies to every plain-queued station, not only a faded one
+  (AutoSeq would halt on him a period later anyway).
+- Tested on the fake TCI band (scratch `fadetest`, `run.sh NAME TCI UDP
+  true|false`, sched 0:cq,6:other,8:cq): setting on: fade halt after period
+  4, "K1ABC SP9IMY -10" in 6 not picked, CQ in 8 picked. Off: picked on the
+  K1ABC message in 6.
+- Gotcha: two test copies at once hit "Unable to create shared memory
+  segment" because killed test copies had left six segments (`ipcs -m`,
+  owner manoj, nattch 0; macOS `kern.sysv.shmall` is small). `ipcrm -m` them
+  when no JTDX runs.
+- Miguel's rc4 mail says to tick the menu item; the next build needs no
+  tick, so the next mail should say so.
+
 ### 2026-12-02 — Halt and queue when the DX fades out (KK4CDK); UDP Reply to the newest decode (for the next build)
 
 Miguel KK4CDK (mail 2026-12-02, screenshot of stock JTDX's Enable Tx button
@@ -4730,9 +4765,10 @@ must carry it. Text entry, Send, F1–F8 templates. Then credits/README.
       asked for on 2026-10-29 never came. Cause still unknown; reopen if he (or
       anyone with an amp on TX1) sends a trace. Trace is under hidden
       %LOCALAPPDATA%\JTDX-VU (File > Open log directory) and logs `sub tx all`.
-- [ ] **Halt and queue when he fades out** (KK4CDK, 2026-12-02): passed on the
-      fake TCI band; to try on air, then into the next rc for Miguel (Manoj holds
-      the rc until the Flex copies 3-4 TX relay is tried).
+- [ ] **Waiting CALL fade halt** (KK4CDK, 2026-12-02): in rc4 as a menu tick;
+      since then always on, resume follows "Halt TX if operator I called
+      answered to other operator". Passed on the fake TCI band; to try on air.
+      Tell Miguel no tick is needed in the next build.
 - [ ] **Flex copies 3-4 TX relay** (2026-12-02): built, passes on the fake 6700
       (`STATION_TX=2`); to try on the 6600 with three copies, then in the rc for Miguel.
 - [ ] **Flex copies 3-4 in VITA-49 mode have no TX audio** (superseded by the relay above if it works on air) on a real FLEX-6700

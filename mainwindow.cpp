@@ -146,7 +146,7 @@ namespace
   QRegularExpression dxCall_alphabet {"[A-Za-z0-9/]*"};
   QRegularExpression dxGrid_alphabet {"[A-Ra-r]{2,2}[0-9]{2,2}[A-Xa-x]{2,2}[0-9]{2,2}[A-Xa-x]{2,2}"};
   QRegularExpression words_re {R"(^(?:(?<word1>(?:CQ|DE|QRZ)(?:\s?DX|\s(?:[A-Z]{2}|\d{3}))|[A-Z0-9/]+)\s)(?:(?<word2>[A-Z0-9/]+)(?:\s(?<word3>[-+A-Z0-9]+)(?:\s(?<word4>(?:OOO|(?!RR73)[A-R]{2}[0-9]{2})))?)?)?)"};
-  constexpr int kFadePeriods {2};   // JTDX-VU: Rx periods without the DX before "Halt and queue when he fades out"
+  constexpr int kFadePeriods {2};   // JTDX-VU: Rx periods without the DX before he is halted and queued (Waiting CALL)
   constexpr int default_rx_audio_buffer_frames {-1}; // lets Qt decide
   constexpr int default_tx_audio_buffer_frames {-1}; // lets Qt decide
 
@@ -3917,7 +3917,6 @@ void MainWindow::queueSetupUi ()
   // JTDX-VU: ignored stations - right-click a decode > Ignore; AutoSeq never
   // answers them (for a caller who keeps calling after the QSO is logged)
   m_ignored = m_settings->value ("JTDXVU/Ignored").toStringList ();
-  m_haltOnFade = m_settings->value ("JTDXVU/HaltOnFade", false).toBool ();
   m_ignoreLabel = new QLabel {tr ("Ignored (never answered)")};
   box->addWidget (m_ignoreLabel);
   m_ignoreList = new QListWidget;
@@ -3962,18 +3961,6 @@ void MainWindow::queueSetupUi ()
       a->setEnabled (!call.isEmpty () && m_mode != "JTTY");
       a->setToolTip (tr ("Stop calling, clear the DX call and queue the station:\n"
                          "AutoSeq calls it again when it sends CQ or RR73/73 to someone else."));
-      menu.addSeparator ();
-      auto * f = menu.addAction (tr ("Halt and queue when he fades out"));
-      f->setCheckable (true);
-      f->setChecked (m_haltOnFade);
-      f->setToolTip (tr ("While AutoSeq calls a station, Tx stops when he has not been decoded\n"
-                         "in %1 of your Rx periods in a row (QSB, fading), and he is queued:\n"
-                         "AutoSeq calls him again as soon as he is decoded.").arg (kFadePeriods));
-      connect (f, &QAction::toggled, this, [this] (bool on) {
-          m_haltOnFade = on;
-          m_dxMissed = 0;
-          m_settings->setValue ("JTDXVU/HaltOnFade", on);
-        });
       menu.setToolTipsVisible (true);
       menu.exec (ui->stopTxButton->mapToGlobal (pos));
     });
@@ -4001,6 +3988,12 @@ void MainWindow::queuePickHeard ()
     auto const base = Radio::base_callsign (c);
     if (!heard.contains (base) || m_queueWait.contains (base)) continue;   // Halt and queue: he waits
     auto const line = heard.value (base);
+    // Preferences > Sequencing "Halt TX if operator I called answered to other
+    // operator": he is busy, so he is called when his CQ or RR73/73 is decoded
+    if (m_config.halttxreplyother ()) {
+      auto const msg = DecodedText {line}.message ().trimmed ();
+      if (!msg.startsWith ("CQ") && !msg.contains ("73")) continue;
+    }
     processMessage (line, line.size (), false, false);
     if (Radio::base_callsign (m_hisCall) != base) return;   // not taken
     m_dblClickCall = m_hisCall;
@@ -4012,18 +4005,19 @@ void MainWindow::queuePickHeard ()
   }
 }
 
-// JTDX-VU (KK4CDK): Halt Tx right-click > "Halt and queue when he fades out".
+// JTDX-VU (KK4CDK): stock JTDX's "Waiting CALL", always on.
 // Called at the end of each decode.  While AutoSeq calls the DX (our last
 // message went to him, Enable Tx on), every Rx period of ours with no decode
 // of him counts; kFadePeriods in a row stop Tx and queue him the plain way
 // (no wait for his CQ), so queuePickHeard calls him again on the next decode
-// of him, whoever he is working.  His AutoSeq history is kept, as for Halt
+// of him (if he is working someone else, only with "Halt TX if operator I
+// called answered to other operator" off).  His AutoSeq history is kept, as for Halt
 // and queue, so his report or RR73 to us still counts if he comes back.
 void MainWindow::fadeCheck ()
 {
   auto const base = m_hisCall.isEmpty () ? QString {} : Radio::base_callsign (m_hisCall);
   if (base != m_dxMissedCall) { m_dxMissedCall = base; m_dxMissed = 0; }
-  if (!m_haltOnFade || !m_autoseq || m_houndMode || m_mode == "JTTY" || base.isEmpty ()
+  if (!m_autoseq || m_houndMode || m_mode == "JTTY" || base.isEmpty ()
       || !m_enableTx || !m_curMsgTx.startsWith (m_hisCall + " ")) {
     m_dxMissed = 0;
     return;

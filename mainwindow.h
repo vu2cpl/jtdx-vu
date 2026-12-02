@@ -611,7 +611,6 @@ private:
   QHash<QString, QString> m_queueHeard;   // JTDX-VU: queued base call -> his decode line, this decode
   QSet<QString> m_queueWait;     // JTDX-VU: base calls queued by Halt and queue: wait for his CQ or RR73/73
   bool m_haltKeepHistory {false}; // JTDX-VU: Halt and queue keeps his AutoSeq history (he may call back)
-  bool m_haltOnFade {false};      // JTDX-VU: halt and queue the DX when he is not decoded for kFadePeriods Rx periods
   bool m_dxHeard {false};         // JTDX-VU: the DX call was decoded in this decode
   int m_dxMissed {0};             // JTDX-VU: our Rx periods in a row without a decode of m_dxMissedCall
   QString m_dxMissedCall;
