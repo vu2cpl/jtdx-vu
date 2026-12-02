@@ -615,6 +615,8 @@ private:
   bool m_dxHeard {false};         // JTDX-VU: the DX call was decoded in this decode
   int m_dxMissed {0};             // JTDX-VU: our Rx periods in a row without a decode of m_dxMissedCall
   QString m_dxMissedCall;
+  QString m_fadeWaitCall;         // JTDX-VU: station halted and queued by fadeCheck: Enable Tx shows "Waiting CALL"
+  QString m_enableTxText;         // JTDX-VU: the Enable Tx button's own text, put back after "Waiting CALL"
   bool m_maxDistance;
   bool m_answerWorkedB4;
   bool m_callWorkedB4;
@@ -912,6 +914,7 @@ private:
   bool queued (QString const& call) const;
   void queuePickHeard ();
   void fadeCheck ();
+  void setFadeWaiting (QString const& call);
   void band_change_reset ();  // JTDX-VU: Auto CQ off on a new band (AnsB4 / 1 QSO stay)
   bool nonstop_active () const;  // JTDX-VU: Non-stop on and not in Hound mode
   bool watchdog_counts (qint64 sec) const;  // JTDX-VU: does the Tx watchdog count the minute ending at 'sec'

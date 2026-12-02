@@ -2593,12 +2593,14 @@ void MainWindow::on_enableTxButton_clicked (bool checked)
     else { palette.setColor(QPalette::Base,Qt::yellow); }
     ui->sbTxPercent->setPalette(palette);
   }
+  if(m_enableTx && !m_fadeWaitCall.isEmpty ()) setFadeWaiting ({});   // JTDX-VU: calling again
   if(m_enableTx) {
 	 ui->enableTxButton->setStyleSheet(QString("QPushButton {color: %1;background: %2;border-style: solid;border-width: 1px;border-radius: 5px;border-color: %3;min-width: 63px;padding: 0px}").arg(Radio::convert_dark("#000000",m_useDarkStyle),Radio::convert_dark("#ff3c3c",m_useDarkStyle),Radio::convert_dark("#000000",m_useDarkStyle)));
   } else {
 // sync TX variables 
      if(!m_transmitting) { m_bTxTime=false; m_tx_when_ready=false; m_restart=false; m_txNext=false; }
 	 ui->enableTxButton->setStyleSheet(QString("QPushButton {color: %1;background: %2;border-style: solid;border-width: 1px;border-color: %3;min-width: 63px;padding: 0px}").arg(Radio::convert_dark("#000000",m_useDarkStyle),Radio::convert_dark("#dcdcdc",m_useDarkStyle),Radio::convert_dark("#adadad",m_useDarkStyle)));
+     if (!m_fadeWaitCall.isEmpty ()) setFadeWaiting (m_fadeWaitCall);   // JTDX-VU: keep "Waiting CALL" yellow
   }
 }
 
@@ -4042,10 +4044,46 @@ void MainWindow::fadeCheck ()
   clearDX (" cleared, " + call + " faded out, queued");
   if (!m_queue.contains (call)) m_queue << call;
   m_queueWait.remove (base);   // called on any decode of him, not only his CQ
+  setFadeWaiting (call);       // before queueChanged, which marks him in the list
   queueChanged ();
   showStatusMessage (tr ("Waiting for %1: not decoded for %2 Rx periods, called again when decoded")
                      .arg (call).arg (kFadePeriods), 30000);
   if (m_config.write_decoded_debug ()) writeToALLTXT ("Fade: " + call + " not decoded, halted and queued");
+}
+
+// JTDX-VU: while a faded-out station waits in the queue the Enable Tx button
+// reads "Waiting CALL" on yellow, as stock JTDX's did.  Its size is frozen
+// meanwhile so the buttons around it don't move; an empty call puts the
+// button back.  Cleared when Enable Tx goes on (he is picked again, or the
+// operator calls someone) or when he leaves the queue.
+void MainWindow::setFadeWaiting (QString const& call)
+{
+  auto * b = ui->enableTxButton;
+  if (m_enableTxText.isEmpty ()) m_enableTxText = b->text ();
+  if (call.isEmpty ()) {
+    if (m_fadeWaitCall.isEmpty ()) return;
+    m_fadeWaitCall.clear ();
+    b->setText (m_enableTxText);
+    b->setMinimumSize (65, 0);
+    b->setMaximumSize (100, 60);
+    b->setToolTip (tr ("Toggle Tx Enable On/Off"));
+    return;
+  }
+  if (m_fadeWaitCall.isEmpty ()) b->setFixedSize (b->size ());
+  m_fadeWaitCall = call;
+  QFontMetrics const fm {b->font ()};
+  int const w = b->width () - 6;
+  QString const word = tr ("Waiting");
+  QString text;
+  if (2 * fm.lineSpacing () + 2 <= b->height ())
+    text = fm.elidedText (word, Qt::ElideRight, w) + '\n' + fm.elidedText (call, Qt::ElideRight, w);
+  else
+    text = fm.elidedText (word + ' ' + call, Qt::ElideRight, w);
+  b->setText (text);
+  b->setToolTip (tr ("%1 faded out: Tx halted, he is called again as soon as he is decoded.\n"
+                     "Click to switch Enable Tx on now.").arg (call));
+  b->setStyleSheet (QString ("QPushButton {color: %1;background: %2;border-style: solid;border-width: 1px;border-radius: 5px;border-color: %3;min-width: 63px;padding: 0px}")
+                    .arg (Radio::convert_dark ("#000000", m_useDarkStyle), Radio::convert_dark ("#ffff76", m_useDarkStyle), Radio::convert_dark ("#000000", m_useDarkStyle)));
 }
 
 void MainWindow::queueToggle (QString const& call)
@@ -4111,6 +4149,17 @@ void MainWindow::queueChanged ()
       item->setFont (f);
       item->setToolTip (tr ("Waiting: called when he sends CQ or RR73/73"));
     }
+  if (!m_fadeWaitCall.isEmpty ()) {   // JTDX-VU: the faded-out station, waiting
+    if (!queued (m_fadeWaitCall)) setFadeWaiting ({});
+    else
+      for (int i = 0; i < m_queueList->count (); ++i)
+        if (Radio::base_callsign (m_queueList->item (i)->text ()) == Radio::base_callsign (m_fadeWaitCall)) {
+          auto * item = m_queueList->item (i);
+          item->setBackground (QColor {Radio::convert_dark ("#ffff76", m_useDarkStyle)});
+          item->setForeground (QColor {Radio::convert_dark ("#000000", m_useDarkStyle)});
+          item->setToolTip (tr ("Faded out: called again as soon as he is decoded"));
+        }
+  }
   m_ignoreList->clear ();
   m_ignoreList->addItems (m_ignored);
   m_ignoreLabel->setVisible (!m_ignored.isEmpty ());

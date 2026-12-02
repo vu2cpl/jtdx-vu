@@ -243,8 +243,10 @@ or Pi 5 is recommended.
   **Right-click Halt Tx > Halt and queue when he fades out** (tick, kept
   per profile; since 0.7.7, asked for by KK4CDK): while AutoSeq calls a
   station, Tx stops when he has not been decoded in 2 of your Rx periods
-  in a row (QSB, a fading DXpedition), and he is queued. The status bar
-  says "Waiting for CALL". AutoSeq calls him again as soon as he is
+  in a row (QSB, a fading DXpedition), and he is queued. While he waits,
+  the Enable Tx button reads **Waiting CALL** on yellow (as in stock
+  JTDX) and he is yellow in the queue; click it to call again at once.
+  AutoSeq calls him again as soon as he is
   decoded, whoever he is working, and a report or RR73 he sends you
   meanwhile is still answered. Off by default.
 - **160m crossband with India** (since v0.7.6): **Misc >

@@ -317,6 +317,15 @@ a click and then waits for his CQ or RR73/73, so this was the missing piece.
   5, then stock "Halt TX if operator I called answered to other" stops it
   when he answers K1ABC (a UDP Reply is not a double-click pick, so the
   v0.7.6 exemption does not cover it; unchanged). Not on air yet.
+- **Waiting button** (Manoj: "how do we know it's in halt mode?"): while the
+  faded station waits, `setFadeWaiting` sets the Enable Tx button to
+  "Waiting" / CALL (two lines when the height allows, elided to fit) on
+  yellow `#ffff76`, freezes its size (`setFixedSize`, then back to the .ui's
+  65x0 / 100x60) so its neighbours don't move, and the queue entry turns
+  yellow. Cleared when Enable Tx goes on (the queue pick, or a click) or
+  when he leaves the queue (`queueChanged`). Seen on the fake band: Waiting
+  SP9IMY on yellow after the halt, red Enable Tx again after the pick,
+  Halt Tx at 335,380 70x35 in all three states.
 - Still open from the same mail: Flex copies 3-4 TX (see Open items).
 
 ### 2026-12-02 — FT2 decodes go out over UDP as "FT2", not as FT4 (issue #10, for the next build)
