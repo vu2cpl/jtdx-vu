@@ -4049,6 +4049,9 @@ void MainWindow::fadeCheck ()
     showStatusMessage (tr ("%1 not decoded for %2 Rx periods: queued, answering the stations calling you")
                        .arg (call).arg (kFadePeriods), 30000);
     if (m_config.write_decoded_debug ()) writeToALLTXT ("Fade: " + call + " not decoded, queued, callers answered");
+    // AutoSeq may have run already in this period (a decode to us, or
+    // rx-hub's remote decodes): pick the caller now
+    if (m_autoseq) { m_processAuto_done = true; process_Auto (); }
     return;
   }
   m_haltKeepHistory = true;

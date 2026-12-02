@@ -305,7 +305,10 @@ fade halt stopped Tx at 16:43:45 while SV3ALC was still sending us R-14
   `m_callersWhileMissed` over the missed Rx periods. If set when the DX is
   declared faded, he is queued and `clearDX`'d as before but **Tx is not
   halted** and no "Waiting CALL" button; `process_Auto` (run right after)
-  answers a caller. No callers: halt as before.
+  answers a caller; `fadeCheck` runs `process_Auto` itself there, because
+  AutoSeq may already have run in that period (a decode to us, or rx-hub's
+  remote flush, which is what happened on air) and would not run again.
+  No callers: halt as before.
 - Private repo: remote (rx-hub) decodes to us count as callers too.
 - Test (fake TCI, `SCHED=0:cq,4:caller`, caller.wav = ft8sim
   `VU2CPL K2XYZ FN20`): SP9IMY called twice, faded at 16:51:13, K2XYZ
