@@ -13,9 +13,11 @@ Last updated: 2026-12-03
   release v0.1.0–v0.7.0 is on GitHub with its files. Correspondence, QSO files and other people's
   recordings live in `~/projects/JTDX-records/` (outside this public repo, with a README), not in
   `~/Downloads`.
-- **Version:** `Versions.cmake` is **0.7.7-rc6** since 2026-12-02, published
-  as GitHub pre-release `v0.7.7-rc6` (fade halt keeps Tx on when others call;
-  callers during Waiting CALL switch Enable Tx back on). rc5 (same day) had
+- **Version:** `Versions.cmake` is **0.7.7-rc7** since 2026-12-03, published
+  as GitHub pre-release `v0.7.7-rc7` (a more-wanted queued station takes over
+  from the DX before his R-report; first rc with no Intel Mac zip). rc6
+  (2026-12-02): fade halt keeps Tx on when others call;
+  callers during Waiting CALL switch Enable Tx back on. rc5 (same day) had
   the fade halt always on, one Halt and queue item; resume follows "Halt TX
   if ... answered to other operator". rc4
   (same day, for KK4CDK) had the fade halt as a menu tick, plus the Flex
@@ -294,6 +296,11 @@ Last updated: 2026-12-03
   `spctl -a -vv -t exec` → "Notarized Developer ID".
 
 ## What changed
+
+### 2026-12-03 — Version 0.7.7-rc7
+
+Pre-release `v0.7.7-rc7`: the queue takeover above. macOS arm64 and Windows
+zips only (rc tags build no Intel).
 
 ### 2026-12-03 — A more-wanted queued station takes over from the DX (for the next build)
 
