@@ -246,7 +246,9 @@ or Pi 5 is recommended.
   To queue a station that way without calling him first, right-click
   his decode > **Queue CALL (wait for his CQ)** (since v0.7.6).
   **Waiting CALL when the DX fades out** (since 0.7.7, asked for by
-  KK4CDK; always on): while AutoSeq calls a station, Tx stops when he has
+  KK4CDK; on by default, switch it off with **AutoSeq > Halt and queue a
+  faded-out DX** to keep calling him as stock JTDX does): while AutoSeq
+  calls a station, Tx stops when he has
   not been decoded in 2 of your Rx periods in a row (QSB, a fading
   DXpedition), and he is queued. While he waits, the Enable Tx button
   reads **Waiting CALL** on yellow (as in stock JTDX) and he is yellow in

@@ -1,14 +1,16 @@
 #!/bin/bash
-# usage: run.sh NAME TCIPORT UDPPORT HALTONFADE
+# usage: run.sh NAME TCIPORT UDPPORT HALTTXREPLYOTHER
+# env: SCHED, TOTAL, LOG (wsjtx_log.adi to preload), FADE (AutoSeq > Halt and
+# queue a faded-out DX, default true), OUT (output dir)
 set -u
-D=/Volumes/HUB_NVME/claude-scratch/JTDX/fadetest; N=$1; PORT=$2; UP=$3; F=$4
+S=$(cd "$(dirname "$0")" && pwd); D=${OUT:-/Volumes/HUB_NVME/claude-scratch/JTDX/fadetest}; N=$1; PORT=$2; UP=$3; F=$4
 BIN=/Users/manoj/projects/JTDX/build/bundle/JTDX-VU.app/Contents/MacOS/jtdx
 INI="$HOME/Library/Preferences/JTDX-VU - $N.ini"; APP="$HOME/Library/Application Support/JTDX-VU - $N"
 [ -e "$INI" ] && { echo "$INI exists"; exit 1; }
 O=$D/$N; rm -rf $O; mkdir -p $O
-python3 $D/scripts/fade_sim.py $D/sig $O/tci.log $PORT 35 "${SCHED:-0:cq,6:other,8:cq}" ${TOTAL:-11} > $O/sim.out 2>&1 &
+python3 $S/fade_sim.py $S/sig $O/tci.log $PORT 35 "${SCHED:-0:cq,6:other,8:cq}" ${TOTAL:-11} > $O/sim.out 2>&1 &
 SIM=$!
-python3 $D/scripts/udp_reply.py $UP "CQ SP9IMY" $O/udp.log &
+python3 $S/udp_reply.py $UP "CQ SP9IMY" $O/udp.log &
 UR=$!
 sleep 1
 cat > "$INI" <<INI
@@ -17,6 +19,7 @@ Mode=FT8
 AutoSequence=true
 QuickCall=true
 AcceptUDPReplyMessages=3
+FadeHaltQueue=${FADE:-true}
 [MainWindow]
 TxFirst=false
 [JTDXVU]

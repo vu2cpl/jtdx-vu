@@ -4843,6 +4843,7 @@ list. The list can be maintained in Settings (F2).</string>
     <addaction name="actionMaxDistance"/>
     <addaction name="separator"/>
     <addaction name="actionSingleShot"/>
+    <addaction name="actionFadeHaltQueue"/>
     <addaction name="menuAuto_RX_frequency_Filter"/>
    </widget>
    <widget class="QMenu" name="menuDXpedition">
@@ -5541,6 +5542,20 @@ list. The list can be maintained in Settings (F2).</string>
    </property>
    <property name="text">
     <string>3  Call based on end of decoding</string>
+   </property>
+  </action>
+  <action name="actionFadeHaltQueue">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="checked">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Halt and queue a faded-out DX</string>
+   </property>
+   <property name="toolTip">
+    <string>On: a DX not decoded for 2 of our Rx periods in a row is queued and Tx stops (or AutoSeq answers another caller). Off: AutoSeq keeps calling him as stock JTDX does.</string>
    </property>
   </action>
   <action name="actionSingleShot">

@@ -9,11 +9,13 @@ Used for the Waiting CALL / fade halt and queue-takeover tests in HANDOVER.md.
   one Reply to the first decode matching a text, like a JTAlert click.
 - `run.sh NAME TCIPORT UDPPORT HALTTXREPLYOTHER` - runs one test with a
   throw-away JTDX-VU profile; env `SCHED`, `TOTAL`, and `LOG` (a
-  wsjtx_log.adi to preload, see `logs/`).
+  wsjtx_log.adi to preload, see `logs/`), `FADE` (AutoSeq > Halt and queue
+  a faded-out DX, default true), `OUT` (output dir).
 - `ft2udp_run.sh` - FT2 decodes over UDP + Reply test (issue #10), with
   `tools/ft2_tci_sim.py` and FT2 periods made by `build/ft2sim`.
 - `sig/` - cq.wav (CQ SP9IMY), other.wav (SP9IMY to another station),
   caller.wav (VU2CPL K2XYZ FN20, 1200 Hz, -8 dB), made with `build/ft8sim`.
 
-The scripts still point at `/Volumes/HUB_NVME/claude-scratch/JTDX/fadetest`
-for output and `sig/`; adjust `D=`/`W=` before running.
+`run.sh` takes its scripts and `sig/` from this folder and writes to
+`$OUT` (default `/Volumes/HUB_NVME/claude-scratch/JTDX/fadetest`).
+`ft2udp_run.sh` still points at the scratch folder; adjust `D=`/`W=`.

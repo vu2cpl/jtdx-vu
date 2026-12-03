@@ -297,6 +297,30 @@ Last updated: 2026-12-03
 
 ## What changed
 
+### 2026-12-03 — AutoSeq > Halt and queue a faded-out DX (on/off); fade count reset on a new call (for the next build)
+
+Manoj, live on 10m (rc7-priv): "keep an option to halt and q or not, this
+is unpredictable many times". ALL.TXT 08:35-08:51 UTC:
+- F5RMK: we sent -21 twice, he was not decoded, halted and queued (08:45:45).
+  His R-report never decoded anywhere; his RR73 at 08:47 (rx-hub) could not
+  finish the QSO (stock AutoSeq needs his report first, `r_rep` empty).
+- 08:48:45 the queue picked him (his RR73 to TC3DIS); Manoj clicked Tx6.
+  08:49:15 the queue picked him again and the same decode halted him: the
+  miss count from 08:48:45 had survived the Tx6 clear (same call, so
+  `fadeCheck` did not reset it), and the remote decode that picked him had
+  arrived while the DX call was empty, so it did not count as "heard".
+Changes:
+- **AutoSeq > Halt and queue a faded-out DX** (`actionFadeHaltQueue`, ini
+  `Common/FadeHaltQueue`, default on). Off: `fadeCheck` does nothing,
+  AutoSeq keeps calling as stock JTDX. Reverses the 2026-12-02 "always on".
+- `clearDXfields` resets `m_dxMissed` / `m_dxMissedCall`; a `queuePickHeard`
+  pick sets the count to zero and marks him heard in that period.
+- `tools/fadetest/run.sh` now runs its scripts from the repo folder (the
+  scratch copy is gone); env `FADE=true|false`, `OUT=` output dir.
+- Tested (run.sh, sched 0:cq,6:other,8:cq, HaltTxReplyOther off): FADE=true
+  halted and queued after period 4, picked again in 6 and kept calling to
+  the end; FADE=false called SP9IMY every period, no halt.
+
 ### 2026-12-03 — Version 0.7.7-rc7
 
 Pre-release `v0.7.7-rc7`: the queue takeover above. macOS arm64 and Windows

@@ -1534,6 +1534,7 @@ void MainWindow::writeSettings()
   m_settings->setValue("CallWorkedB4",ui->actionCallWorkedB4->isChecked());
   m_settings->setValue("CallHigherNewCall",ui->actionCallHigherNewCall->isChecked());
   m_settings->setValue("SingleShotQSO",ui->actionSingleShot->isChecked());
+  m_settings->setValue("FadeHaltQueue",ui->actionFadeHaltQueue->isChecked());   // JTDX-VU
   m_settings->setValue("AutoFilter",ui->actionAutoFilter->isChecked());
   m_settings->setValue("EnableHoundMode",ui->actionEnable_hound_mode->isChecked());  
   m_settings->setValue("ShowHarmonics",ui->actionShow_messages_decoded_from_harmonics->isChecked());
@@ -1741,6 +1742,7 @@ void MainWindow::readSettings()
   ui->actionCallWorkedB4->setChecked(m_settings->value("CallWorkedB4",false).toBool());
   ui->actionCallHigherNewCall->setChecked(m_settings->value("CallHigherNewCall",false).toBool());
   ui->actionSingleShot->setChecked(m_settings->value("SingleShotQSO",false).toBool());
+  ui->actionFadeHaltQueue->setChecked(m_settings->value("FadeHaltQueue",true).toBool());   // JTDX-VU
   ui->actionAutoFilter->setChecked(m_settings->value("AutoFilter",false).toBool());
   ui->actionEnable_hound_mode->setChecked(m_settings->value("EnableHoundMode",false).toBool());
 
@@ -4018,6 +4020,9 @@ void MainWindow::queuePickHeard ()
     }
     processMessage (line, line.size (), false, false);
     if (Radio::base_callsign (m_hisCall) != base) return;   // not taken
+    m_dxMissedCall = base;   // fadeCheck: he was heard in this period, count misses from here
+    m_dxMissed = 0;
+    m_dxHeard = true;
     m_dblClickCall = m_hisCall;
     m_cqRunQso = true;            // a queued station counts as our own run (CNS carries on)
     if (!dx.isEmpty ()) {
@@ -4056,6 +4061,7 @@ void MainWindow::fadeCheck ()
   auto const base = m_hisCall.isEmpty () ? QString {} : Radio::base_callsign (m_hisCall);
   if (base != m_dxMissedCall) { m_dxMissedCall = base; m_dxMissed = 0; m_callersWhileMissed = false; }
   if (!m_autoseq || m_houndMode || m_mode == "JTTY" || base.isEmpty ()
+      || !ui->actionFadeHaltQueue->isChecked ()   // AutoSeq menu: off = stock JTDX, keep calling him
       || !m_enableTx || !m_curMsgTx.startsWith (m_hisCall + " ")) {
     m_dxMissed = 0;
     m_callersWhileMissed = false;
@@ -6484,6 +6490,11 @@ void MainWindow::clearDX (QString reason)
 void MainWindow::clearDXfields (QString reason)
 {
   m_name = "";
+  // JTDX-VU: fadeCheck's miss count belongs to this QSO only: a later call to
+  // the same station starts from zero (2026-12-03: F5RMK, cleared by Tx6 and
+  // picked again from the queue, was halted on the first decode after)
+  m_dxMissed = 0;
+  m_dxMissedCall.clear ();
   QString dxcallclr=m_hisCall;
   if (!m_hisCall.isEmpty()) ui->dxCallEntry->clear();
   if (!m_hisGrid.isEmpty()) ui->dxGridEntry->clear();
