@@ -10,7 +10,8 @@ Used for the Waiting CALL / fade halt and queue-takeover tests in HANDOVER.md.
 - `run.sh NAME TCIPORT UDPPORT HALTTXREPLYOTHER` - runs one test with a
   throw-away JTDX-VU profile; env `SCHED`, `TOTAL`, and `LOG` (a
   wsjtx_log.adi to preload, see `logs/`), `FADE` (AutoSeq > Halt and queue
-  a faded-out DX, default true), `OUT` (output dir).
+  a faded-out DX, default true), `WAIT` (Faded-out DX wait, minutes, default
+  2), `OUT` (output dir).
 - `ft2udp_run.sh` - FT2 decodes over UDP + Reply test (issue #10), with
   `tools/ft2_tci_sim.py` and FT2 periods made by `build/ft2sim`.
 - `sig/` - cq.wav (CQ SP9IMY), other.wav (SP9IMY to another station),

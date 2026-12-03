@@ -263,6 +263,11 @@ or Pi 5 is recommended.
   he is queued the same way and AutoSeq answers a caller.
   If someone calls you later, while he waits, Enable Tx goes back on and
   AutoSeq answers the caller; the queue calls him when that QSO is over.
+  He waits at most **AutoSeq > Faded-out DX wait** (1, 2, 3, 5 or 10
+  minutes, or No limit; default 2 minutes). Then he leaves the queue and
+  the DX call is cleared: if his QSO answered your CQ, CQ goes out again
+  (Enable Tx on); if you had replied to him, Tx stays off. If Tx is on for
+  someone else by then, he only leaves the queue.
 - **160m crossband with India** (since v0.7.6): **Misc >
   Crossband 160m operation with India**, beside stock JTDX's Japan and
   Korea options. On FT8, a station outside India on dial **1.808**

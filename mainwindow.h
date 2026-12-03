@@ -617,6 +617,10 @@ private:
   bool m_callersWhileMissed {false}; // JTDX-VU: someone else called us during the missed periods
   QString m_dxMissedCall;
   QString m_fadeWaitCall;         // JTDX-VU: station halted and queued by fadeCheck: Enable Tx shows "Waiting CALL"
+  int m_fadeWaitMin {2};          // JTDX-VU: AutoSeq > Faded-out DX wait, minutes (0 = no limit)
+  QTimer m_fadeTimeoutTimer;      // JTDX-VU: checks m_fadeDeadline every few seconds
+  QHash<QString, qint64> m_fadeDeadline; // JTDX-VU: faded-out call -> when he leaves the queue (ms since epoch)
+  QHash<QString, bool> m_fadeFromCq; // JTDX-VU: base call -> his QSO answered our CQ (first fade)
   QString m_enableTxText;         // JTDX-VU: the Enable Tx button's own text, put back after "Waiting CALL"
   bool m_maxDistance;
   bool m_answerWorkedB4;
@@ -916,6 +920,8 @@ private:
   void queuePickHeard ();
   void fadeCheck ();
   void setFadeWaiting (QString const& call);
+  void fadeTimeoutStart (QString const& call);
+  void fadeTimeout ();
   void band_change_reset ();  // JTDX-VU: Auto CQ off on a new band (AnsB4 / 1 QSO stay)
   bool nonstop_active () const;  // JTDX-VU: Non-stop on and not in Hound mode
   bool watchdog_counts (qint64 sec) const;  // JTDX-VU: does the Tx watchdog count the minute ending at 'sec'

@@ -297,6 +297,27 @@ Last updated: 2026-12-03
 
 ## What changed
 
+### 2026-12-03 — AutoSeq > Faded-out DX wait: a faded-out DX leaves the queue after 1-10 min (default 2) (for the next build)
+
+Manoj: "add a x minute timeout which can be set in the menu, default 2
+minutes. Then it clears DX and starts calling CQ if the op was calling CQ
+earlier; if it was a reply, clear DX and wait." Before, a faded-out DX
+stayed queued (and Tx off) until worked, unqueued or the app quit.
+- Submenu **AutoSeq > Faded-out DX wait** built in `queueSetupUi` (1, 2, 3,
+  5, 10 minutes, No limit), ini `Common/FadeWaitMinutes` (0 = no limit).
+  A change applies to stations already waiting, counted from the change.
+- `fadeCheck` (both paths) sets a per-call deadline (`m_fadeDeadline`) and
+  notes in `m_fadeFromCq` whether his QSO answered our CQ (`m_cqRunQso` at
+  his first fade: a later queue pick sets m_cqRunQso, so the first answer
+  is kept). `fadeTimeout` (5 s timer): not queued any more or being called
+  again -> nothing; else off the queue, and if still Waiting CALL with Tx
+  off and no DX call: Tx6 + Enable Tx when from CQ, else Tx stays off. Tx
+  on for someone else -> only off the queue.
+- Tested (run.sh `WAIT=1`): sched 0:cq -> SP9IMY halted 09:12:13, off the
+  queue 09:13:14, Tx off. Sched 0:cq,6:caller -> SP9IMY off the queue
+  while K2XYZ was worked; K2XYZ (answered as a caller) faded, halted
+  09:13:43, off the queue 09:14:44, CQ from 09:14:45.
+
 ### 2026-12-03 — AutoSeq > Halt and queue a faded-out DX (on/off); fade count reset on a new call (for the next build)
 
 Manoj, live on 10m (rc7-priv): "keep an option to halt and q or not, this

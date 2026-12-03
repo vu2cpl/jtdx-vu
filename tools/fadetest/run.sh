@@ -1,7 +1,8 @@
 #!/bin/bash
 # usage: run.sh NAME TCIPORT UDPPORT HALTTXREPLYOTHER
 # env: SCHED, TOTAL, LOG (wsjtx_log.adi to preload), FADE (AutoSeq > Halt and
-# queue a faded-out DX, default true), OUT (output dir)
+# queue a faded-out DX, default true), WAIT (Faded-out DX wait, minutes,
+# default 2), OUT (output dir)
 set -u
 S=$(cd "$(dirname "$0")" && pwd); D=${OUT:-/Volumes/HUB_NVME/claude-scratch/JTDX/fadetest}; N=$1; PORT=$2; UP=$3; F=$4
 BIN=/Users/manoj/projects/JTDX/build/bundle/JTDX-VU.app/Contents/MacOS/jtdx
@@ -20,6 +21,7 @@ AutoSequence=true
 QuickCall=true
 AcceptUDPReplyMessages=3
 FadeHaltQueue=${FADE:-true}
+FadeWaitMinutes=${WAIT:-2}
 [MainWindow]
 TxFirst=false
 [JTDXVU]

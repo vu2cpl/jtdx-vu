@@ -1535,6 +1535,7 @@ void MainWindow::writeSettings()
   m_settings->setValue("CallHigherNewCall",ui->actionCallHigherNewCall->isChecked());
   m_settings->setValue("SingleShotQSO",ui->actionSingleShot->isChecked());
   m_settings->setValue("FadeHaltQueue",ui->actionFadeHaltQueue->isChecked());   // JTDX-VU
+  m_settings->setValue("FadeWaitMinutes",m_fadeWaitMin);   // JTDX-VU
   m_settings->setValue("AutoFilter",ui->actionAutoFilter->isChecked());
   m_settings->setValue("EnableHoundMode",ui->actionEnable_hound_mode->isChecked());  
   m_settings->setValue("ShowHarmonics",ui->actionShow_messages_decoded_from_harmonics->isChecked());
@@ -1743,6 +1744,7 @@ void MainWindow::readSettings()
   ui->actionCallHigherNewCall->setChecked(m_settings->value("CallHigherNewCall",false).toBool());
   ui->actionSingleShot->setChecked(m_settings->value("SingleShotQSO",false).toBool());
   ui->actionFadeHaltQueue->setChecked(m_settings->value("FadeHaltQueue",true).toBool());   // JTDX-VU
+  m_fadeWaitMin = m_settings->value("FadeWaitMinutes",2).toInt();   // JTDX-VU
   ui->actionAutoFilter->setChecked(m_settings->value("AutoFilter",false).toBool());
   ui->actionEnable_hound_mode->setChecked(m_settings->value("EnableHoundMode",false).toBool());
 
@@ -3890,6 +3892,29 @@ bool MainWindow::nonstop_continue ()
 // the list to remove.
 void MainWindow::queueSetupUi ()
 {
+  // AutoSeq > Faded-out DX wait: how long a faded-out DX stays queued
+  // (Manoj, 2026-12-03; default 2 minutes)
+  {
+    auto * menu = new QMenu (tr ("Faded-out DX wait"), this);
+    menu->setToolTipsVisible (true);
+    auto * group = new QActionGroup (menu);
+    for (int min : {1, 2, 3, 5, 10, 0}) {
+      auto * a = menu->addAction (0 == min ? tr ("No limit") : 1 == min ? tr ("1 minute") : tr ("%1 minutes").arg (min));
+      a->setCheckable (true);
+      a->setChecked (min == m_fadeWaitMin);
+      a->setToolTip (tr ("A DX halted and queued because he faded out leaves the queue after this time without a decode of him.\n"
+                         "Then, if his QSO answered your CQ, CQ is called again; if you had replied to him, Tx stays off."));
+      group->addAction (a);
+      connect (a, &QAction::triggered, this, [this, min] {
+          // stations already waiting get the new time, counted from now
+          m_fadeWaitMin = min;
+          for (auto & d : m_fadeDeadline) d = QDateTime::currentMSecsSinceEpoch () + qint64 (min) * 60000;
+        });
+    }
+    ui->menuAutoSeq->insertMenu (ui->menuAuto_RX_frequency_Filter->menuAction (), menu);
+    m_fadeTimeoutTimer.setInterval (5000);
+    connect (&m_fadeTimeoutTimer, &QTimer::timeout, this, &MainWindow::fadeTimeout);
+  }
   m_queueBox = new QWidget;
   auto * box = new QVBoxLayout {m_queueBox};
   box->setContentsMargins (0, 0, 0, 0);
@@ -4078,6 +4103,7 @@ void MainWindow::fadeCheck ()
   if (++m_dxMissed < kFadePeriods) return;
   m_dxMissed = 0;
   auto const call = m_hisCall;
+  if (!m_fadeFromCq.contains (base)) m_fadeFromCq.insert (base, m_cqRunQso);   // a queue pick of him counts as our run: keep the first answer
   if (m_callersWhileMissed) {
     // others are calling us: don't stop. Queue him and clear the DX call, so
     // AutoSeq (process_Auto, right after this) answers a caller; the queue
@@ -4090,6 +4116,7 @@ void MainWindow::fadeCheck ()
     showStatusMessage (tr ("%1 not decoded for %2 Rx periods: queued, answering the stations calling you")
                        .arg (call).arg (kFadePeriods), 30000);
     if (m_config.write_decoded_debug ()) writeToALLTXT ("Fade: " + call + " not decoded, queued, callers answered");
+    fadeTimeoutStart (call);
     // AutoSeq may have run already in this period (a decode to us, or
     // rx-hub's remote decodes): pick the caller now
     if (m_autoseq) { m_processAuto_done = true; process_Auto (); }
@@ -4106,6 +4133,57 @@ void MainWindow::fadeCheck ()
   showStatusMessage (tr ("Waiting for %1: not decoded for %2 Rx periods, called again when decoded")
                      .arg (call).arg (kFadePeriods), 30000);
   if (m_config.write_decoded_debug ()) writeToALLTXT ("Fade: " + call + " not decoded, halted and queued");
+  fadeTimeoutStart (call);
+}
+
+void MainWindow::fadeTimeoutStart (QString const& call)
+{
+  m_fadeDeadline.insert (call, QDateTime::currentMSecsSinceEpoch () + qint64 (m_fadeWaitMin) * 60000);
+  if (!m_fadeTimeoutTimer.isActive ()) m_fadeTimeoutTimer.start ();
+}
+
+// AutoSeq > Faded-out DX wait has run out for the faded-out DX (Manoj,
+// 2026-12-03).  He leaves the queue.  If Tx is still stopped for him
+// (Waiting CALL), the DX is cleared and: his QSO answered our CQ -> CQ
+// again (Tx6, Enable Tx on); we had replied to his CQ -> Tx stays off.
+// If he is being worked again, or Tx is on for someone else, only the
+// queue entry goes.
+void MainWindow::fadeTimeout ()
+{
+  if (m_fadeDeadline.isEmpty ()) { m_fadeTimeoutTimer.stop (); return; }
+  if (m_fadeWaitMin <= 0) return;   // no limit
+  auto const now = QDateTime::currentMSecsSinceEpoch ();
+  QString call;
+  for (auto it = m_fadeDeadline.cbegin (); it != m_fadeDeadline.cend (); ++it)
+    if (it.value () <= now) { call = it.key (); break; }
+  if (call.isEmpty ()) return;
+  m_fadeDeadline.remove (call);
+  auto const base = Radio::base_callsign (call);
+  bool const fromCq = m_fadeFromCq.value (base, false);
+  m_fadeFromCq.remove (base);
+  if (!queued (call)) return;                                                     // worked, or unqueued by hand
+  if (!m_hisCall.isEmpty () && Radio::base_callsign (m_hisCall) == base) return;  // called again: his QSO
+  m_queue.erase (std::remove_if (m_queue.begin (), m_queue.end (), [&] (QString const& c) {return Radio::base_callsign (c) == base;}), m_queue.end ());
+  m_queueWait.remove (base);
+  bool const waiting = !m_fadeWaitCall.isEmpty () && Radio::base_callsign (m_fadeWaitCall) == base;
+  if (waiting) setFadeWaiting ({});
+  queueChanged ();
+  auto const span = tr ("%1 not decoded for %2 min: off the queue").arg (call).arg (m_fadeWaitMin);
+  if (!waiting || m_enableTx || !m_hisCall.isEmpty ()) {
+    showStatusMessage (span, 30000);
+    if (m_config.write_decoded_debug ()) writeToALLTXT ("Fade: " + call + " wait over, off the queue");
+    return;
+  }
+  clearDX ({});   // the DX call is already empty; the Fade line below says why
+  if (fromCq && m_autoseq && m_mode != "JTTY") {
+    ui->txb6->click ();
+    if (!m_enableTx) ui->enableTxButton->click ();
+    showStatusMessage (span + tr (", calling CQ"), 30000);
+    if (m_config.write_decoded_debug ()) writeToALLTXT ("Fade: " + call + " wait over, off the queue, calling CQ");
+  } else {
+    showStatusMessage (span + tr (", Tx stays off"), 30000);
+    if (m_config.write_decoded_debug ()) writeToALLTXT ("Fade: " + call + " wait over, off the queue, Tx off");
+  }
 }
 
 // JTDX-VU: while a faded-out station waits in the queue the Enable Tx button
