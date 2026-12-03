@@ -1,0 +1,19 @@
+# Fake-TCI test harness for the fade halt and the queue
+
+Moved here from scratch on 2026-12-03 (it was only on HUB_NVME scratch).
+Used for the Waiting CALL / fade halt and queue-takeover tests in HANDOVER.md.
+
+- `fade_sim.py` - TCI server playing FT8 periods from `sig/` on a schedule
+  (`SCHED="0:cq,6:caller,..."`, period numbers, 15 s each).
+- `udp_reply.py` - UDP listener: logs every Decode (with its mode) and sends
+  one Reply to the first decode matching a text, like a JTAlert click.
+- `run.sh NAME TCIPORT UDPPORT HALTTXREPLYOTHER` - runs one test with a
+  throw-away JTDX-VU profile; env `SCHED`, `TOTAL`, and `LOG` (a
+  wsjtx_log.adi to preload, see `logs/`).
+- `ft2udp_run.sh` - FT2 decodes over UDP + Reply test (issue #10), with
+  `tools/ft2_tci_sim.py` and FT2 periods made by `build/ft2sim`.
+- `sig/` - cq.wav (CQ SP9IMY), other.wav (SP9IMY to another station),
+  caller.wav (VU2CPL K2XYZ FN20, 1200 Hz, -8 dB), made with `build/ft8sim`.
+
+The scripts still point at `/Volumes/HUB_NVME/claude-scratch/JTDX/fadetest`
+for output and `sig/`; adjust `D=`/`W=` before running.
