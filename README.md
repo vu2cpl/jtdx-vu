@@ -191,7 +191,8 @@ or Pi 5 is recommended.
   everything that doesn't get a "new" colour from Settings > Notifications -
   so what counts as new (DXCC, on this band, in this mode, zones, grid,
   prefix, call) is chosen once, there. It uses Club Log when enabled, turns
-  amber while active, and is live: ticking it re-filters every decode
+  amber while active (the **Bypass** button does not switch it off), and
+  is live: ticking it re-filters every decode
   already on screen, and a just-worked station drops out. Traffic with your
   call, your QSO partner and a Wanted Call (worked before or not, so its
   beep still sounds) always show, and the Rx Frequency pane is never
