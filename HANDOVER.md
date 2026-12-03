@@ -4840,18 +4840,16 @@ must carry it. Text entry, Send, F1–F8 templates. Then credits/README.
 
 ## Open items
 
-- [ ] **Issue #10 (SM3ULU): FT2 decodes sent as FT4 over UDP.** Fixed 2026-12-02
-      (decodes now carry `FT2`, replies map it back). Tested 2026-12-03 on rc7 with
-      the fake TCI (`tools/ft2_tci_sim.py`, -8 dB) and a UDP listener: all 18 decodes
-      arrived as mode `FT2`; a Reply to `CQ K1ABC FN42` found the line, called K1ABC
-      and transmitted. Left: reply on the issue (rc7 has it) and close it once
-      SM3ULU confirms.
 - [ ] **Issue #9 (VU2OY): SmartSDR for Mac TCI.** Connection works (his correction,
       2026-11-24); RX audio arrives at ~73 % of real time, measured with his own
       client, so it looks like SmartSDR's side. Waiting on his SmartSDR check.
 - [ ] **After v0.7.6 (2026-11-16):** still to try on air: India crossband (Misc
       menu, needs Split), Ignore CALL, no repeat logging, the Flex key-up fix on the
       FLEX-6600 (watch `flex_trace.txt` for "xmit 1 not confirmed"), both queue items.
+- [x] **Issue #10 (SM3ULU): FT2 decodes sent as FT4 over UDP.** Fixed 2026-12-02,
+      tested on rc7 2026-12-03 (fake TCI + UDP listener: 18 decodes as `FT2`, a Reply
+      to an FT2 CQ called and transmitted). Commented and closed 2026-12-03; SM3ULU
+      can reopen if his program still shows FT4.
 - [x] **Issue #8 (WB4TOM, FLEX-8400 + RF2K-S): TX1 never keys the amp** in VITA-49
       mode (v0.7.5, Windows). **Closed 2026-11-14, no trace supplied.** His last
       report: with SmartSDR up, band and antenna changes reach the RF2K-S (so CAT
