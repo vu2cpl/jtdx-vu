@@ -4841,9 +4841,11 @@ must carry it. Text entry, Send, F1–F8 templates. Then credits/README.
 ## Open items
 
 - [ ] **Issue #10 (SM3ULU): FT2 decodes sent as FT4 over UDP.** Fixed 2026-12-02
-      (decodes now carry `FT2`, replies map it back). Try with FT2 decodes + a UDP
-      client (JTAlert / GridTracker / message_aggregator), incl. a Reply click; then
-      reply on the issue and close it once SM3ULU confirms.
+      (decodes now carry `FT2`, replies map it back). Tested 2026-12-03 on rc7 with
+      the fake TCI (`tools/ft2_tci_sim.py`, -8 dB) and a UDP listener: all 18 decodes
+      arrived as mode `FT2`; a Reply to `CQ K1ABC FN42` found the line, called K1ABC
+      and transmitted. Left: reply on the issue (rc7 has it) and close it once
+      SM3ULU confirms.
 - [ ] **Issue #9 (VU2OY): SmartSDR for Mac TCI.** Connection works (his correction,
       2026-11-24); RX audio arrives at ~73 % of real time, measured with his own
       client, so it looks like SmartSDR's side. Waiting on his SmartSDR check.
