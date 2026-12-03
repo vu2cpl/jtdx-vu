@@ -13,9 +13,11 @@ Last updated: 2026-12-03
   release v0.1.0–v0.7.0 is on GitHub with its files. Correspondence, QSO files and other people's
   recordings live in `~/projects/JTDX-records/` (outside this public repo, with a README), not in
   `~/Downloads`.
-- **Version:** `Versions.cmake` is **0.7.7-rc7** since 2026-12-03, published
-  as GitHub pre-release `v0.7.7-rc7` (a more-wanted queued station takes over
-  from the DX before his R-report; first rc with no Intel Mac zip). rc6
+- **Version:** `Versions.cmake` is **0.7.7-rc8** since 2026-12-03, published
+  as GitHub pre-release `v0.7.7-rc8` (AutoSeq > Halt and queue a faded-out DX
+  on/off, AutoSeq > Faded-out DX wait, New only with Bypass on). rc7 (same
+  day): a more-wanted queued station takes over
+  from the DX before his R-report; first rc with no Intel Mac zip. rc6
   (2026-12-02): fade halt keeps Tx on when others call;
   callers during Waiting CALL switch Enable Tx back on. rc5 (same day) had
   the fade halt always on, one Halt and queue item; resume follows "Halt TX
@@ -296,6 +298,12 @@ Last updated: 2026-12-03
   `spctl -a -vv -t exec` → "Notarized Developer ID".
 
 ## What changed
+
+### 2026-12-03 — Version 0.7.7-rc8
+
+Pre-release `v0.7.7-rc8`: the fade on/off option, the faded-out DX wait,
+the fade count reset and New only with Bypass on (entries below). macOS
+arm64 and Windows zips only.
 
 ### 2026-12-03 — New only and the receiver filter work with Bypass on (for the next build)
 
