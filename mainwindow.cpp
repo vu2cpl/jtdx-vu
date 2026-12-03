@@ -3979,19 +3979,40 @@ bool MainWindow::queued (QString const& call) const
 // heard (any message; not one put there by Halt and queue) is picked as a double-click would pick him, and Enable Tx
 // goes on: no CQ from him or other input needed.  As a pick he is then called
 // until the Tx watchdog, whoever he works meanwhile.
+// With a QSO going, a queued station heard takes over only if our log wants
+// him more than the DX (DisplayText::wanted: new DXCC > new band > new mode)
+// and the DX has not yet sent his R-report (QSO status before RRREPORT).  The
+// DX is then queued, his AutoSeq history kept (Manoj, 2026-12-03).
 void MainWindow::queuePickHeard ()
 {
   if (m_queueHeard.isEmpty ()) return;
   auto const heard = m_queueHeard;
   m_queueHeard.clear ();
-  if (!m_autoseq || m_houndMode || m_mode == "JTTY" || !m_hisCall.isEmpty ()) return;
-  for (auto const& c : m_queue) {
+  if (!m_autoseq || m_houndMode || m_mode == "JTTY") return;
+  auto const dx = m_hisCall;
+  int dxWant = 0;
+  if (!dx.isEmpty ()) {
+    QString grid;
+    if (m_qsoHistory.status (dx, grid) >= QsoHistory::RRREPORT) return;   // he sent his R-report: finish him
+    dxWant = DisplayText::wanted (m_logBook, dx, m_freqNominal, m_mode);
+    if (dxWant >= 3) return;   // nothing outranks a new DXCC
+  }
+  auto const queue = m_queue;   // m_queue may change below
+  for (auto const& c : queue) {
     auto const base = Radio::base_callsign (c);
     if (!heard.contains (base) || m_queueWait.contains (base)) continue;   // Halt and queue: he waits
+    if (!dx.isEmpty () && base == Radio::base_callsign (dx)) continue;
     auto const line = heard.value (base);
+    bool const toUs = Radio::base_callsign (DecodedText {line}.call ()) == m_baseCall;
+    if (dx.isEmpty () && toUs) continue;   // AutoSeq answers him
+    int want = 0;
+    if (!dx.isEmpty ()) {
+      want = DisplayText::wanted (m_logBook, c, m_freqNominal, m_mode);
+      if (want <= dxWant) continue;
+    }
     // Preferences > Sequencing "Halt TX if operator I called answered to other
     // operator": he is busy, so he is called when his CQ or RR73/73 is decoded
-    if (m_config.halttxreplyother ()) {
+    if (m_config.halttxreplyother () && !toUs) {
       auto const msg = DecodedText {line}.message ().trimmed ();
       if (!msg.startsWith ("CQ") && !msg.contains ("73")) continue;
     }
@@ -3999,8 +4020,22 @@ void MainWindow::queuePickHeard ()
     if (Radio::base_callsign (m_hisCall) != base) return;   // not taken
     m_dblClickCall = m_hisCall;
     m_cqRunQso = true;            // a queued station counts as our own run (CNS carries on)
+    if (!dx.isEmpty ()) {
+      static char const * const kWant[] {"", "new mode", "new band", "new DXCC"};
+      if (!m_queue.contains (dx)) m_queue << dx;
+      m_queueWait.remove (Radio::base_callsign (dx));
+      queueChanged ();
+      if (m_transmitting) {       // Tx to the DX already started: restart it to him
+        m_haltKeepHistory = true;
+        haltTx ("halted, " + dx + " queued for " + m_hisCall + " (" + kWant[want] + ") ");
+        m_haltKeepHistory = false;
+      }
+      showStatusMessage (tr ("%1 (queued, %2) heard: calling him, %3 queued").arg (m_hisCall, tr (kWant[want]), dx), 30000);
+      if (m_config.write_decoded_debug ())
+        writeToALLTXT ("Queue: " + m_hisCall + " (" + kWant[want] + ") heard, takes over from " + dx + ", " + dx + " queued");
+    } else
+      showStatusMessage (tr ("%1 (queued) heard: calling him").arg (m_hisCall), 15000);
     if (!m_enableTx) ui->enableTxButton->click ();
-    showStatusMessage (tr ("%1 (queued) heard: calling him").arg (m_hisCall), 15000);
     if (m_config.write_decoded_debug ()) writeToALLTXT ("Queue: " + m_hisCall + " heard, picked");
     return;
   }
@@ -4624,8 +4659,9 @@ void MainWindow::readFromStdout()                             //readFromStdout
       if (!decodedtext.isDebug () && !deCall.isEmpty () && Radio::base_callsign (deCall) != m_baseCall)
         m_clubLog->check_decode (m_logBook, deCall, m_freqNominal, m_mode);  // JTDX-VU needed-DXCC alert
       if (!m_hisCall.isEmpty() && !deCall.isEmpty() && Radio::base_callsign (m_hisCall) == Radio::base_callsign (deCall)) ui->RxFreqSpinBox->setValue (decodedtext.frequencyOffset());
-      // JTDX-VU: a queued station heard, whatever he sends (not to us: AutoSeq answers that)
-      if (!decodedtext.isDebug () && !mycallinmsg && !deCall.isEmpty () && queued (deCall))
+      // JTDX-VU: a queued station heard, whatever he sends (to us too: queuePickHeard
+      // leaves that to AutoSeq unless he outranks the DX we are working)
+      if (!decodedtext.isDebug () && !deCall.isEmpty () && queued (deCall))
         m_queueHeard.insert (Radio::base_callsign (deCall), decodedtext.string ());
       if (!decodedtext.isDebug () && !deCall.isEmpty () && !m_hisCall.isEmpty ()
           && Radio::base_callsign (deCall) == Radio::base_callsign (m_hisCall))

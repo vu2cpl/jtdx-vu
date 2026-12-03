@@ -19,6 +19,7 @@ public:
     explicit DisplayText(QWidget *parent = 0);
     void setConfiguration(Configuration const *);
     void setMyContinent (QString const&);
+    static int wanted (LogBook &, QString const& call, double dialFreq, QString const& mode);   // JTDX-VU: 3 new DXCC .. 0 (also queuePickHeard)
     // JTDX-VU: 0 = show all, 1 = new DXCC, 2 = new band, 3 = new mode (as MSHV).
     // Applies at once to every line already shown (lines are hidden, not dropped).
     void setNewOnly (int level);
@@ -66,7 +67,6 @@ private:
       bool alwaysShow = false;
     };
     bool needed (LogBook &, LineMeta const&) const;   // new in any way Settings > Notifications colours
-    static int wanted (LogBook &, QString const& call, double dialFreq, QString const& mode);
     void refilter ();
     void hide_last_block ();
     LineMeta * pendingMeta_ = nullptr;

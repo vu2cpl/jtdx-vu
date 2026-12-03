@@ -221,7 +221,12 @@ or Pi 5 is recommended.
   Since v0.7.5 a queued pick also switches **Enable Tx** on if
   it was off (and moves your Tx period to the opposite one from where the
   station was heard), so the queue works while you are only listening.
-  It still picks only between QSOs, with the DX Call box empty.
+  It still picks only between QSOs, with the DX Call box empty, except
+  (since 0.7.7) for a queued station that your log wants more than the
+  DX you are working (new DXCC > new on this band > new in this mode, the
+  tests above): he takes over at once, as long as the DX has not yet sent
+  you his R-report (after that the QSO is finished first). The dropped DX
+  is queued, and the queue calls him again later.
   Since v0.7.6 any decode of him starts the calling, even
   while he works someone else (it used to wait for his CQ or the end of
   his QSO), and he is then called until the Tx watchdog, as a

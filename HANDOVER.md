@@ -1,6 +1,6 @@
 # HANDOVER — JTDX-VU
 
-Last updated: 2026-12-02
+Last updated: 2026-12-03
 
 ## Current state
 
@@ -294,6 +294,29 @@ Last updated: 2026-12-02
   `spctl -a -vv -t exec` → "Notarized Developer ID".
 
 ## What changed
+
+### 2026-12-03 — A more-wanted queued station takes over from the DX (for the next build)
+
+On air 01:42-01:51 UTC: OA4ENG (CQ DX, heard only via rx-hub) faded and was
+queued; RZ9O (a caller) was answered. Manoj: if OA4 is a new one and RZ9O is
+not, OA4 must not wait for the RZ9O QSO to end. Decided with him: switch only
+if the queued station is **more wanted** (`DisplayText::wanted`: 3 new DXCC,
+2 new band, 1 new mode) than the DX, and only **before the DX's R-report**
+(`m_qsoHistory.status (dx) < RRREPORT`); a new-DXCC DX is never dropped.
+
+- `queuePickHeard` no longer returns when DX Call is filled: it compares the
+  ranks, picks the queued station (processMessage, as before), then queues
+  the DX (history kept) and, if Tx to the DX already started, halts it so it
+  restarts to the new station. ALL.TXT: `Queue: X (new DXCC) heard, takes
+  over from Y, Y queued`.
+- `m_queueHeard` now also takes a queued station's calls to us; with DX Call
+  empty those are still left to AutoSeq.
+- `DisplayText::wanted` is public now.
+- Tests (fake TCI, `LOG=` env in `run.sh` preloads `wsjtx_log.adi`,
+  `SCHED=0:cq,6:caller,8:cq,10:cq,12:cq TOTAL=16`): with W1AAA (USA) worked,
+  SP9IMY faded, K2XYZ answered 02:03:45, SP9IMY's CQ at 02:04:00 took over
+  (02:04:15 Tx to SP9IMY), K2XYZ queued. With SP1AA worked too, K2XYZ kept
+  the QSO and SP9IMY was picked only when K2XYZ faded.
 
 ### 2026-12-02 — rc tags build no Intel Mac zip
 
