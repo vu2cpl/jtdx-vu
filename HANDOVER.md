@@ -297,6 +297,16 @@ Last updated: 2026-12-03
 
 ## What changed
 
+### 2026-12-03 — New only and the receiver filter work with Bypass on (for the next build)
+
+Manoj: "New only not working, nor the receiver choice". The Bypass button
+(**Bypass all text filters**, `bypassAllFilters`) was on, and
+`displayDecodedText` put it into `meta.alwaysShow`, so every line counted
+as always-show: New only and (private) the rx-hub receiver filter hid
+nothing. Bypass now only overrides stock JTDX's text filters (`show_line`);
+always-show stays for traffic with my call, my QSO partner, a Wanted Call,
+JT65 bc and the Rx Frequency window's own bypass.
+
 ### 2026-12-03 — AutoSeq > Faded-out DX wait: a faded-out DX leaves the queue after 1-10 min (default 2) (for the next build)
 
 Manoj: "add a x minute timeout which can be set in the menu, default 2

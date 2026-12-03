@@ -1044,7 +1044,10 @@ int DisplayText::displayDecodedText(DecodedText* decodedText, QString myCall, QS
     meta.grid = grid.trimmed ();
     // A Wanted Call always shows (and beeps), as stock JTDX shows it
     // even when worked before.
-    meta.alwaysShow = std_type == 2 || jt65bc || bypassAllFilters || bypassRxfFilters || bwantedCall
+    // "Bypass all text filters" (the Bypass button) bypasses stock JTDX's
+    // filters only, not New only or the receiver choice: those are asked for
+    // on purpose (Manoj, 2026-12-03: both "not working" with Bypass on)
+    meta.alwaysShow = std_type == 2 || jt65bc || bypassRxfFilters || bwantedCall
       || (!hisCall.isEmpty () && !checkCall.isEmpty () && checkCall.contains (hisCall));
     bool vu_hidden = newOnly_ > 0 && !meta.alwaysShow && !needed (logBook, meta);
     if (bypassAllFilters || bypassRxfFilters) {
