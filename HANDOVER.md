@@ -13,10 +13,11 @@ Last updated: 2026-12-03
   release v0.1.0–v0.7.0 is on GitHub with its files. Correspondence, QSO files and other people's
   recordings live in `~/projects/JTDX-records/` (outside this public repo, with a README), not in
   `~/Downloads`.
-- **Version:** `Versions.cmake` is **0.7.7-rc8** since 2026-12-03, published
-  as GitHub pre-release `v0.7.7-rc8` (AutoSeq > Halt and queue a faded-out DX
-  on/off, AutoSeq > Faded-out DX wait, New only with Bypass on). rc7 (same
-  day): a more-wanted queued station takes over
+- **Version:** `Versions.cmake` is **0.7.7-rc9** since 2026-12-04, published
+  as GitHub pre-release `v0.7.7-rc9` (the 160m band button lands on the
+  listening side of the India crossband). rc8 (2026-12-03): AutoSeq > Halt
+  and queue a faded-out DX on/off, AutoSeq > Faded-out DX wait, New only
+  with Bypass on. rc7 (same day): a more-wanted queued station takes over
   from the DX before his R-report; first rc with no Intel Mac zip. rc6
   (2026-12-02): fade halt keeps Tx on when others call;
   callers during Waiting CALL switch Enable Tx back on. rc5 (same day) had
@@ -298,6 +299,16 @@ Last updated: 2026-12-03
   `spctl -a -vv -t exec` → "Notarized Developer ID".
 
 ## What changed
+
+### 2026-12-04 — Version 0.7.7-rc9
+
+Manoj: "time up for a bump to 0.7.7?" Advised one more rc first: the fade
+halt and queue changed fast (2-3 Dec) and ran only on the fake radio and
+briefly here, Miguel had not reported on rc5/rc6 and never got rc7/rc8, and
+the Flex copies 3-4 TX relay is untested on a real radio. Pre-release
+`v0.7.7-rc9` = rc8 + the 160m band button fix (entry below); mail to Miguel
+in `~/projects/JTDX-records/jtdx-vu-rc9-to-KK4CDK-2026-12-04.txt`. Plan:
+2-3 days on air with the fade halt on, then 0.7.7 if nothing turns up.
 
 ### 2026-12-04 — 160m band button lands on the right side of the India crossband (for the next build)
 
