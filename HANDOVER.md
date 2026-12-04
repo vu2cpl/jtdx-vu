@@ -314,7 +314,8 @@ the shift needs both (Split = Rig or Fake It).
 - **Tested:** new `tools/crossband_vu_band_test.sh` (fake TCI, Fake It,
   parked on 20m, 160m button pressed in a renamed copy of the bundle so the
   running JTDX-VU was untouched): VU2CPL landed on 1840000 and sent the over
-  on 1808000; K1ABC landed on 1808000 and sent on 1840000.
+  on 1808000; K1ABC landed on 1808000 and sent on 1840000. Manoj tested the
+  installed private build on 2026-12-04: "all good".
 
 ### 2026-12-03 — Version 0.7.7-rc8
 
@@ -4923,8 +4924,9 @@ must carry it. Text entry, Send, F1–F8 templates. Then credits/README.
 - [ ] **Issue #9 (VU2OY): SmartSDR for Mac TCI.** Connection works (his correction,
       2026-11-24); RX audio arrives at ~73 % of real time, measured with his own
       client, so it looks like SmartSDR's side. Waiting on his SmartSDR check.
-- [ ] **After v0.7.6 (2026-11-16):** still to try on air: India crossband (Misc
-      menu, needs Split), Ignore CALL, no repeat logging, the Flex key-up fix on the
+- [x] **India crossband (Misc menu, needs Split):** Manoj tested it with the
+      band-button fix (fac02671) on 2026-12-04: "all good".
+- [ ] **After v0.7.6 (2026-11-16):** still to try on air: Ignore CALL, no repeat logging, the Flex key-up fix on the
       FLEX-6600 (watch `flex_trace.txt` for "xmit 1 not confirmed"), both queue items.
 - [x] **Issue #10 (SM3ULU): FT2 decodes sent as FT4 over UDP.** Fixed 2026-12-02,
       tested on rc7 2026-12-03 (fake TCI + UDP listener: 18 decodes as `FT2`, a Reply
