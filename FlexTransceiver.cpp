@@ -1332,6 +1332,23 @@ void FlexTransceiver::parse_meters (char const * buf, int len)
       if (!d.nam.isEmpty ()) named[d.nam] = v;
     }
   fwd_w_ = fwd; swr_ = swr;
+  // Each burst of RF out, whichever client keyed it (the meter is the
+  // radio's): what a trace needs to tell "keyed with no audio" from a real
+  // over, as for a joined copy's over sent through the relay (2026-12-04).
+  if (power)
+    {
+      qint64 const now = QDateTime::currentMSecsSinceEpoch ();
+      if (fwd >= 1.)
+        {
+          if (!rf_start_ms_) {rf_start_ms_ = now; rf_peak_w_ = 0.;}
+          rf_peak_w_ = std::max (rf_peak_w_, fwd);
+        }
+      else if (rf_start_ms_ && fwd < 0.5)
+        {
+          trace (QString ("RF out: peak %1 W for %2 s").arg (rf_peak_w_, 0, 'f', 1).arg ((now - rf_start_ms_) / 1000., 0, 'f', 1));
+          rf_start_ms_ = 0;
+        }
+    }
   FlexShared::instance ().update ([&] (FlexStatus & st) {
       if (power) {st.meters_ok = true; st.fwd_w = fwd; st.ref_w = ref; st.swr = swr;}
       for (auto it = named.cbegin (); it != named.cend (); ++it) st.meter[it.key ()] = it.value ();

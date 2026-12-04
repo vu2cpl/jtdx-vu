@@ -302,6 +302,28 @@ Last updated: 2026-12-04
 
 ## What changed
 
+### 2026-12-04 — Flex copies 3-4 TX relay works on the FLEX-6600; "RF out" trace line (for the next build)
+
+Manoj: "why dont we test it here?" With AetherSDR and the live JTDX-VU
+closed (rx-hub stayed connected, non-GUI) and the 6600 at 7 W, three rc10
+copies of the local build (`RADIO=192.168.1.148:4992 COPIES="flexa:A:...
+flexb:A:... flexc:B:..." KEY=flexc tools/flex_station_tx_test.sh`):
+flexa and flexb took the two GUI slots, flexc was refused (0xf3000001),
+joined flexa (0x39938ca5), found `JTDX-VU-flex-relay-39938ca5.txt` at
+start-up, keyed its own slice 2 (DIGU, `tx=1`); the radio reported the
+transmitter as flexa's client and put out **6.6 W for 12.9 s** (one full
+FT8 over; the second cut to 1.0 s by the test's halt). Manoj saw ~5 W on
+the meter. This settles the "unknown until a real radio" in the
+2026-12-02 entry: the radio sends the station stream's audio out on a
+joined copy's TX slice.
+- `FlexTransceiver::parse_meters`: each burst of FWDPWR over 1 W is traced
+  when it ends, `RF out: peak N W for S s`, in every copy that gets meters
+  (the meter is the radio's, so the GUI copy's trace shows a joined copy's
+  over too). Not in rc10.
+- `tools/flex_station_tx_test.sh`: `RADIO=host:port` (a real radio, no
+  fake), `COPIES` and `KEY` (which copies call CQ), `TAIL`.
+- The decoder shared memory this run used was cleaned by the script.
+
 ### 2026-12-04 — 0.7.7-rc10: Flex TX relay by client handle; full flex_trace.txt starts over
 
 Miguel sent the `flex_trace.txt` of his Slice B and Slice C copies (mail
@@ -5009,7 +5031,9 @@ must carry it. Text entry, Send, F1–F8 templates. Then credits/README.
       Copies 1/2's traces came 2026-12-04 but were full (16 MB cap, dead for
       weeks). **rc10** finds the relay file by handle only, traces the lookup
       at start-up and the version, and starts a full trace over (passed on the
-      fake 6700 with mixed addresses). Waiting on Miguel's three rc10 traces.
+      fake 6700 with mixed addresses). **Works on the FLEX-6600** (three
+      copies, copy C relayed through A, 6.6 W, 2026-12-04). Waiting on
+      Miguel's three rc10 traces from his 6700.
 - [ ] **Flex copies 3-4 in VITA-49 mode have no TX audio** (superseded by the relay above if it works on air) on a real FLEX-6700
       (KK4CDK trace: own dax_tx stream stays tx=0). rc6 warns ("no TX audio"). Ideas
       not built: copy 3 sends on copy 1's stream id (unknown if the radio accepts it),

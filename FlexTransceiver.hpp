@@ -182,6 +182,8 @@ private:
   quint16 relay_to_ {0};             // joined copy: the GUI copy's relay port, 0 = none
   qint64 relay_last_ms_ {0};
   quint32 relay_packets_ {0};
+  qint64 rf_start_ms_ {0};           // meter: when FWDPWR went over 1 W, 0 = not on air
+  double rf_peak_w_ {0.};
   QString relay_path (quint32 handle) const;
   void relay_open ();
   void relay_close ();

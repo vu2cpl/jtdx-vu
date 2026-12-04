@@ -464,8 +464,9 @@ or Pi 5 is recommended.
   has one transmitter). If the station belongs to SmartSDR rather than a
   JTDX-VU copy, the joined copy still says "the radio gives this copy no
   transmit audio"; then run all copies through SmartSDR and DAX with your
-  usual CAT and DAX sound devices, as stock JTDX does. Tested only on the
-  fake radio so far. Connecting and
+  usual CAT and DAX sound devices, as stock JTDX does. Tested on a
+  FLEX-6600 with three copies (the third transmitting through the first);
+  not yet confirmed on a 6700. Connecting and
   receiving work on a FLEX-6600; transmit is so far verified only against a
   software stand-in (`tools/flex_selftest.sh`). Each connection appends a
   trace to `flex_trace.txt` in the profile's data folder (File > Open log
