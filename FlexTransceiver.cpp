@@ -11,6 +11,7 @@
 #include <QThread>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QStandardPaths>
 #include <qmath.h>
 #include <limits>
@@ -20,6 +21,7 @@
 #include "commons.h"
 #include "JTDXDateTime.h"
 #include "flexshared.h"
+#include "revision_utils.hpp"
 
 #include "moc_FlexTransceiver.cpp"
 
@@ -778,7 +780,7 @@ bool FlexTransceiver::start_session ()
           tx_borrowed_ = tx_stream_ != 0;
           if (tx_borrowed_) trace (QString ("own dax_tx refused - sending on the station's DAX TX stream 0x%1").arg (tx_stream_, 0, 16));
         }
-      relay_lookup ();               // a joined copy: through the station's JTDX-VU
+      relay_lookup (true);           // a joined copy: through the station's JTDX-VU
       if (tx_stream_ || relay_to_) use_tx_stream ();
       else trace ("!! no DAX TX stream: PTT will key with no audio");
       if (!bound_handle_ && tx_stream_) relay_open ();   // a GUI copy: relay for copies that join us
@@ -787,12 +789,12 @@ bool FlexTransceiver::start_session ()
 }
 
 // ---------------------------------------------------------------- TX relay
+// By client handle only: the radio's address as typed (localhost, an IP, a
+// name) differs between copies and must not hide the file (KK4CDK, rc9).
 QString FlexTransceiver::relay_path (quint32 handle) const
 {
-  QString host = host_;
-  host.replace (QRegularExpression {"[^A-Za-z0-9.-]"}, "_");
   return QDir {QStandardPaths::writableLocation (QStandardPaths::TempLocation)}
-    .filePath (QString ("JTDX-VU-flex-relay-%1-%2.txt").arg (host).arg (handle, 8, 16, QChar ('0')));
+    .filePath (QString ("JTDX-VU-flex-relay-%1.txt").arg (handle, 8, 16, QChar ('0')));
 }
 
 void FlexTransceiver::relay_open ()
@@ -826,13 +828,17 @@ void FlexTransceiver::relay_close ()
 
 // A joined copy: the station's GUI client is a JTDX-VU with a relay?  Read at
 // start-up and at each key-up, so a GUI copy that (re)starts later is found.
-void FlexTransceiver::relay_lookup ()
+void FlexTransceiver::relay_lookup (bool at_start)
 {
   quint16 port = 0;
   if (bound_handle_ && tci_audio_)
     {
       QFile f {relay_path (bound_handle_)};
-      if (f.open (QIODevice::ReadOnly)) port = quint16 (f.readAll ().trimmed ().toUInt ());
+      bool const found = f.open (QIODevice::ReadOnly);
+      if (found) port = quint16 (f.readAll ().trimmed ().toUInt ());
+      if (at_start)
+        trace (QString ("TX relay lookup: %1 %2").arg (f.fileName ())
+               .arg (!found ? QString ("not found") : port ? QString ("port %1").arg (port) : QString ("no port in it")));
     }
   if (port != relay_to_)
     {
@@ -905,9 +911,19 @@ int FlexTransceiver::do_start (JTDXDateTime * jtdxtime)
   {
     auto const dir = QStandardPaths::writableLocation (QStandardPaths::DataLocation);
     QDir {}.mkpath (dir);
-    trace_ = fopen (QDir {dir}.absoluteFilePath ("flex_trace.txt").toLocal8Bit ().constData (), "a");
+    QString const path = QDir {dir}.absoluteFilePath ("flex_trace.txt");
+    // A full trace starts over at the next connection (the old one kept as
+    // flex_trace.old.txt): the cap used to stop it for good, and KK4CDK's
+    // copies had traced nothing for weeks (2026-12-04).
+    if (QFileInfo {path}.size () > 16 * 1024 * 1024)
+      {
+        QString const old = QDir {dir}.absoluteFilePath ("flex_trace.old.txt");
+        QFile::remove (old);
+        QFile::rename (path, old);
+      }
+    trace_ = fopen (path.toLocal8Bit ().constData (), "a");
     trace_clock_.start ();
-    trace (QString ("======== start: %1:%2 slice letter %3 audio %4 (asked for %5)").arg (host_).arg (port_).arg (slice_letter_).arg (tci_audio_).arg (last_set_frequency_));
+    trace (QString ("======== start: %1:%2 slice letter %3 audio %4 (asked for %5) JTDX-VU %6").arg (host_).arg (port_).arg (slice_letter_).arg (tci_audio_).arg (last_set_frequency_).arg (jtdxvu_version ()));
   }
   error_.clear ();
   ready_ = false;

@@ -13,9 +13,11 @@ Last updated: 2026-12-04
   release v0.1.0–v0.7.0 is on GitHub with its files. Correspondence, QSO files and other people's
   recordings live in `~/projects/JTDX-records/` (outside this public repo, with a README), not in
   `~/Downloads`.
-- **Version:** `Versions.cmake` is **0.7.7-rc9** since 2026-12-04, published
-  as GitHub pre-release `v0.7.7-rc9` (the 160m band button lands on the
-  listening side of the India crossband). rc8 (2026-12-03): AutoSeq > Halt
+- **Version:** `Versions.cmake` is **0.7.7-rc10** since 2026-12-04, published
+  as GitHub pre-release `v0.7.7-rc10` (Flex TX relay found by client handle
+  only; a full `flex_trace.txt` starts over; for KK4CDK's third copy). rc9
+  (same day): the 160m band button lands on the
+  listening side of the India crossband. rc8 (2026-12-03): AutoSeq > Halt
   and queue a faded-out DX on/off, AutoSeq > Faded-out DX wait, New only
   with Bypass on. rc7 (same day): a more-wanted queued station takes over
   from the DX before his R-report; first rc with no Intel Mac zip. rc6
@@ -299,6 +301,42 @@ Last updated: 2026-12-04
   `spctl -a -vv -t exec` → "Notarized Developer ID".
 
 ## What changed
+
+### 2026-12-04 — 0.7.7-rc10: Flex TX relay by client handle; full flex_trace.txt starts over
+
+Miguel sent the `flex_trace.txt` of his Slice B and Slice C copies (mail
+2026-12-04; all three copies on one PC, 192.168.1.72, radio 192.168.1.71).
+Both were useless for rc9: `trace()` stops writing once the file passes
+16 MB and the file is only ever appended, so both had been dead for weeks
+(cap crossed at lines 143,359 and 146,319); only the `======== start` line
+still got in (first write after each `fopen`, when `ftell` is 0). Copies on
+the same PC rule out the "different PCs" suspect; earlier sessions in the
+files used 192.168.1.224/.225/.7 and copy C sometimes ran as slice letter 1.
+Manoj: "build rc10 and draft the mail".
+- `FlexTransceiver::do_start`: a `flex_trace.txt` over 16 MB is renamed to
+  `flex_trace.old.txt` (an older one removed) and a new one started. The
+  start line now ends `JTDX-VU <version>` (`jtdxvu_version ()`).
+- `relay_path`: `<temp>/JTDX-VU-flex-relay-<handle>.txt`, no host part, so
+  copies that type the radio's address differently (an IP, a name,
+  `localhost`) still find the GUI copy's file. `relay_lookup (true)` at
+  start-up traces `TX relay lookup: <path> port N | not found | no port in it`.
+- `tools/flex_station_tx_test.sh`: `MIXHOST=1` has flexc/flexd type the
+  radio as the Mac's LAN address and flexa/flexb as 127.0.0.1 (`localhost`
+  does not work: it is `::1` first and the fake is IPv4 only). At the end it
+  now removes the user's unattached shared-memory segments whose creator is
+  dead: its `pkill -9` leaked four 13.7 MB segments per run, and with the live
+  app plus rx-hub's two decoders the Mac's ~100 MB pool (shmall 25600) has
+  room for about seven, so the next run's third copy failed with "unable to
+  create memory segment" (orphans removed by hand with `ipcrm`).
+- **Tested** (`STATION_TX=2 MIXHOST=1`, bundle): flexc/flexd on
+  192.168.10.226 joined flexa (127.0.0.1), found
+  `JTDX-VU-flex-relay-5a4b3c2d.txt` port 53183 at start-up, and their overs
+  went out on flexa's stream 0x84003C2D (13.59-13.60 s, the last cut by the
+  test's halt); flexb on its own stream. A flexc data folder seeded with a
+  17 MB trace started a new 13 KB one at the rc10 start line.
+- Mail to Miguel: `~/projects/JTDX-records/jtdx-vu-rc10-to-KK4CDK-2026-12-04.txt`
+  (a reply in the thread): delete each copy's trace, start A, B, C, key C,
+  send three traces.
 
 ### 2026-12-04 — Version 0.7.7-rc9
 
@@ -4968,10 +5006,10 @@ must carry it. Text entry, Send, F1–F8 templates. Then credits/README.
       (copy 3 has used both `localhost` and `192.168.1.71`); copies 1/2 on an
       older build; copies on different PCs. Trace kept in
       `~/projects/JTDX-records/flex_trace-KK4CDK-copy3-2026-12-04.txt`.
-      Waiting (Manoj: "lets wait") for copies 1/2's traces, each copy's version
-      and radio address. Fix ready to make: find the file by handle only (glob
-      `JTDX-VU-flex-relay-*-<handle>.txt`), trace the path looked at and the
-      result at start-up, and the version on the trace's start line.
+      Copies 1/2's traces came 2026-12-04 but were full (16 MB cap, dead for
+      weeks). **rc10** finds the relay file by handle only, traces the lookup
+      at start-up and the version, and starts a full trace over (passed on the
+      fake 6700 with mixed addresses). Waiting on Miguel's three rc10 traces.
 - [ ] **Flex copies 3-4 in VITA-49 mode have no TX audio** (superseded by the relay above if it works on air) on a real FLEX-6700
       (KK4CDK trace: own dax_tx stream stays tx=0). rc6 warns ("no TX audio"). Ideas
       not built: copy 3 sends on copy 1's stream id (unknown if the radio accepts it),

@@ -176,7 +176,7 @@ private:
   // a station sends its TX packets over localhost to the JTDX-VU copy that is
   // that GUI client, which sends them on to the radio on its own stream.  The
   // GUI copy names its relay port in a file in the temp folder, one per
-  // radio + client handle; the joined copy looks it up at each key-up.
+  // client handle; the joined copy looks it up at start and at each key-up.
   QUdpSocket * relay_in_ {nullptr};  // GUI copy: where joined copies send
   QString relay_file_;               // GUI copy: the file naming relay_in_'s port
   quint16 relay_to_ {0};             // joined copy: the GUI copy's relay port, 0 = none
@@ -185,7 +185,7 @@ private:
   QString relay_path (quint32 handle) const;
   void relay_open ();
   void relay_close ();
-  void relay_lookup ();
+  void relay_lookup (bool at_start = false);
 
   Frequency frequency_;              // from the radio
   Frequency last_set_frequency_;

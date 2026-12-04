@@ -468,7 +468,10 @@ or Pi 5 is recommended.
   fake radio so far. Connecting and
   receiving work on a FLEX-6600; transmit is so far verified only against a
   software stand-in (`tools/flex_selftest.sh`). Each connection appends a
-  trace to `flex_trace.txt` in the profile's data folder. If you copy a
+  trace to `flex_trace.txt` in the profile's data folder (File > Open log
+  directory). When it passes 16 MB it starts over at the next connection,
+  and the previous one is kept as `flex_trace.old.txt` (before 0.7.7-rc10
+  it stopped recording instead). If you copy a
   QO-100 profile for the Flex, set its *QO-100 rig IF* back to 0.
 - **TCI reconnects on its own** (since v0.5.2). If the SDR program
   (AetherSDR, ExpertSDR, Thetis, ...) is closed or restarted, Tx halts
