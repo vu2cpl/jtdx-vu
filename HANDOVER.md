@@ -357,8 +357,13 @@ Manoj: "build rc10 and draft the mail".
   test's halt); flexb on its own stream. A flexc data folder seeded with a
   17 MB trace started a new 13 KB one at the rc10 start line.
 - Mail to Miguel: `~/projects/JTDX-records/jtdx-vu-rc10-to-KK4CDK-2026-12-04.txt`
-  (a reply in the thread): delete each copy's trace, start A, B, C, key C,
-  send three traces.
+  (a reply in the thread; Manoj sent it 2026-12-04): delete each copy's
+  trace, start A, B, C, key C, send three traces.
+- Release: Manoj asked "time to cut a major release?"; advised not yet and
+  0.7.7 rather than 0.8.0 (no new kind of feature). Decision: **wait for
+  Miguel's report** (rc10 traces + Waiting CALL on air), then 0.7.7 from rc10
+  plus the RF-out trace line. The shack Mac runs 0.7.7-rc10-priv (with the
+  RF-out line), installed 2026-12-04 from jtdx-vu-private.
 
 ### 2026-12-04 — Version 0.7.7-rc9
 
