@@ -1,6 +1,6 @@
 # HANDOVER — JTDX-VU
 
-Last updated: 2026-12-03
+Last updated: 2026-12-04
 
 ## Current state
 
