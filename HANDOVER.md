@@ -299,6 +299,23 @@ Last updated: 2026-12-03
 
 ## What changed
 
+### 2026-12-04 — 160m band button lands on the right side of the India crossband (for the next build)
+
+Manoj: "check 160m op from india feature. does it come on if band button is
+clicked?" It does: `switch_to_band` goes through `band_changed`, which calls
+`setXIT`, where the crossband Tx shift lives. But the button picks the
+band's default FT8 entry, and a fresh profile has two (1.808 and 1.840, both
+default); the lower wins the tie, so a VU station landed on 1.808, its own
+Tx side, with no shift. Now, with Misc > Crossband 160m operation with India
+on, `switch_to_band` ranks 1.840 first for a VU* prefix and 1.808 first for
+everyone else. Manoj's profiles have only 1.840 on 160m, so they were right
+already; note his profiles have the India option off and Split = None, and
+the shift needs both (Split = Rig or Fake It).
+- **Tested:** new `tools/crossband_vu_band_test.sh` (fake TCI, Fake It,
+  parked on 20m, 160m button pressed in a renamed copy of the bundle so the
+  running JTDX-VU was untouched): VU2CPL landed on 1840000 and sent the over
+  on 1808000; K1ABC landed on 1808000 and sent on 1840000.
+
 ### 2026-12-03 — Version 0.7.7-rc8
 
 Pre-release `v0.7.7-rc8`: the fade on/off option, the faded-out DX wait,

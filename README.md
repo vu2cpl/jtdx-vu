@@ -274,9 +274,11 @@ or Pi 5 is recommended.
   Korea options. On FT8, a station outside India on dial **1.808**
   transmits on **1.840**, and an Indian station (VU, VU4, VU7) on dial
   **1.840** transmits on **1.808**, audio offset on top. Needs Split
-  operation (Rig or Fake It). 1.808 FT8 is in the default frequency list;
-  an existing profile needs it added in Settings > Frequencies, or type
-  1.808 in the band box.
+  operation (Rig or Fake It: **JTDX-VU → Preferences… → Radio → Split
+  Operation**). With the option on, the **160m** band button lands on your
+  listening side: 1.840 for a VU call, 1.808 for everyone else. 1.808 FT8
+  is in the default frequency list; an existing profile needs it added in
+  **JTDX-VU → Preferences… → Frequencies**, or type 1.808 in the band box.
 - **Double-click keeps calling a busy station** (since v0.7.6).
   A station you double-click is called whether or not he is still in a QSO,
   as in WSJT-X and MSHV. JTDX used to halt Tx as soon as he answered

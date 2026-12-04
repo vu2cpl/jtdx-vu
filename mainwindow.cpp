@@ -7758,6 +7758,11 @@ void MainWindow::switch_to_band (QString const& band)
       auto const& item = frequencies->frequency_list ()[source.row ()];
       if (m_config.bands ()->find (item.frequency_) != band) continue;
       int rank = item.mode_ == mode ? (item.default_ ? 3 : 2) : 1;
+      // JTDX-VU: 160m crossband with India - land on the listening side: a VU
+      // station listens on 1840 (sends 1808), everyone else listens on 1808.
+      // Without this a profile with both FT8 entries picks the lower, 1808.
+      if (m_crossbandVUOptionEnabled && mode == Modes::FT8 && item.mode_ == mode
+          && item.frequency_ == (m_m_prefix.startsWith ("VU") ? 1840000u : 1808000u)) rank = 4;
       if (rank > best_rank)
         {
           best_rank = rank;
