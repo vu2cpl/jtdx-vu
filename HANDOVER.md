@@ -4960,7 +4960,18 @@ must carry it. Text entry, Send, F1–F8 templates. Then credits/README.
       Mail.app; Manoj sent it 2026-12-04 as a reply in the earlier thread;
       waiting on his report.
 - [ ] **Flex copies 3-4 TX relay** (2026-12-02): built, passes on the fake 6700
-      (`STATION_TX=2`); to try on the 6600 with three copies, then in the rc for Miguel.
+      (`STATION_TX=2`). **Failed on Miguel's 6700 with rc9 (his mail 2026-12-04):**
+      copy 3 joined GUI copy 0x5F2D1F (a JTDX-VU), got its own dead dax_tx
+      (`tx=0`), panel "no TX audio", and its trace has no relay line at all, so
+      `relay_lookup` found no file (a miss is not traced while the port stays 0).
+      Suspects: the file name holds `host_` from each copy's typed address
+      (copy 3 has used both `localhost` and `192.168.1.71`); copies 1/2 on an
+      older build; copies on different PCs. Trace kept in
+      `~/projects/JTDX-records/flex_trace-KK4CDK-copy3-2026-12-04.txt`.
+      Waiting (Manoj: "lets wait") for copies 1/2's traces, each copy's version
+      and radio address. Fix ready to make: find the file by handle only (glob
+      `JTDX-VU-flex-relay-*-<handle>.txt`), trace the path looked at and the
+      result at start-up, and the version on the trace's start line.
 - [ ] **Flex copies 3-4 in VITA-49 mode have no TX audio** (superseded by the relay above if it works on air) on a real FLEX-6700
       (KK4CDK trace: own dax_tx stream stays tx=0). rc6 warns ("no TX audio"). Ideas
       not built: copy 3 sends on copy 1's stream id (unknown if the radio accepts it),
