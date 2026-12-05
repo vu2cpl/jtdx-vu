@@ -302,6 +302,21 @@ Last updated: 2026-12-05
 
 ## What changed
 
+### 2026-12-05 — Miguel: all four slices TX; asks for the busy-DX halt back
+
+Miguel (mail 2026-12-05): Slice A's `.ini` was missing (so the "0 settings
+version"); he copied Slice B's and all four slices now TX on rc10. New ask:
+a double-click on a station in QSO with someone else should not transmit
+(the old build "clicks TX but just for a second and stops"). That is the
+halt removed for double-click picks in `333627d4` / `7a77dd5e` at his own
+request (it never resumed). No code change proposed: right-click a decode >
+**Queue CALL (wait for his CQ)**, or right-click Halt Tx > **Halt and queue
+CALL**, already waits and calls him on his CQ or RR73/73. Draft:
+`~/projects/JTDX-records/jtdx-vu-rc10-busy-dx-to-KK4CDK-2026-12-05.txt`
+(for Manoj to send as a reply). More "operational protocol" points to come
+from him. `~/Desktop/jdxvu` (rc10 zips only) was cleared 2026-12-05; the
+zips are on the `v0.7.7-rc10` pre-release.
+
 ### 2026-12-05 — Flex copies 3-4 TX relay works on Miguel's FLEX-6700
 
 Miguel (mail 2026-12-05): Slice C's shortcut pointed at 0.7.6; with it on
