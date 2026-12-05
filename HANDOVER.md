@@ -302,6 +302,26 @@ Last updated: 2026-12-05
 
 ## What changed
 
+### 2026-12-05 — Next caller taken after a QSO with a station on our Tx frequency (for the next build)
+
+On air 05-12-2026 (21 MHz CQ run): PY2UQG called on our own Tx frequency
+(597 Hz, Tx 598 Hz). When that QSO finished, PY5QW, ZS5HR and PU4GOD were
+calling in the same period, but JTDX-VU sent CQ and took PY5QW one period
+later. Cause: `process_Auto`'s "QSO finished: clear and autoselect" branch had
+a guard-frequency test ("not owner of the frequency") that read a DX inside
+our Tx guard as us being on *his* frequency, so it fell through to
+`nonstop_continue` (CQ; without Non-stop it stopped Tx). Calling on the CQer's
+frequency is normal (Manoj), so the branch now also runs when the QSO answered
+our CQ (`m_cqRunQso`), whatever the DX's offset. A QSO we started on someone
+else's frequency still stops as before. Commits `d180af86` + `06e5ffbb`
+(first draft keyed on Non-stop, corrected). Merged into jtdx-vu-private and
+built as 0.7.7-rc10-priv; not yet installed in /Applications (app was on air).
+
+Checked in the same log: direct-report callers (`VU2CPL YG2AZI +04`, i.e. Skip
+Tx1 on their side) are already answered: YG2AZI was worked 16:05 UTC after
+PY5QW and ZS5HR. The halt after ZD7BG (15:59 UTC) was 1 QSO behaviour: a
+double-clicked CQ we answered is not our run, so Non-stop stops after it.
+
 ### 2026-12-05 — Miguel: all four slices TX; asks for the busy-DX halt back
 
 Miguel (mail 2026-12-05): Slice A's `.ini` was missing (so the "0 settings
