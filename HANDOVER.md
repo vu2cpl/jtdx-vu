@@ -318,7 +318,8 @@ Help > About JTDX, delete trace, retest):
 `~/projects/JTDX-records/jtdx-vu-rc10-traces-reply-KK4CDK-2026-12-05.txt`;
 Manoj sent it 2026-12-05 (a reply in the thread) with one line added: he
 tested rc10 on the Mac and it works as intended. 0.7.7 still waits for a
-Slice C trace from rc10.
+Slice C trace from rc10. The three trace zips are in JTDX-records as
+`flex_trace-KK4CDK-rc10-slice{A,B,C}-2026-12-05.zip`.
 
 ### 2026-12-04 — Flex copies 3-4 TX relay works on the FLEX-6600; "RF out" trace line (for the next build)
 
