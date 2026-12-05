@@ -302,6 +302,18 @@ Last updated: 2026-12-05
 
 ## What changed
 
+### 2026-12-05 — Flex copies 3-4 TX relay works on Miguel's FLEX-6700
+
+Miguel (mail 2026-12-05): Slice C's shortcut pointed at 0.7.6; with it on
+rc10 "it WORKED... I got TX on slice C". The relay is now confirmed on his
+6700 (three copies, one PC) as well as Manoj's 6600. New report: Slice A
+"when it opens shows a 0 settings version", only on Slice A. Not understood
+yet; its shortcut (`--rig-name=Flexradio-VITA-49-Slice-A`, Start in
+`C:\JTDX-VU-0.7.7\bin`) looks right. Suspect a different rig name, so a new
+`JTDX-VU - <rig>.ini` in %LOCALAPPDATA% with defaults. Draft asking for a
+screenshot and the JTDX-VU* file list:
+`~/projects/JTDX-records/jtdx-vu-rc10-sliceA-settings-to-KK4CDK-2026-12-05.txt`.
+
 ### 2026-12-05 — Miguel's rc10 traces: Slice C ran an old build
 
 Miguel (mail 2026-12-05): "it didn't work", three traces. Slice A and B
