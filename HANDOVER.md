@@ -312,7 +312,8 @@ yet; its shortcut (`--rig-name=Flexradio-VITA-49-Slice-A`, Start in
 `C:\JTDX-VU-0.7.7\bin`) looks right. Suspect a different rig name, so a new
 `JTDX-VU - <rig>.ini` in %LOCALAPPDATA% with defaults. Draft asking for a
 screenshot and the JTDX-VU* file list:
-`~/projects/JTDX-records/jtdx-vu-rc10-sliceA-settings-to-KK4CDK-2026-12-05.txt`.
+`~/projects/JTDX-records/jtdx-vu-rc10-sliceA-settings-to-KK4CDK-2026-12-05.txt`
+(Manoj sent it 2026-12-05, a reply in the thread).
 
 ### 2026-12-05 — Miguel's rc10 traces: Slice C ran an old build
 
