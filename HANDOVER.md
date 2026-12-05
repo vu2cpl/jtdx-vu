@@ -313,7 +313,7 @@ request (it never resumed). No code change proposed: right-click a decode >
 **Queue CALL (wait for his CQ)**, or right-click Halt Tx > **Halt and queue
 CALL**, already waits and calls him on his CQ or RR73/73. Draft:
 `~/projects/JTDX-records/jtdx-vu-rc10-busy-dx-to-KK4CDK-2026-12-05.txt`
-(for Manoj to send as a reply). More "operational protocol" points to come
+(Manoj sent it 2026-12-05, a reply in the thread). More "operational protocol" points to come
 from him. `~/Desktop/jdxvu` (rc10 zips only) was cleared 2026-12-05; the
 zips are on the `v0.7.7-rc10` pre-release.
 
