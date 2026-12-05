@@ -4352,7 +4352,10 @@ void MainWindow::process_Auto()
          }
       }
     } else if ((m_status == QsoHistory::SRR73 || m_status >= QsoHistory::S73) && !singleshot && (!m_config.autolog() || nonstop_active ()) && m_lastloggedcall == m_hisCall && !m_lockTxFreq &&
-        (tx == 1 || abs(rx - ui->TxFreqSpinBox->value ()) > m_nguardfreq)) { 
+        // JTDX-VU: with Non-stop on, also when the DX was on our own Tx
+        // frequency: Non-stop carries on there anyway (with a CQ), so first look
+        // for callers in this decode (PY2UQG 2026-12-05: CQ sent over three callers)
+        (tx == 1 || abs(rx - ui->TxFreqSpinBox->value ()) > m_nguardfreq || nonstop_active ())) {
       clearDX (" cleared, AutoSeq QSO finished");
       hisCall = m_hisCall;
       grid = m_hisGrid;
