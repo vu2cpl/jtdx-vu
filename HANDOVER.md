@@ -1,6 +1,6 @@
 # HANDOVER — JTDX-VU
 
-Last updated: 2026-12-04
+Last updated: 2026-12-05
 
 ## Current state
 
@@ -301,6 +301,22 @@ Last updated: 2026-12-04
   `spctl -a -vv -t exec` → "Notarized Developer ID".
 
 ## What changed
+
+### 2026-12-05 — Miguel's rc10 traces: Slice C ran an old build
+
+Miguel (mail 2026-12-05): "it didn't work", three traces. Slice A and B
+start lines end `JTDX-VU 0.7.7-rc10`; A opened the relay
+(`JTDX-VU-flex-relay-0a814209.txt`, 127.0.0.1:51173). Slice C's start line
+(21:27:45) has no version and no `TX relay lookup` line, its file was the old
+12.5 MB one (not deleted, under the 16 MB cap so not rotated), and it keyed
+with its own DAX TX stream (`!! our DAX TX stream 0x84000002 is tx=0`, `xmit 1`
+with no relay): code from 2f98b9f0 (v0.7.6) but before f044d712 (rc4), so
+**0.7.6 or an earlier rc**. It did join A (0x0A814209) correctly, so rc10
+should relay. Likely a separate shortcut / folder for Slice C. Nothing in the
+rc10 relay is shown to be wrong. Reply draft (shortcut Target check,
+Help > About JTDX, delete trace, retest):
+`~/projects/JTDX-records/jtdx-vu-rc10-traces-reply-KK4CDK-2026-12-05.txt`.
+0.7.7 still waits for a Slice C trace from rc10.
 
 ### 2026-12-04 — Flex copies 3-4 TX relay works on the FLEX-6600; "RF out" trace line (for the next build)
 
