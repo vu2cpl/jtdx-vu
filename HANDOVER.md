@@ -315,8 +315,10 @@ with no relay): code from 2f98b9f0 (v0.7.6) but before f044d712 (rc4), so
 should relay. Likely a separate shortcut / folder for Slice C. Nothing in the
 rc10 relay is shown to be wrong. Reply draft (shortcut Target check,
 Help > About JTDX, delete trace, retest):
-`~/projects/JTDX-records/jtdx-vu-rc10-traces-reply-KK4CDK-2026-12-05.txt`.
-0.7.7 still waits for a Slice C trace from rc10.
+`~/projects/JTDX-records/jtdx-vu-rc10-traces-reply-KK4CDK-2026-12-05.txt`;
+Manoj sent it 2026-12-05 (a reply in the thread) with one line added: he
+tested rc10 on the Mac and it works as intended. 0.7.7 still waits for a
+Slice C trace from rc10.
 
 ### 2026-12-04 — Flex copies 3-4 TX relay works on the FLEX-6600; "RF out" trace line (for the next build)
 
