@@ -500,7 +500,9 @@ or Pi 5 is recommended.
   IC-705's) for Fake It to work.
 - **Call Non-Stop:** the **Auto CQ** button in the right-hand button
   column, directly under Monitor in every mode (since v0.5.3), also "CNS" in the AutoSeq menu. After each logged QSO, JTDX-VU goes straight back to CQ
-  or the next caller instead of halting Tx. Only QSOs from your own CQ
+  or the next caller instead of halting Tx (also when the station called
+  you on your own Tx frequency; up to 0.7.7-rc10 that case sent CQ over
+  the waiting callers). Only QSOs from your own CQ
   continue: when you answer someone (double-click their CQ or QSO), Tx
   halts after that QSO, as with **1 QSO**, and while CNS is on AutoSeq
   answers only stations calling you, never other CQs. CNS is off in
