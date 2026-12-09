@@ -609,7 +609,7 @@ private:
   bool m_callFirst73;
   QString m_dblClickCall;       // JTDX-VU: DX call picked by double-click: keep calling it even while it works others
   QHash<QString, QString> m_queueHeard;   // JTDX-VU: queued base call -> his decode line, this decode
-  QSet<QString> m_queueWait;     // JTDX-VU: base calls queued by Halt and queue: wait for his CQ or RR73/73
+  QSet<QString> m_queueWait;     // JTDX-VU: base calls queued by Halt and queue: wait for his CQ, RRR, RR73 or 73
   bool m_haltKeepHistory {false}; // JTDX-VU: Halt and queue keeps his AutoSeq history (he may call back)
   bool m_dxHeard {false};         // JTDX-VU: the DX call was decoded in this decode
   int m_dxMissed {0};             // JTDX-VU: our Rx periods in a row without a decode of m_dxMissedCall
@@ -621,6 +621,8 @@ private:
   QTimer m_fadeTimeoutTimer;      // JTDX-VU: checks m_fadeDeadline every few seconds
   QHash<QString, qint64> m_fadeDeadline; // JTDX-VU: faded-out call -> when he leaves the queue (ms since epoch)
   QHash<QString, bool> m_fadeFromCq; // JTDX-VU: base call -> his QSO answered our CQ (first fade)
+  struct QsoResume {int progress; QString rpt;};
+  QHash<QString, QsoResume> m_qsoResume; // JTDX-VU: queued base call -> where his QSO stood when Tx stopped for him
   QString m_enableTxText;         // JTDX-VU: the Enable Tx button's own text, put back after "Waiting CALL"
   bool m_maxDistance;
   bool m_answerWorkedB4;
@@ -922,6 +924,8 @@ private:
   void setFadeWaiting (QString const& call);
   void fadeTimeoutStart (QString const& call);
   void fadeTimeout ();
+  void qsoResumeSave (QString const& call);
+  void qsoResume (QString const& call);
   void band_change_reset ();  // JTDX-VU: Auto CQ off on a new band (AnsB4 / 1 QSO stay)
   bool nonstop_active () const;  // JTDX-VU: Non-stop on and not in Hound mode
   bool watchdog_counts (qint64 sec) const;  // JTDX-VU: does the Tx watchdog count the minute ending at 'sec'

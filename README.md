@@ -234,8 +234,8 @@ or Pi 5 is recommended.
   double-click pick is.
   **Right-click Halt Tx > Halt and queue CALL** (since v0.7.5)
   does it in one go for a busy station: Tx stops, the DX call is cleared
-  and the station is queued, so AutoSeq calls it again when it sends CQ or
-  RR73/73 to someone else (since 0.7.7 the RR73/73 works with the
+  and the station is queued, so AutoSeq calls it again when it sends CQ,
+  RRR, RR73 or 73 to someone else (RRR since 0.7.7; since 0.7.7 the RR73/73 works with the
   Preferences… > Notifications "RR73/73" box off too; before, a queued
   station's RR73 was missed unless it was ticked). Such a station waits
   like this (shown in italics in the queue) instead of being called on any
@@ -244,8 +244,15 @@ or Pi 5 is recommended.
   carries on from where it stopped (fixed in 0.7.7: a halt during your
   report used to make AutoSeq forget it, so his R-report and 73 were
   ignored).
+  If he comes back with a CQ or with a message to someone else instead,
+  the QSO also goes on from where it stopped: your report, R-report or
+  RR73 goes out again with the same report, not your Tx1 (since 0.7.7,
+  asked for by KK4CDK; for a station whose Tx stopped after your report,
+  by the fade halt or by Halt and queue, while he is still queued).
   To queue a station that way without calling him first, right-click
-  his decode > **Queue CALL (wait for his CQ)** (since v0.7.6).
+  his decode > **Queue CALL (call when free: CQ, RRR, RR73, 73)** (since
+  v0.7.6; before 0.7.7 the item read "wait for his CQ", though it always
+  took his RR73/73 too).
   **Waiting CALL when the DX fades out** (since 0.7.7, asked for by
   KK4CDK; on by default, switch it off with **AutoSeq > Halt and queue a
   faded-out DX** to keep calling him as stock JTDX does): while AutoSeq
@@ -290,9 +297,9 @@ or Pi 5 is recommended.
   double-clicked DX and switch to CQ when he answers someone else or
   the tries run out: he is called until the Tx watchdog stops you. If you
   don't want to keep calling, right-click Halt Tx > Halt and queue CALL:
-  Tx stops and he is called again when he sends CQ or RR73/73 (asked for
+  Tx stops and he is called again when he sends CQ, RRR, RR73 or 73 (asked for
   by KK4CDK). Right-click his decode > Call CALL now does not wait: it
-  calls him as soon as he is decoded; Queue CALL (wait for his CQ) does.
+  calls him as soon as he is decoded; Queue CALL (call when free) does.
 - **Ignore a station** (since v0.7.6). Right-click a decode >
   **Ignore CALL (never answer)**: AutoSeq never answers or calls it, for
   a caller who keeps calling after the QSO is logged. Ignoring the station

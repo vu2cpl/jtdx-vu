@@ -155,7 +155,7 @@ void DisplayText::mouseDoubleClickEvent(QMouseEvent *e)
 }
 
 // JTDX-VU: right-click a decode to queue its station for AutoSeq (called
-// the next time it is decoded, or only when he sends CQ or RR73/73), or take
+// the next time it is decoded, or only when he is free: CQ, RRR, RR73 or 73), or take
 // it off the queue; or to ignore it
 // (AutoSeq never answers it)
 void DisplayText::contextMenuEvent (QContextMenuEvent * e)
@@ -172,7 +172,7 @@ void DisplayText::contextMenuEvent (QContextMenuEvent * e)
       menu->insertAction (first, act);
       if (!in)
         {
-          auto * wa = new QAction {tr ("Queue %1 (wait for his CQ)").arg (call), menu.data ()};
+          auto * wa = new QAction {tr ("Queue %1 (call when free: CQ, RRR, RR73, 73)").arg (call), menu.data ()};
           connect (wa, &QAction::triggered, this, [this, call] {emit queueWaitRequested (call);});
           menu->insertAction (first, wa);
         }
@@ -511,12 +511,16 @@ int DisplayText::displayDecodedText(DecodedText* decodedText, QString myCall, QS
                     // queue waits for it), even with the RR73/73 marker off; the marker keeps
                     // deciding the colour and whether other stations' RR73/73 count
                     // (ZF2OO, 2026-11-21: RR73 to WJ6R not picked, marker off)
-                    bool queuedFin = false;
-                    if (!checkCall.isEmpty () && !RR73Marker_ && queue_ && std_type == 3) {
+                    // JTDX-VU: his RRR counts too for a queued station (KK4CDK 2026-12-09: "after
+                    // a 73 or rrr or rr73"), with the marker on or off
+                    bool queuedSt = false;
+                    if (!checkCall.isEmpty () && queue_ && std_type == 3) {
                         auto const base = Radio::base_callsign (checkCall);
-                        for (auto const& c : *queue_) if (Radio::base_callsign (c) == base) {queuedFin = true; break;}
+                        for (auto const& c : *queue_) if (Radio::base_callsign (c) == base) {queuedSt = true; break;}
                     }
-                    if (!checkCall.isEmpty () && (RR73Marker_ || queuedFin) && (decodedText->message().contains("RR73") || decodedText->message().contains(" 73"))) {
+                    bool const queuedFin = queuedSt && !RR73Marker_;
+                    if (!checkCall.isEmpty () && ((RR73Marker_ || queuedFin) && (decodedText->message().contains("RR73") || decodedText->message().contains(" 73"))
+                                                  || (queuedSt && decodedText->message().trimmed().endsWith(" RRR")))) {
                         if (RR73Marker_) {std_type = 4; txtColor = color_CQ_;}   // queuedFin: line looks as before
                         status = QsoHistory::RFIN;
                     }

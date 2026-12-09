@@ -3928,7 +3928,7 @@ void MainWindow::queueSetupUi ()
                                "whatever he is sending, and switches Enable Tx on if it is off.\n"
                                "Stations queued with \"wait for his CQ\", or by right-click Halt Tx > Halt and queue\n"
                                "(shown in italics)\n"
-                               "wait instead: called when they send CQ or RR73/73.\n"
+                               "wait instead: called when they send CQ, RRR, RR73 or 73.\n"
                                "Right-click here to remove a call or clear the queue."));
   m_queueList->setContextMenuPolicy (Qt::CustomContextMenu);
   box->addWidget (m_queueList);
@@ -3980,6 +3980,7 @@ void MainWindow::queueSetupUi ()
       QMenu menu;
       auto const call = m_hisCall;
       auto * a = menu.addAction (call.isEmpty () ? tr ("Halt and queue (no DX call)") : tr ("Halt and queue %1").arg (call), this, [this, call] {
+          qsoResumeSave (call);       // his QSO goes on from here when he is called again
           m_haltKeepHistory = true;   // he may call back: his R-report must still count
           haltTx ("halted, " + call + " queued ");
           m_haltKeepHistory = false;
@@ -3988,7 +3989,7 @@ void MainWindow::queueSetupUi ()
         });
       a->setEnabled (!call.isEmpty () && m_mode != "JTTY");
       a->setToolTip (tr ("Stop calling, clear the DX call and queue the station:\n"
-                         "AutoSeq calls it again when it sends CQ or RR73/73 to someone else."));
+                         "AutoSeq calls it again when it sends CQ, RRR, RR73 or 73 to someone else."));
       menu.setToolTipsVisible (true);
       menu.exec (ui->stopTxButton->mapToGlobal (pos));
     });
@@ -4038,13 +4039,14 @@ void MainWindow::queuePickHeard ()
       if (want <= dxWant) continue;
     }
     // Preferences > Sequencing "Halt TX if operator I called answered to other
-    // operator": he is busy, so he is called when his CQ or RR73/73 is decoded
+    // operator": he is busy, so he is called when his CQ, RRR, RR73 or 73 is decoded
     if (m_config.halttxreplyother () && !toUs) {
       auto const msg = DecodedText {line}.message ().trimmed ();
-      if (!msg.startsWith ("CQ") && !msg.contains ("73")) continue;
+      if (!msg.startsWith ("CQ") && !msg.contains ("73") && !msg.endsWith (" RRR")) continue;
     }
     processMessage (line, line.size (), false, false);
     if (Radio::base_callsign (m_hisCall) != base) return;   // not taken
+    if (!toUs) qsoResume (m_hisCall);   // his CQ or a message to others: go on where his QSO stopped
     m_dxMissedCall = base;   // fadeCheck: he was heard in this period, count misses from here
     m_dxMissed = 0;
     m_dxHeard = true;
@@ -4104,6 +4106,7 @@ void MainWindow::fadeCheck ()
   m_dxMissed = 0;
   auto const call = m_hisCall;
   if (!m_fadeFromCq.contains (base)) m_fadeFromCq.insert (base, m_cqRunQso);   // a queue pick of him counts as our run: keep the first answer
+  qsoResumeSave (call);   // KK4CDK: when he is back, the QSO goes on, not from the start
   if (m_callersWhileMissed) {
     // others are calling us: don't stop. Queue him and clear the DX call, so
     // AutoSeq (process_Auto, right after this) answers a caller; the queue
@@ -4134,6 +4137,41 @@ void MainWindow::fadeCheck ()
                      .arg (call).arg (kFadePeriods), 30000);
   if (m_config.write_decoded_debug ()) writeToALLTXT ("Fade: " + call + " not decoded, halted and queued");
   fadeTimeoutStart (call);
+}
+
+// JTDX-VU (KK4CDK, 2026-12-09): "I gave him the report and the station fades
+// out ... when the station comes back the QSO has to start from 0 again".
+// When Tx stops for a DX after our report (fade halt, or Halt and queue),
+// note how far his QSO got and which report we sent.  While he stays queued,
+// picking him again on his CQ or his RR73/73 to someone else goes on from
+// there (Tx2 report, Tx3 R-report, Tx4 RRR/RR73, Tx5 73) with the same
+// report, instead of Tx1.  His calls to us are answered from his AutoSeq
+// history as before.  Forgotten when he leaves the queue.
+void MainWindow::qsoResumeSave (QString const& call)
+{
+  if (call.isEmpty () || m_QSOProgress < REPORT) return;
+  m_qsoResume.insert (Radio::base_callsign (call), {int (m_QSOProgress), m_rpt});
+}
+
+void MainWindow::qsoResume (QString const& call)
+{
+  if (call.isEmpty () || m_mode == "JTTY") return;
+  auto const it = m_qsoResume.constFind (Radio::base_callsign (call));
+  if (it == m_qsoResume.cend ()) return;
+  auto const r = it.value ();
+  if (int (m_QSOProgress) >= r.progress) return;   // already there (or further)
+  if (!r.rpt.isEmpty () && r.rpt != m_rpt) ui->rptSpinBox->setValue (r.rpt.toInt ());
+  QString msg;
+  switch (r.progress) {
+    case REPORT: on_txb2_clicked (); msg = ui->tx2->text (); break;
+    case ROGER_REPORT: on_txb3_clicked (); msg = ui->tx3->text (); break;
+    case ROGERS: on_txb4_clicked (); msg = ui->tx4->text (); break;
+    case SIGNOFF: on_txb5_clicked (); msg = ui->tx5->currentText (); break;
+    default: return;
+  }
+  if (1 == ui->tabWidget->currentIndex ()) { ui->genMsg->setText (msg); m_ntx = 7; }
+  showStatusMessage (tr ("%1 back: his QSO goes on from \"%2\"").arg (call, msg.trimmed ()), 15000);
+  if (m_config.write_decoded_debug ()) writeToALLTXT ("Queue: " + call + " QSO resumed at " + msg.trimmed ());
 }
 
 void MainWindow::fadeTimeoutStart (QString const& call)
@@ -4232,14 +4270,14 @@ void MainWindow::queueToggle (QString const& call)
 }
 
 // JTDX-VU: queue a station to be called only when he is free: his CQ or
-// RR73/73 (right-click a decode > Queue CALL (wait for his CQ), and Halt and
+// RRR/RR73/73 (right-click a decode > Queue CALL (call when free), and Halt and
 // queue).  Shown in italics; queuePickHeard leaves him alone.
 void MainWindow::queueWaitFor (QString const& call)
 {
   if (!m_queue.contains (call)) m_queue << call;
   m_queueWait.insert (Radio::base_callsign (call));
   queueChanged ();
-  showStatusMessage (m_autoseq ? tr ("%1 queued: called when he sends CQ or RR73/73").arg (call)
+  showStatusMessage (m_autoseq ? tr ("%1 queued: called when he sends CQ, RRR, RR73 or 73").arg (call)
                                : tr ("%1 queued - switch AutoSeq on to have it called").arg (call), 10000);
 }
 
@@ -4274,6 +4312,8 @@ void MainWindow::queueChanged ()
   // JTDX-VU: a Halt-and-queue wait ends when the station leaves the queue
   for (auto it = m_queueWait.begin (); it != m_queueWait.end ();)
     if (queued (*it)) ++it; else it = m_queueWait.erase (it);
+  for (auto it = m_qsoResume.begin (); it != m_qsoResume.end ();)
+    if (queued (it.key ())) ++it; else it = m_qsoResume.erase (it);
   m_queueList->clear ();
   m_queueList->addItems (m_queue);
   for (int i = 0; i < m_queueList->count (); ++i)
@@ -4282,7 +4322,7 @@ void MainWindow::queueChanged ()
       auto f = item->font ();
       f.setItalic (true);
       item->setFont (f);
-      item->setToolTip (tr ("Waiting: called when he sends CQ or RR73/73"));
+      item->setToolTip (tr ("Waiting: called when he sends CQ, RRR, RR73 or 73"));
     }
   if (!m_fadeWaitCall.isEmpty ()) {   // JTDX-VU: the faded-out station, waiting
     if (!queued (m_fadeWaitCall)) setFadeWaiting ({});
@@ -4577,6 +4617,9 @@ void MainWindow::process_Auto()
         break;
       }
     }
+    // JTDX-VU: a queued station whose QSO stopped (faded out, or Halt and
+    // queue) after our report: his CQ or RR73/73 to others goes on from there
+    if (m_status == QsoHistory::RCQ || m_status == QsoHistory::RFIN) qsoResume (m_hisCall);
   } else {
     if (m_enableTx && m_hisCall.isEmpty()) ui->RxFreqSpinBox->setValue (ui->TxFreqSpinBox->value ());
     if (!counters) {
