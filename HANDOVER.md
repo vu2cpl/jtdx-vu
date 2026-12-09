@@ -1,6 +1,6 @@
 # HANDOVER — JTDX-VU
 
-Last updated: 2026-12-05
+Last updated: 2026-12-09
 
 ## Current state
 
@@ -13,9 +13,11 @@ Last updated: 2026-12-05
   release v0.1.0–v0.7.0 is on GitHub with its files. Correspondence, QSO files and other people's
   recordings live in `~/projects/JTDX-records/` (outside this public repo, with a README), not in
   `~/Downloads`.
-- **Version:** `Versions.cmake` is **0.7.7-rc10** since 2026-12-04, published
-  as GitHub pre-release `v0.7.7-rc10` (Flex TX relay found by client handle
-  only; a full `flex_trace.txt` starts over; for KK4CDK's third copy). rc9
+- **Version:** `Versions.cmake` is **0.7.7-rc11** since 2026-12-09, published
+  as GitHub pre-release `v0.7.7-rc11` (queue: a faded-out / halted DX's QSO
+  goes on where it stopped; "Queue CALL (call when free: CQ, RRR, RR73, 73)";
+  next caller after an own-frequency QSO). rc10 (2026-12-04): Flex TX relay
+  found by client handle only; a full `flex_trace.txt` starts over. rc9
   (same day): the 160m band button lands on the
   listening side of the India crossband. rc8 (2026-12-03): AutoSeq > Halt
   and queue a faded-out DX on/off, AutoSeq > Faded-out DX wait, New only
@@ -301,6 +303,53 @@ Last updated: 2026-12-05
   `spctl -a -vv -t exec` → "Notarized Developer ID".
 
 ## What changed
+
+### 2026-12-09 — Version 0.7.7-rc11
+
+Manoj: "make an rc, draft a mail to miguel". `Versions.cmake` 0.7.7-rc10 ->
+rc11, tag `v0.7.7-rc11`, pre-release (arm64 + Windows from CI). rc11 = rc10
++ the two queue changes below + the own-frequency next caller (05-12-2026
+entry). Mail to Miguel (a reply in the thread):
+`~/projects/JTDX-records/jtdx-vu-rc11-to-KK4CDK-2026-12-09.txt`.
+
+### 2026-12-09 — Miguel's three queue points: QSO resumes after a fade; "call when free" item; TX without the red bar (open)
+
+Miguel KK4CDK (mail 09-12-2026):
+1. "I gave him the report and the station fades out, it puts on hold but
+   the pending messages about that QSO disappear ... the QSO have to start
+   from 0 again". Cause: the fade halt (and Halt and queue) `clearDX`s; the
+   queue pick on his CQ or a message to others ran `processMessage` on that
+   line, so Tx1 (or Tx2 with Skip Tx1). Now `qsoResumeSave` notes
+   `m_QSOProgress` (if >= REPORT) and `m_rpt` per base call in `m_qsoResume`
+   (fadeCheck, both paths; the Halt and queue menu action), and `qsoResume`
+   puts Tx2/3/4/5 and the report back: in `queuePickHeard` after a pick on a
+   line not to us, and in `process_Auto` after the status switch when the
+   status is RCQ/RFIN (so his repeated CQ does not drop us back to Tx1).
+   Kept while he is queued (pruned in `queueChanged`). His calls to us still
+   go through his AutoSeq history (kept since 2026-11-21). ALL.TXT debug:
+   `Queue: CALL QSO resumed at <msg>`.
+   Tested on the fake band (`tools/fadetest/run.sh`, new `SKIP` / `SIG` /
+   `REPLY` options; `SCHED=0:caller,10:kcq,12:kcq`, kcq.wav = ft8sim
+   `CQ K2XYZ FN20`): UDP Reply to K2XYZ's call, -13 sent, an AP decode
+   gave his R-16, RR73 x2, fade halt 03:21:13, his CQ at 03:22:00 was
+   answered with `K2XYZ VU2CPL RR73` (not Tx1), again on his next CQ.
+2. "TX is triggered but the green timing bar does not turn red", rare, while
+   starting a queued QSO. The bar is red only while `m_transmitting`, so the
+   radio was keyed while JTDX-VU thought it was receiving. Not reproduced;
+   suspects not confirmed: a queue takeover halting a Tx under way and
+   switching Enable Tx straight back on (`queuePickHeard`), or a slice C/D
+   copy whose TX is relayed through slice A (A keys without its own Tx).
+   Asked him for the UTC time, the slice and ALL.TXT with debug lines.
+3. "The right click on decodes should be for a tx to start when the station
+   is available, after a 73 or rrr or rr73, at this time it is for after a
+   CQ only". It already took RR73/73 (2026-11-21 fix); the label "(wait for
+   his CQ)" said otherwise. Now **Queue CALL (call when free: CQ, RRR, RR73,
+   73)**, and a queued station's RRR to someone else is fed to AutoSeq as
+   `RFIN` too (`displaytext.cpp`, marker on or off; the queuePickHeard
+   "Halt TX if ... answered to other operator" test takes RRR as well).
+   Not tested on air or in a harness (display-side only; the AutoSeq side
+   of RFIN is `autoseq_queuefin_test`).
+   Commit `29cb01ad`.
 
 ### 2026-12-05 — Next caller taken after a QSO with a station on our Tx frequency (for the next build)
 
