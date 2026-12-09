@@ -12,8 +12,11 @@ Used for the Waiting CALL / fade halt and queue-takeover tests in HANDOVER.md.
   wsjtx_log.adi to preload, see `logs/`), `FADE` (AutoSeq > Halt and queue
   a faded-out DX, default true), `WAIT` (Faded-out DX wait, minutes, default
   2), `OUT` (output dir), `SKIP` (Skip Tx1), `SIG` (another signal
-  folder) and `REPLY` (text of the decode the UDP Reply goes to, default
-  `CQ SP9IMY`).
+  folder), `REPLY` (text of the decode the UDP Reply goes to, default
+  `CQ SP9IMY`), `JVU` / `CONF` (extra ini lines for the `[JTDXVU]` /
+  `[Configuration]` sections, newline-separated, e.g. `CONF=AutoQSOLogging=true`)
+  and `BIN` (the app binary, default this tree's bundle). The test's
+  `wsjtx_log.adi` is kept with its ALL.TXT.
 - `ft2udp_run.sh` - FT2 decodes over UDP + Reply test (issue #10), with
   `tools/ft2_tci_sim.py` and FT2 periods made by `build/ft2sim`.
 - `sig/` - cq.wav (CQ SP9IMY), other.wav (SP9IMY to another station),

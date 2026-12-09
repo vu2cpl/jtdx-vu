@@ -1,6 +1,6 @@
 # HANDOVER — JTDX-VU
 
-Last updated: 2026-12-09
+Last updated: 2026-12-10
 
 ## Current state
 
@@ -303,6 +303,15 @@ Last updated: 2026-12-09
   `spctl -a -vv -t exec` → "Notarized Developer ID".
 
 ## What changed
+
+### 2026-12-10 — Shack Mac on 0.7.7-rc12-priv; fadetest harness takes extra ini lines
+
+0.7.7-rc12-priv (private-only features, see jtdx-vu-private PRIVATE.md)
+built and installed in /Applications on 2026-12-10; rc11-priv kept as
+`/Applications/JTDX-VU-rc11-priv.app` until the new one has run. Public is
+unchanged at rc11. `tools/fadetest/run.sh` now takes `JVU` / `CONF` (extra
+`[JTDXVU]` / `[Configuration]` ini lines) and keeps each test's
+`wsjtx_log.adi`.
 
 ### 2026-12-09 — Version 0.7.7-rc11
 

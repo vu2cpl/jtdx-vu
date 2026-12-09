@@ -4,7 +4,8 @@
 # queue a faded-out DX, default true), WAIT (Faded-out DX wait, minutes,
 # default 2), OUT (output dir), SKIP (Skip Tx1, default false), SIG (signal
 # folder, default sig/ here), REPLY (UDP Reply to the first decode with this
-# text, default "CQ SP9IMY")
+# text, default "CQ SP9IMY"), JVU / CONF (extra lines for the [JTDXVU] /
+# [Configuration] sections, newline-separated), BIN (app binary)
 set -u
 S=$(cd "$(dirname "$0")" && pwd); D=${OUT:-/Volumes/HUB_NVME/claude-scratch/JTDX/fadetest}; N=$1; PORT=$2; UP=$3; F=$4
 BIN=${BIN:-/Users/manoj/projects/JTDX/build/bundle/JTDX-VU.app/Contents/MacOS/jtdx}
@@ -29,6 +30,7 @@ SkipTx1=${SKIP:-false}
 TxFirst=false
 [JTDXVU]
 HaltOnFade=false
+${JVU:-}
 [Configuration]
 MyCall=VU2CPL
 SeqHaltTxReplyOther=$F
@@ -45,6 +47,7 @@ AcceptUDPRequests=true
 WriteDecodedDebugALLTXT=true
 EnableTCPConnection=false
 CheckForUpdates=false
+${CONF:-}
 INI
 [ -n "${LOG:-}" ] && { mkdir -p "$APP"; cp "$LOG" "$APP/wsjtx_log.adi"; }
 BEFORE=$(ipcs -m | awk '$5=="manoj"{print $2}' | sort)
@@ -56,6 +59,6 @@ kill $P; sleep 3; kill -9 $P 2>/dev/null
 for q in $(pgrep -f "jtdxjt9 -s JTDX-VU - $N"); do kill $q; done
 kill $UR 2>/dev/null
 for m in $(comm -13 <(echo "$BEFORE") <(ipcs -m | awk '$5=="manoj"{print $2}' | sort)); do ipcrm -m $m 2>/dev/null; done
-cp "$APP"/*ALL.TXT $O/ 2>/dev/null; cp "$INI" $O/final.ini
+cp "$APP"/*ALL.TXT "$APP"/wsjtx_log.adi $O/ 2>/dev/null; cp "$INI" $O/final.ini
 rm -f "$INI"; rm -rf "$APP"
 echo "$N done"
