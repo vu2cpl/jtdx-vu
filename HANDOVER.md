@@ -310,7 +310,7 @@ Manoj: "make an rc, draft a mail to miguel". `Versions.cmake` 0.7.7-rc10 ->
 rc11, tag `v0.7.7-rc11`, pre-release (arm64 + Windows from CI). rc11 = rc10
 + the two queue changes below + the own-frequency next caller (05-12-2026
 entry). Mail to Miguel (a reply in the thread):
-`~/projects/JTDX-records/jtdx-vu-rc11-to-KK4CDK-2026-12-09.txt` (Manoj sent it 2026-12-09).
+`~/projects/JTDX-records/jtdx-vu-rc11-to-KK4CDK-2026-12-09.txt` (Manoj sent it 2026-12-09; a short follow-up with the rc11 link and the Windows zip name went in the same thread that day, once CI had attached it).
 Shack Mac: 0.7.7-rc11-priv built in jtdx-vu-private and installed in
 /Applications the same day (rc10-priv kept as backup, see its PRIVATE.md).
 
