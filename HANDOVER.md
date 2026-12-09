@@ -304,6 +304,16 @@ Last updated: 2026-12-10
 
 ## What changed
 
+### 2026-12-10 — The word "CNS" removed from the app (`8e95c19f`)
+
+Manoj's rule: JTDX-VU never says "CNS" (MSHV's term, Call Non-Stop); the
+feature is **Auto CQ**. The AutoSeq menu item is now "Auto CQ (Tx watchdog =
+Auto CQ time limit, 5 min)"; tooltip, README and code comments follow.
+Internal names (`updateCnsButton`, `m_cnsButton`) unchanged. Older entries
+below keep the word as history. Also found on the shack Mac (private rc13/14
+work, 09-12-2026): on a setup where decodes end after Tx start (SWL passes),
+AutoSeq changes the Tx mid-period; public behaves like stock JTDX there.
+
 ### 2026-12-10 — Shack Mac on 0.7.7-rc12-priv; fadetest harness takes extra ini lines
 
 0.7.7-rc12-priv (private-only features, see jtdx-vu-private PRIVATE.md)
