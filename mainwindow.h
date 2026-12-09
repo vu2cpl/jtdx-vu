@@ -947,7 +947,7 @@ private:
   void jttyAutoCqAfterTx ();
   void jttyAutoCqStop (QString const& why);
   void jttyAutoCqCheckDecode (QString const& text);
-  void updateCnsButton ();              // CNS = Call Non-Stop, or JTTY Auto CQ in JTTY
+  void updateCnsButton ();              // Auto CQ: FT-mode non-stop, or JTTY Auto CQ in JTTY
   void updateCnsCountdown ();           // the time left on the Auto CQ button, once a second
   QPushButton * m_cnsButton {nullptr};
   bool jttyPickCall (QTextCursor cursor, bool quiet);   // word or selection -> DX Call

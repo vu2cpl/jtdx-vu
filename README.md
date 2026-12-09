@@ -218,7 +218,7 @@ or Pi 5 is recommended.
   callers, in queue order, and takes it off the queue once logged. The
   queue shows above the Rx Frequency pane while it has calls; right-click
   there (or the decode again) to remove one, or clear it. A queued QSO
-  counts as your own run, so CNS carries on afterwards. FT modes only.
+  counts as your own run, so Auto CQ carries on afterwards. FT modes only.
   Since v0.7.5 a queued pick also switches **Enable Tx** on if
   it was off (and moves your Tx period to the opposite one from where the
   station was heard), so the queue works while you are only listening.
@@ -505,19 +505,19 @@ or Pi 5 is recommended.
   rxfreq"; with Split = Fake It that used to happen on every over (fixed
   in v0.7.6). Unlock the dial (Aether's slice lock button sets the
   IC-705's) for Fake It to work.
-- **Call Non-Stop:** the **Auto CQ** button in the right-hand button
-  column, directly under Monitor in every mode (since v0.5.3), also "CNS" in the AutoSeq menu. After each logged QSO, JTDX-VU goes straight back to CQ
+- **Auto CQ:** the **Auto CQ** button in the right-hand button
+  column, directly under Monitor in every mode (since v0.5.3), also "Auto CQ" in the AutoSeq menu. After each logged QSO, JTDX-VU goes straight back to CQ
   or the next caller instead of halting Tx (also when the station called
   you on your own Tx frequency; up to 0.7.7-rc10 that case sent CQ over
   the waiting callers). Only QSOs from your own CQ
   continue: when you answer someone (double-click their CQ or QSO), Tx
-  halts after that QSO, as with **1 QSO**, and while CNS is on AutoSeq
-  answers only stations calling you, never other CQs. CNS is off in
+  halts after that QSO, as with **1 QSO**, and while Auto CQ is on AutoSeq
+  answers only stations calling you, never other CQs. Auto CQ is off in
   Hound mode. A station that doesn't
   answer is dropped after the AutoSeq counters (Settings > Sequencing),
-  as usual. While CNS is on the Tx watchdog is the **Auto CQ time
+  as usual. While Auto CQ is on the Tx watchdog is the **Auto CQ time
   limit** (Settings > JTTY, 5 minutes by default; 10 minutes fixed up to
-  v0.5.0), so unanswered CQ still stops. While CNS is on, the button
+  v0.5.0), so unanswered CQ still stops. While Auto CQ is on, the button
   counts that watchdog down (since v0.7.2) - "4:37", or "12m" from 10
   minutes up, on a second line under "Auto CQ" so the button keeps its
   width (since v0.7.3; v0.7.2 widened it): it runs down while you transmit and holds still while Tx

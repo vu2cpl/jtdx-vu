@@ -1275,12 +1275,12 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
   {
     // JTDX-VU Non-stop toggle: AutoSeq menu + the "Auto CQ" button
     m_nonstop = m_settings->value ("JTDXVU/NonStop", false).toBool ();
-    auto action = new QAction {tr ("CNS - Call Non-Stop (Tx watchdog = Auto CQ time limit, 5 min)"), this};
+    auto action = new QAction {tr ("Auto CQ (Tx watchdog = Auto CQ time limit, 5 min)"), this};
     action->setCheckable (true);
     action->setChecked (m_nonstop);
-    action->setToolTip (tr ("CNS - Call Non-Stop: after each logged QSO go straight back to CQ / the next caller "
+    action->setToolTip (tr ("Auto CQ: after each logged QSO go straight back to CQ / the next caller "
                             "instead of halting Tx. A station that does not answer is dropped after the AutoSeq "
-                            "counters, as usual. The Tx watchdog still stops Tx: while CNS is on it is the Auto CQ\n"
+                            "counters, as usual. The Tx watchdog still stops Tx: while Auto CQ is on it is the\n"
                             "time limit in Settings > JTTY (5 min by default)."));
     ui->menuAutoSeq->addSeparator ();
     ui->menuAutoSeq->addAction (action);
@@ -2796,7 +2796,7 @@ void MainWindow::bumpFqso(int n)                                 //bumpFqso()
   }
 }
 
-// JTDX-VU: a new band starts with no automatic calling - Auto CQ (CNS /
+// JTDX-VU: a new band starts with no automatic calling - Auto CQ (
 // JTTY Auto CQ), AnsB4 and 1 QSO switch off (Manoj, 2026-10-03), whether the
 // band was changed here or on the rig / SDR program
 void MainWindow::band_change_reset ()
@@ -4051,7 +4051,7 @@ void MainWindow::queuePickHeard ()
     m_dxMissed = 0;
     m_dxHeard = true;
     m_dblClickCall = m_hisCall;
-    m_cqRunQso = true;            // a queued station counts as our own run (CNS carries on)
+    m_cqRunQso = true;            // a queued station counts as our own run (Auto CQ carries on)
     if (!dx.isEmpty ()) {
       static char const * const kWant[] {"", "new mode", "new band", "new DXCC"};
       if (!m_queue.contains (dx)) m_queue << dx;
@@ -4484,7 +4484,7 @@ void MainWindow::process_Auto()
       if (m_callToClipboard) clipboard->setText(hisCall);
       ui->dxCallEntry->setText(hisCall);
       // JTDX-VU: a caller answering our CQ, not a CQ we picked up
-      // (a queued station counts as our own run, so CNS carries on after it)
+      // (a queued station counts as our own run, so Auto CQ carries on after it)
       m_cqRunQso = (m_status != QsoHistory::RCQ && m_status != QsoHistory::SCQ && m_status != QsoHistory::SCALL) || queued (hisCall);
       // JTDX-VU: a queued pick switches Enable Tx on. With Tx off both periods are
       // received, so first put our Tx period opposite the one it was heard in
@@ -9474,7 +9474,7 @@ void MainWindow::updateCnsButton ()
 // JTDX-VU: while Auto CQ is on, its button counts down what is left before it
 // stops calling.  JTTY: the Auto CQ time limit, from when it was switched on;
 // it is checked before each call, so at 0:00 the CQ on the air still ends.
-// FT modes (CNS): the Tx watchdog, which counts whole minutes on the minute
+// FT modes (Auto CQ): the Tx watchdog, which counts whole minutes on the minute
 // while you transmit (watchdog_counts) - so it runs down while calling and
 // holds still while Tx is idle, and starts again from the full time when a
 // new message goes out.
