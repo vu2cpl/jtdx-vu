@@ -315,7 +315,11 @@ Windows from CI). rc12 = rc11 + the Halt and queue / queued-DX / UDP Reply
 fixes (entry below), auto queue + log rule + Special Message + armed
 Enable Tx (f7cbcc45), band/mode change reset (a82821d7) and the old Auto CQ
 wording cleaned up. Mail to Miguel (a reply in the thread):
-`~/projects/JTDX-records/jtdx-vu-halt-queue-fade-to-KK4CDK-2026-12-11.txt`.
+`~/projects/JTDX-records/jtdx-vu-halt-queue-fade-to-KK4CDK-2026-12-11.txt` (sent 2026-12-11 04:01 IST as a reply in
+his thread, after CI attached both zips: arm64 7m47s, Windows 13m08s).
+Waiting on Miguel: rc12 on air, and an ALL.TXT with debug lines if the
+automatic fade halt did not stop on his side (asked him to check AutoSeq >
+Halt and queue a faded-out DX, Hound mode off, AutoSeq on).
 
 ### 2026-12-11 — Halt and queue on a faded DX: called on his next decode; queued DX left in the DX box; UDP Reply is an operator's pick
 
