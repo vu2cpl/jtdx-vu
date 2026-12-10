@@ -2796,16 +2796,19 @@ void MainWindow::bumpFqso(int n)                                 //bumpFqso()
   }
 }
 
-// JTDX-VU: a new band starts with no automatic calling - Auto CQ (
-// JTTY Auto CQ), AnsB4 and 1 QSO switch off (Manoj, 2026-10-03), whether the
-// band was changed here or on the rig / SDR program
-void MainWindow::band_change_reset ()
+// JTDX-VU: a new band or mode starts with no transmitting - Auto CQ (JTTY
+// Auto CQ), Enable Tx and hunt mode switch off (Manoj, 2026-10-03; Enable Tx,
+// hunt and mode changes 2026-12-10), whether the band was changed here or on
+// the rig / SDR program. AnsB4 and 1 QSO stay as set (Manoj, 2026-10-04).
+void MainWindow::band_change_reset (bool modeChange)
 {
   QStringList off;
   if (m_cnsButton && m_cnsButton->isChecked ()) { m_cnsButton->setChecked (false); off << tr ("Auto CQ"); }
-  // AnsB4 and 1 QSO stay as set (Manoj, 2026-10-04) - only Auto CQ, which
-  // transmits by itself, is stopped by a band change
-  if (!off.isEmpty ()) showStatusMessage (tr ("Band changed: %1 switched off").arg (off.join (", ")), 10000);
+  if (m_enableTx || m_transmitting) {
+    haltTx (modeChange ? "mode changed " : "band changed ");
+    off << tr ("Enable Tx");
+  }
+  if (!off.isEmpty ()) showStatusMessage ((modeChange ? tr ("Mode changed: %1 switched off") : tr ("Band changed: %1 switched off")).arg (off.join (", ")), 10000);
 }
 
 void MainWindow::displayDialFrequency ()
@@ -7363,6 +7366,7 @@ void MainWindow::switch_mode (Mode mode)
 {
 // m_lastMode value is deliberately not assigned in constructor to let qsohistory init at SW startup 
   if(m_lastMode!=m_mode) {
+     if (!m_lastMode.isEmpty ()) band_change_reset (true);   // JTDX-VU: not at program start
      if (m_lastMode == "FT4") Q_EMIT m_config.transceiver_ft4_mode (false);
      else if (m_mode == "FT4") Q_EMIT m_config.transceiver_ft4_mode (true);
      m_qsoHistory.init(); 

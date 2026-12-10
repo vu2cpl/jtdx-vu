@@ -926,7 +926,7 @@ private:
   void fadeTimeout ();
   void qsoResumeSave (QString const& call);
   void qsoResume (QString const& call);
-  void band_change_reset ();  // JTDX-VU: Auto CQ off on a new band (AnsB4 / 1 QSO stay)
+  void band_change_reset (bool modeChange = false);  // JTDX-VU: Auto CQ, Enable Tx (and hunt) off on a new band / mode
   bool nonstop_active () const;  // JTDX-VU: Non-stop on and not in Hound mode
   bool watchdog_counts (qint64 sec) const;  // JTDX-VU: does the Tx watchdog count the minute ending at 'sec'
   bool singleshot_now () const;  // JTDX-VU: 1 QSO, or Non-stop with a QSO we answered

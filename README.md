@@ -365,11 +365,13 @@ or Pi 5 is recommended.
   filters (or right-click a filter's label) shows or hides Callsign,
   Prefix, Grid and Country one by one, to give the Rx window more room. A
   hidden filter with text in it still applies.
-- **A new band starts with no automatic calling** (since v0.5.2).
-  Changing band - from the band buttons or combo box, or on the radio /
-  SDR program - switches **Auto CQ** off, and the status bar says so.
-  **AnsB4** and **1 QSO** stay as you set them (they were switched off too
-  up to v0.5.3); a mode change leaves all of them alone.
+- **A new band or mode starts with no transmitting** (since v0.5.2;
+  Enable Tx and mode changes since 0.7.7). Changing band - from the band
+  buttons or combo box, or on the radio / SDR program - or mode switches
+  **Auto CQ** and **Enable Tx** off (a Tx in progress stops), and
+  the status bar says so. **AnsB4** and **1 QSO** stay as you set them (they
+  were switched off too up to v0.5.3). Starting the program is not a mode
+  change.
 - **No crash while TCI is reconnecting** (since v0.7.0). A frequency, PTT
   or rig restart arriving while the TCI link was still connecting could
   crash JTDX-VU (same fault as the quit crash fixed in v0.4.0, now closed for every
