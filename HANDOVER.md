@@ -313,8 +313,8 @@ Manoj: "publish rc12 for Miguel", then mail him once it is ready.
 `Versions.cmake` rc11 -> rc12, tag `v0.7.7-rc12`, pre-release (arm64 +
 Windows from CI). rc12 = rc11 + the Halt and queue / queued-DX / UDP Reply
 fixes (entry below), auto queue + log rule + Special Message + armed
-Enable Tx (f7cbcc45), band/mode change reset (a82821d7) and the "CNS"
-wording gone. Mail to Miguel (a reply in the thread):
+Enable Tx (f7cbcc45), band/mode change reset (a82821d7) and the old Auto CQ
+wording cleaned up. Mail to Miguel (a reply in the thread):
 `~/projects/JTDX-records/jtdx-vu-halt-queue-fade-to-KK4CDK-2026-12-11.txt`.
 
 ### 2026-12-11 — Halt and queue on a faded DX: called on his next decode; queued DX left in the DX box; UDP Reply is an operator's pick
