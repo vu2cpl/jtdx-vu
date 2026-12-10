@@ -1,6 +1,6 @@
 # HANDOVER — JTDX-VU
 
-Last updated: 2026-12-10
+Last updated: 2026-12-11
 
 ## Current state
 
@@ -302,6 +302,48 @@ Last updated: 2026-12-10
   `spctl -a -vv -t exec` → "Notarized Developer ID".
 
 ## What changed
+
+### 2026-12-11 — Halt and queue on a faded DX: called on his next decode; queued DX left in the DX box; UDP Reply is an operator's pick
+
+KK4CDK (mail 11-12-2026): "When working a DXpedition the program keeps
+calling even after the signal fades out ... It should HALT and QUEUE till
+it comes up again ... I hit Halt and queue but it did not trigger TX once
+the station appears back again." Manoj, same night on 80m: D2UY queued,
+decoded again (his CQ), not called.
+
+Reproduced on the fake band (`tools/fadetest`, new DXpedition signals
+`CQ 3B8XY`, `VU2CPL 3B8XY -10`, `K1ABC 3B8XY -12/RR73`, `VU2CPL 3B8XY
+RR73`, `K1ABC RR73; W2XYZ <3B8XY> -12`; new `COMMON` env for `[Common]`
+ini lines). The automatic fade halt already worked (halted after 2 missed
+Rx periods, resumed at R-report on his next decode, both "Halt TX if ...
+answered to other operator" settings). Three bugs:
+1. **Halt and queue** put him in `m_queueWait`, and only AutoSeq's
+   CQ-answer pass (qsohistory autoselect) could pick a waiting station; it
+   did not take his `K1ABC 3B8XY RR73`, so Tx never came back on. Now
+   `queuePickHeard` picks waiting stations itself (his CQ, RRR, RR73, 73),
+   and `haltAndQueue` (the menu action, now a function) uses the plain
+   queue when he was not decoded in the last decode (faded out): called on
+   his next decode, the fade halt's rule ("Halt TX if ..." on: CQ/73 only).
+   Decoded (busy) still waits.
+2. **Queued station still in the DX Call box, Tx off** (D2UY: Tx stopped
+   after 7 tries with the call left in the box): `queuePickHeard` skipped
+   him as "the DX". Now, with Tx off, the DX box does not count as a QSO
+   going; a queued station that is still the DX call gets Enable Tx back
+   on (Tx period opposite his), from the message Tx stopped at.
+3. **UDP Reply** (JTAlert/GridTracker click) did not set `m_dblClickCall`,
+   so the stock "not owner of the frequency or reply to other" halt hit
+   its DX when he worked someone else on our Tx frequency (a DXpedition
+   called simplex). Now a UDP Reply is an operator's pick like a
+   double-click.
+Tests (temporary env hook, not committed, ran Halt and queue / Tx off at a
+decode): fade + Halt and queue, "Halt TX if ..." off: picked on `K1ABC
+3B8XY -12`, resumed R-14, RR73, 73. On: picked on his RR73 to K1ABC,
+resumed, 73. Tx off + DX in box: Enable Tx on at his first decode, R-13,
+73. The busy (decoded) Halt and queue case was not cleanly tested: his
+report to us one period earlier was answered by AutoSeq's missed-caller
+span (older behaviour). Note: four harness instances at once ran macOS
+out of SysV shared memory (kern.sysv.shmmni 32) and the shack app showed
+"unable to share memory segment": run at most two at a time.
 
 ### 2026-12-10 — Auto queue, its log rule, Special Message and the armed Enable Tx in public
 

@@ -936,6 +936,7 @@ private:
   void queueSetupUi ();        // JTDX-VU: the AutoSeq queue list by the Rx pane
   void queueToggle (QString const& call);
   void queueWaitFor (QString const& call);
+  void haltAndQueue (QString const call);   // JTDX-VU: right-click Halt Tx > Halt and queue
   void ignoreToggle (QString const& call);   // JTDX-VU
   void queueChanged ();
   bool queued (QString const& call) const;

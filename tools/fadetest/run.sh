@@ -5,7 +5,8 @@
 # default 2), OUT (output dir), SKIP (Skip Tx1, default false), SIG (signal
 # folder, default sig/ here), REPLY (UDP Reply to the first decode with this
 # text, default "CQ SP9IMY"), JVU / CONF (extra lines for the [JTDXVU] /
-# [Configuration] sections, newline-separated), BIN (app binary)
+# [Configuration] sections, newline-separated), COMMON (extra [Common]
+# lines, e.g. EnableHoundMode=true), BIN (app binary)
 set -u
 S=$(cd "$(dirname "$0")" && pwd); D=${OUT:-/Volumes/HUB_NVME/claude-scratch/JTDX/fadetest}; N=$1; PORT=$2; UP=$3; F=$4
 BIN=${BIN:-/Users/manoj/projects/JTDX/build/bundle/JTDX-VU.app/Contents/MacOS/jtdx}
@@ -26,6 +27,7 @@ AcceptUDPReplyMessages=3
 FadeHaltQueue=${FADE:-true}
 FadeWaitMinutes=${WAIT:-2}
 SkipTx1=${SKIP:-false}
+${COMMON:-}
 [MainWindow]
 TxFirst=false
 [JTDXVU]

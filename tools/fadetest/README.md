@@ -15,13 +15,17 @@ Used for the Waiting CALL / fade halt and queue-takeover tests in HANDOVER.md.
   folder), `REPLY` (text of the decode the UDP Reply goes to, default
   `CQ SP9IMY`), `JVU` / `CONF` (extra ini lines for the `[JTDXVU]` /
   `[Configuration]` sections, newline-separated, e.g. `CONF=AutoQSOLogging=true`)
-  and `BIN` (the app binary, default this tree's bundle). The test's
+  `COMMON` (extra `[Common]` lines, e.g. `EnableHoundMode=true`) and `BIN`
+  (the app binary, default this tree's bundle). Run at most two at a time:
+  more ran macOS out of SysV shared memory (32 segments) on 2026-12-11. The test's
   `wsjtx_log.adi` is kept with its ALL.TXT.
 - `ft2udp_run.sh` - FT2 decodes over UDP + Reply test (issue #10), with
   `tools/ft2_tci_sim.py` and FT2 periods made by `build/ft2sim`.
 - `sig/` - cq.wav (CQ SP9IMY), other.wav (SP9IMY to another station),
   caller.wav (VU2CPL K2XYZ FN20, 1200 Hz, -8 dB), kcq.wav (CQ K2XYZ FN20) and
   krrr.wav (W1AW K2XYZ RRR), both 1200 Hz -8 dB, made with `build/ft8sim`.
+  DXpedition signals (3B8XY: dcq, drpt, dk73, dkrpt, drr73, dsm) are in
+  `/Volumes/HUB_NVME/claude-scratch/JTDX/dxsig` (`SIG=`).
   Queue resume test: `SCHED=0:caller,10:kcq,12:kcq TOTAL=14 REPLY="VU2CPL K2XYZ"`.
 
 `run.sh` takes its scripts and `sig/` from this folder and writes to

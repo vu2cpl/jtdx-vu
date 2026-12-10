@@ -4049,14 +4049,7 @@ void MainWindow::queueSetupUi ()
   connect (ui->stopTxButton, &QWidget::customContextMenuRequested, this, [this] (QPoint const& pos) {
       QMenu menu;
       auto const call = m_hisCall;
-      auto * a = menu.addAction (call.isEmpty () ? tr ("Halt and queue (no DX call)") : tr ("Halt and queue %1").arg (call), this, [this, call] {
-          qsoResumeSave (call);       // his QSO goes on from here when he is called again
-          m_haltKeepHistory = true;   // he may call back: his R-report must still count
-          haltTx ("halted, " + call + " queued ");
-          m_haltKeepHistory = false;
-          clearDX (" cleared, " + call + " queued");
-          queueWaitFor (call);
-        });
+      auto * a = menu.addAction (call.isEmpty () ? tr ("Halt and queue (no DX call)") : tr ("Halt and queue %1").arg (call), this, [this, call] {haltAndQueue (call);});
       a->setEnabled (!call.isEmpty () && m_mode != "JTTY");
       a->setToolTip (tr ("Stop calling, clear the DX call and queue the station:\n"
                          "AutoSeq calls it again when it sends CQ, RRR, RR73 or 73 to someone else."));
@@ -4064,6 +4057,24 @@ void MainWindow::queueSetupUi ()
       menu.exec (ui->stopTxButton->mapToGlobal (pos));
     });
   queueChanged ();
+}
+
+void MainWindow::haltAndQueue (QString const call)   // a copy: clearDX empties m_hisCall
+{
+  qsoResumeSave (call);       // his QSO goes on from here when he is called again
+  m_haltKeepHistory = true;   // he may call back: his R-report must still count
+  haltTx ("halted, " + call + " queued ");
+  m_haltKeepHistory = false;
+  bool const heard = m_dxHeard;   // he was decoded in the last decode: busy, not faded
+  clearDX (" cleared, " + call + " queued");
+  if (heard) {queueWaitFor (call); return;}
+  // faded out (KK4CDK 11-12-2026: "HALT and QUEUE till it comes up again"):
+  // the plain queue, as the fade halt - called on his next decode
+  if (!m_queue.contains (call)) m_queue << call;
+  m_queueWait.remove (Radio::base_callsign (call));
+  queueChanged ();
+  showStatusMessage (tr ("%1 queued: called again when decoded").arg (call), 15000);
+  if (m_config.write_decoded_debug ()) writeToALLTXT ("Queue: " + call + " halted and queued, not decoded: called on his next decode");
 }
 
 bool MainWindow::queued (QString const& call) const
@@ -4087,7 +4098,11 @@ void MainWindow::queuePickHeard ()
   auto const heard = m_queueHeard;
   m_queueHeard.clear ();
   if (!m_autoseq || m_houndMode || m_mode == "JTTY") return;
-  auto const dx = m_hisCall;
+  // Tx off: no QSO going, even with a call left in the DX Call box (Tx halted
+  // or stopped by hand; D2UY 10-12-2026 was queued but still the DX call, and
+  // his CQ was skipped as "the DX already being worked")
+  bool const txOn = m_enableTx || m_transmitting;
+  auto const dx = txOn ? m_hisCall : QString {};
   int dxWant = 0;
   if (!dx.isEmpty ()) {
     QString grid;
@@ -4098,11 +4113,35 @@ void MainWindow::queuePickHeard ()
   auto const queue = m_queue;   // m_queue may change below
   for (auto const& c : queue) {
     auto const base = Radio::base_callsign (c);
-    if (!heard.contains (base) || m_queueWait.contains (base)) continue;   // Halt and queue: he waits
+    if (!heard.contains (base)) continue;
+    // Halt and queue / Queue CALL (call when free): only his CQ, RRR, RR73 or 73
+    // (AutoSeq's own CQ-answer pass did not take his RR73 to others, KK4CDK)
+    bool const wait = m_queueWait.contains (base);
     if (!dx.isEmpty () && base == Radio::base_callsign (dx)) continue;
+    // he is still in the DX Call box with Tx off: AutoSeq does not switch Tx on for him
+    bool const same = !txOn && !m_hisCall.isEmpty () && base == Radio::base_callsign (m_hisCall);
     auto const line = heard.value (base);
     bool const toUs = Radio::base_callsign (DecodedText {line}.call ()) == m_baseCall;
-    if (dx.isEmpty () && toUs) continue;   // AutoSeq answers him
+    if (dx.isEmpty () && toUs && !same) continue;   // AutoSeq answers him
+    if (same) {
+      if (wait && !toUs) {
+        auto const msg = DecodedText {line}.message ().trimmed ();
+        if (!msg.startsWith ("CQ") && !msg.contains ("73") && !msg.endsWith (" RRR")) continue;
+      }
+      // his QSO goes on from the message Tx stopped at; our Tx period opposite his
+      bool const first = fmod (double (DecodedText {line}.timeInSeconds ()), 2.0 * m_TRperiod) != 0;
+      if (m_txFirst != first) ui->TxMinuteButton->click ();
+      if (!toUs) qsoResume (m_hisCall);
+      m_queueWait.remove (base);
+      m_dxMissedCall = base;
+      m_dxMissed = 0;
+      m_dxHeard = true;
+      m_dblClickCall = m_hisCall;
+      ui->enableTxButton->click ();
+      showStatusMessage (tr ("%1 (queued) heard: Enable Tx switched on").arg (m_hisCall), 15000);
+      if (m_config.write_decoded_debug ()) writeToALLTXT ("Queue: " + m_hisCall + " heard, still the DX call: Enable Tx on");
+      return;
+    }
     int want = 0;
     if (!dx.isEmpty ()) {
       want = DisplayText::wanted (m_logBook, c, m_freqNominal, m_mode);
@@ -4110,7 +4149,7 @@ void MainWindow::queuePickHeard ()
     }
     // Preferences > Sequencing "Halt TX if operator I called answered to other
     // operator": he is busy, so he is called when his CQ, RRR, RR73 or 73 is decoded
-    if (m_config.halttxreplyother () && !toUs) {
+    if ((m_config.halttxreplyother () || wait) && !toUs) {
       auto const msg = DecodedText {line}.message ().trimmed ();
       if (!msg.startsWith ("CQ") && !msg.contains ("73") && !msg.endsWith (" RRR")) continue;
     }
@@ -9248,6 +9287,7 @@ void MainWindow::replyToUDP (QTime time, qint32 snr, float delta_time, quint32 d
 //          Qt::KeyboardModifiers kbmod {modifiers << 24};
 //          processMessage (message, kbmod);
           processMessage (messages, position, false, false);
+          m_dblClickCall = m_hisCall;   // JTDX-VU: a UDP Reply (JTAlert, GridTracker click) is an operator's pick, as a double-click
           txwatchdog (false);
           if(m_windowPopup) QApplication::alert (this); // raise up task bar under window popup option, Logger32 compatibility
           m_decodedText2 = false;

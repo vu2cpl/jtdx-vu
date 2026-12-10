@@ -238,7 +238,16 @@ or Pi 5 is recommended.
   Preferences… > Notifications "RR73/73" box off too; before, a queued
   station's RR73 was missed unless it was ticked). Such a station waits
   like this (shown in italics in the queue) instead of being called on any
-  decode.
+  decode. Since 0.7.7 a station that was **not decoded** in your last Rx
+  period when you used Halt and queue (he faded out) is queued the plain
+  way instead, as the fade halt does: he is called again on his next
+  decode (only his CQ, RRR, RR73 or 73 with "Halt TX if operator I called
+  answered to other operator" ticked), and the QSO goes on from where it
+  stopped (asked for by KK4CDK; before, his RR73 to others was missed and
+  Tx never came back on). A queued station whose call was left in the DX
+  Call box with Tx off (Tx stopped by hand) also gets Tx back on, from the
+  message it stopped at, when he is decoded (since 0.7.7; before, the
+  queue skipped him as "already the DX").
   If he calls you back meanwhile, AutoSeq answers him and the QSO
   carries on from where it stopped (fixed in 0.7.7: a halt during your
   report used to make AutoSeq forget it, so his R-report and 73 were
@@ -297,7 +306,10 @@ or Pi 5 is recommended.
   the tries run out: he is called until the Tx watchdog stops you. If you
   don't want to keep calling, right-click Halt Tx > Halt and queue CALL:
   Tx stops and he is called again when he sends CQ, RRR, RR73 or 73 (asked for
-  by KK4CDK). Right-click his decode > Call CALL now does not wait: it
+  by KK4CDK; if he had faded out, on his next decode). A UDP Reply (a
+  JTAlert or GridTracker click) counts as a double-click here (since 0.7.7;
+  before, its DX was halted when he answered someone else on your Tx
+  frequency). Right-click his decode > Call CALL now does not wait: it
   calls him as soon as he is decoded; Queue CALL (call when free) does.
 - **Ignore a station** (since v0.7.6). Right-click a decode >
   **Ignore CALL (never answer)**: AutoSeq never answers or calls it, for
