@@ -304,6 +304,14 @@ Last updated: 2026-12-10
 
 ## What changed
 
+### 2026-12-10 — Band / mode change switches Enable Tx off too (`a82821d7`)
+
+Manoj: Auto CQ, hunt (private) and Enable Tx all reset with a band or mode
+change. `band_change_reset (bool modeChange)` now also halts Tx (Enable Tx
+off, a Tx in progress stops) and is called from `switch_mode` when the mode
+really changes (not at program start, `m_lastMode` empty). AnsB4 / 1 QSO
+unchanged. README "A new band or mode starts with no transmitting".
+
 ### 2026-12-10 — The word "CNS" removed from the app (`8e95c19f`)
 
 Manoj's rule: JTDX-VU never says "CNS" (MSHV's term, Call Non-Stop); the
