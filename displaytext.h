@@ -126,6 +126,7 @@ private:
     bool blueMarker_;
     bool hidehintMarker_;
     bool hide_TX_messages_;
+    bool replaceTxInPeriod (QString const& t, QString const& modeTx);   // JTDX-VU: one Tx line per period
     QsoHistory::Status mystatus_ = QsoHistory::NONE;
     unsigned max_r_time = 0;
     QTextCharFormat m_charFormat;

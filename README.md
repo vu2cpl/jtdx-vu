@@ -18,8 +18,7 @@ G4WJS, Steve Franke K9AN, Nico Palermo IV3NWV and others. The original
 `README` and `INSTALL` files are kept unchanged. Licence: GPL v3
 (`COPYING`).
 
-The Club Log status and alerts design is ported from the MSHV-Mac
-private build.
+The Club Log status and alerts design is ported from MSHV-Mac.
 
 ## Downloads
 
@@ -527,6 +526,32 @@ or Pi 5 is recommended.
   other (since v0.6.0): switching Auto CQ on clears 1 QSO, and pressing
   1 QSO during an Auto CQ run means "finish this QSO, then stop" - both go
   off when Tx halts after it.
+- **Enable Tx shows when it is armed** (since 0.7.7). While Enable Tx is
+  off but something can switch it on by itself - **Auto CQ**, or a station
+  in the AutoSeq queue - the button gets an orange border. Its tooltip
+  lists the reasons. Needs AutoSeq.
+- **AutoSeq > Auto queue stations calling 4 times (CQ run)** (since 0.7.7,
+  on by default). While you call CQ, a station that calls you 4 times
+  without an answer is queued. After a decode in which nobody else called,
+  JTDX-VU calls him with his report. He gets one try: with no answer after
+  2 of your Tx, CQ starts again. He stays queued for 10 minutes at most.
+  Not when you answered someone else's CQ.
+- **AutoSeq > Log auto-queued QSOs without RR73 / 73** (since 0.7.7, on by
+  default). An auto-queued station's QSO is logged, and Tx goes back to CQ,
+  when your RR73 gets no reply, or your R-report gets no RR73, in his next
+  period.
+- **AutoSeq > Special Message** (since 0.7.7, on by default; FT8 and FT4,
+  standard calls only). In a CQ run, when another station called you in
+  the same decode, the RR73 to the DX becomes
+  `DX RR73; NEXT <MYCALL> -06`: RR73 to the DX and the next caller's
+  report in one message, as MSHV's SM does it. When the DX is done, the
+  next station is worked. The Tx window shows it as one Tx line. A
+  message changed during the same Tx period replaces the earlier Tx line,
+  so only the message sent last shows.
+- **RR73 is not cut short** (since 0.7.7). When a decode ends after your
+  Tx started (for example with SWL decode passes), your first RR73 or 73
+  stays on the air for the whole period. The next QSO starts at the next
+  decode.
 - **No Stop button:** Monitor is the one start/stop control for
   monitoring (switching it off also ends a "Decode remaining files" run).
 - **Needed-DXCC alerts** when a decoded station is ATNO, a new band or

@@ -362,6 +362,28 @@ QsoHistory::Status QsoHistory::log_data(QString const& callsign, unsigned &time,
 
 // JTDX-VU: called us (or sent us a report) within _ansSpan s before the
 // latest decode, never answered (nothing sent to him yet), nothing else heard from him since
+// JTDX-VU (Special Message, Manoj 2026-12-10): the station a run would
+// answer next, so "DX RR73; HIM <MYCALL> rpt" sends RR73 and his report in one
+QString QsoHistory::nextCaller (QString const& except, QString &rep) const
+{
+  QString best;
+  int bscore = -1, bsnr = -99;
+  auto const ex = Radio::base_callsign (except);
+  for (auto it = _data.constBegin (); it != _data.constEnd (); ++it) {
+    auto const& q = it.value ();
+    // as MSHV's SM (MultiAnswerModW::DecodeMacros): a waiting caller - his
+    // last message to us a call with grid or a report, nothing from us yet -
+    // heard in the latest decode or within the missed-caller span before it
+    if (it.key () == ex || black (it.key ()) || (q.status != RCALL && q.status != RREPORT) || q.stx_c != NONE
+        || !(q.time == max_r_time || missed (q)) || q.continent.isEmpty ()) continue;
+    if (!_CQ.tyyp.isEmpty () && _CQ.tyyp != q.continent && _CQ.tyyp != q.mpx && !q.call.startsWith (_CQ.tyyp)
+        && !(_CQ.tyyp == "DX" && q.continent != mycontinent_)) continue;   // directed CQ: not for him
+    int const sc = score (q), snr = q.s_rep.isEmpty () ? -10 : q.s_rep.toInt ();   // MSHV: -10 when unknown
+    if (sc > bscore || (sc == bscore && snr > bsnr)) {best = q.call; bscore = sc; bsnr = snr; rep = QString::number (snr);}
+  }
+  return best;
+}
+
 bool QsoHistory::missed (QSO const& q) const
 {
   if (q.stx_c != NONE || (q.status != RCALL && q.status != RREPORT)) return false;

@@ -1,4 +1,6 @@
 #include "displaytext.h"
+#include <QRegularExpression>
+#include <QTextBlock>
 #include "logbook/usstates.h"
 
 #include <QtGlobal>
@@ -197,6 +199,24 @@ void DisplayText::mouseReleaseEvent(QMouseEvent *e)
 void DisplayText::insertLineSpacer(QString const& line)
 {
     appendText (line, Radio::convert_dark("#d3d3d3",useDarkStyle_), Radio::convert_dark("#000000",useDarkStyle_), 0, " ", Radio::convert_dark("#000000",useDarkStyle_), " ", true);
+}
+
+// JTDX-VU (Manoj, 2026-12-10): our own Tx line ("hhmmss  Tx      1500 ~ ...")
+namespace {
+  bool isTxLine (QString const& t)
+  {
+    static QRegularExpression const re {"^\\d{4}(\\d\\d)?  Tx "};
+    return re.match (t).hasMatch ();
+  }
+  // seconds of day of a line's leading hhmmss (or hhmm), -1 if none
+  int lineSecs (QString const& t)
+  {
+    bool ok = false;
+    bool const six = t.size () > 6 && t.at (4).isDigit () && t.at (5).isDigit ();
+    int const v = t.left (six ? 6 : 4).toInt (&ok);
+    if (!ok) return -1;
+    return six ? v / 10000 * 3600 + v / 100 % 100 * 60 + v % 100 : v / 100 * 3600 + v % 100 * 60;
+  }
 }
 
 void DisplayText::appendText(QString const& text, QString const& bg_in, QString const& color_in, int std_type, QString const& servis, QString const& servis_color_in, QString const& cntry, bool forceBold, bool strikethrough, bool underlined, bool DXped, bool overwrite, bool wanted)
@@ -1208,13 +1228,49 @@ void DisplayText::displayTransmittedText(QString text, QString myCall, QString h
             mystatus_ = status;
             qsoHistory.message(call,status,0,param,tyyp,"","",ttime,"",txFreq,modeTx);
           }
+        // JTDX-VU: a Special Message ("A RR73; B <ME> -06") is booked as two
+        // messages above but shown as one Tx line, after the loop (Manoj 2026-12-10)
+        if (txs.size () > 1) continue;
+        if (replaceTxInPeriod (t, modeTx)) continue;
         if (wastx_ && ttime - last_tx < 2 && hide_TX_messages_)
             appendText(t,bg,Radio::convert_dark("#000000",useDarkStyle_),0," ",Radio::convert_dark("#000000",useDarkStyle_)," ",false,false,false,false,true);
         else
             appendText(t,bg,Radio::convert_dark("#000000",useDarkStyle_),0," ",Radio::convert_dark("#000000",useDarkStyle_));
     }
+    if (txs.size () > 1) {
+        t = QDateTime::currentDateTimeUtc().toString(modeTx.startsWith("FT") ? "hhmmss" : "hhmm")
+          + "  Tx      " + QString::asprintf("%4d",txFreq) + t1 + text.trimmed ();
+        bool const repeat = wastx_ && ttime - last_tx < 2 && hide_TX_messages_;
+        if (!replaceTxInPeriod (t, modeTx))
+        appendText(t,bg,Radio::convert_dark("#000000",useDarkStyle_),0," ",Radio::convert_dark("#000000",useDarkStyle_)," ",false,false,false,false,repeat);
+    }
     wastx_ = true;
     last_tx = ttime;
+}
+
+// JTDX-VU (Manoj 2026-12-10): a Tx started again in the same period
+// (the message changed mid-Tx after a late decode) replaces the Tx line of that
+// period, decodes printed in between or not: only the message sent last shows.
+bool DisplayText::replaceTxInPeriod (QString const& t, QString const& modeTx)
+{
+  int const half = modeTx == "FT8" ? 30 : modeTx == "FT4" ? 15 : modeTx == "FT2" ? 8 : 120;   // period, half-seconds
+  int const now = lineSecs (t);
+  if (now < 0) return false;
+  auto doc = document ();
+  int n = 0;
+  for (auto b = scroll_ ? doc->begin () : doc->lastBlock (); b.isValid () && n < 80; b = scroll_ ? b.next () : b.previous (), ++n) {
+    if (!isTxLine (b.text ())) continue;
+    int const then = lineSecs (b.text ());
+    if (then < 0 || now < then || now * 2 / half != then * 2 / half) return false;   // the newest Tx line: another period
+    QTextCursor c {b};
+    c.movePosition (QTextCursor::NextCharacter);
+    auto const fmt = c.charFormat ();   // the line's own colours
+    c.setPosition (b.position ());
+    c.movePosition (QTextCursor::EndOfBlock, QTextCursor::KeepAnchor);
+    c.insertText (t, fmt);
+    return true;
+  }
+  return false;
 }
 
 void DisplayText::displayQSY(QString text)

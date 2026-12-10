@@ -1325,6 +1325,35 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
       });
     updateCnsButton ();
   }
+  {
+    // JTDX-VU (Manoj, 2026-12-10): AutoSeq menu switches for the auto queue,
+    // its logging rule and the Special Message, after "Halt and queue a
+    // faded-out DX"
+    auto * before = ui->menuAutoSeq->actions ().value (ui->menuAutoSeq->actions ().indexOf (ui->actionFadeHaltQueue) + 1);
+    auto add = [this, before] (QString const& text, QString const& tip, QString const& key, bool def) {
+      auto * a = new QAction {text, this};
+      a->setCheckable (true);
+      a->setToolTip (tip);
+      a->setChecked (m_settings->value (key, def).toBool ());
+      connect (a, &QAction::toggled, this, [this, key] (bool on) {m_settings->setValue (key, on);});
+      ui->menuAutoSeq->insertAction (before, a);
+      return a;
+    };
+    m_autoQAction = add (tr ("Auto queue stations calling 4 times (CQ run)"),
+                         tr ("While you call CQ, a station that calls you 4 times without an answer is queued.\n"
+                             "After a decode in which nobody called, he is called with his report (1 try:\n"
+                             "dropped after 2 of your Tx with no answer). Queued for 10 minutes at most.\n"
+                             "Not when you answered someone else's CQ."),
+                         "JTDXVU/AutoQueue", true);
+    m_autoQLogAction = add (tr ("Log auto-queued QSOs without RR73 / 73"),
+                            tr ("An auto-queued station's QSO is logged and Tx goes back to CQ when your RR73\n"
+                                "gets no reply, or your R-report gets no RR73, in his next period."),
+                            "JTDXVU/AutoQueueLog", true);
+    m_specialMsgAction = add (tr ("Special Message: RR73 and the next caller's report in one (CQ run)"),
+                              tr ("As MSHV's SM: instead of plain RR73, send \"DX RR73; NEXT <MYCALL> -06\" when\n"
+                                  "another station called you in the same decode. FT8 and FT4, standard calls only."),
+                              "JTDXVU/SpecialMsg", true);
+  }
   ui->decodedTextBrowser->setNewOnly (m_switcher->new_only ());  // Band Activity only
   connect (m_switcher, &BandModeSwitcher::new_only_changed, ui->decodedTextBrowser, &DisplayText::setNewOnly);
   connect (m_switcher, &BandModeSwitcher::mode_clicked, this, [this] (QString const& mode) {
@@ -2023,6 +2052,7 @@ void MainWindow::setClockStyle(bool reset)
 }
 
 void MainWindow::setAutoSeqButtonStyle(bool checked) {
+  QTimer::singleShot (0, this, [this] {enableTxArmStyle ();});   // JTDX-VU: armed border follows AutoSeq
   if(checked) {
     if(m_singleshot) { ui->AutoSeqButton->setStyleSheet(QString("QPushButton {color: %1;background: %2;border-style: solid;border-width: 1px;border-radius: 5px;border-color: %3;min-width: 5em;padding: 3px}").arg(Radio::convert_dark("#0000ff",m_useDarkStyle),Radio::convert_dark("#00ff00",m_useDarkStyle),Radio::convert_dark("#000000",m_useDarkStyle))); }
     else { ui->AutoSeqButton->setStyleSheet(QString("QPushButton {color: %1;background: %2;border-style: solid;border-width: 1px;border-radius: 5px;border-color: %3;min-width: 5em;padding: 3px}").arg(Radio::convert_dark("#000000",m_useDarkStyle),Radio::convert_dark("#00ff00",m_useDarkStyle),Radio::convert_dark("#000000",m_useDarkStyle))); }
@@ -2605,7 +2635,27 @@ void MainWindow::on_enableTxButton_clicked (bool checked)
      if(!m_transmitting) { m_bTxTime=false; m_tx_when_ready=false; m_restart=false; m_txNext=false; }
 	 ui->enableTxButton->setStyleSheet(QString("QPushButton {color: %1;background: %2;border-style: solid;border-width: 1px;border-color: %3;min-width: 63px;padding: 0px}").arg(Radio::convert_dark("#000000",m_useDarkStyle),Radio::convert_dark("#dcdcdc",m_useDarkStyle),Radio::convert_dark("#adadad",m_useDarkStyle)));
      if (!m_fadeWaitCall.isEmpty ()) setFadeWaiting (m_fadeWaitCall);   // JTDX-VU: keep "Waiting CALL" yellow
+     else enableTxArmStyle ();
   }
+}
+
+// JTDX-VU (Manoj 2026-12-10): Enable Tx off but "armed" - something can switch
+// it on by itself - gets an orange border.
+void MainWindow::enableTxArmStyle ()
+{
+  if (m_enableTx || !m_fadeWaitCall.isEmpty ()) return;
+  // anything that can switch Enable Tx on by itself (Manoj: "anytime enable tx
+  // can come on"): Auto CQ, a station in the AutoSeq queue
+  QStringList why;
+  if (m_mode != "JTTY" && !m_houndMode && m_autoseq) {
+    if (nonstop_active ()) why << tr ("Auto CQ");
+    if (!m_queue.isEmpty ()) why << tr ("the AutoSeq queue (%1)").arg (m_queue.join (", "));
+  }
+  bool const armed = !why.isEmpty ();
+  ui->enableTxButton->setStyleSheet (QString ("QPushButton {color: %1;background: %2;border-style: solid;border-width: %3px;border-radius: 5px;border-color: %4;min-width: 63px;padding: 0px}")
+    .arg (Radio::convert_dark ("#000000", m_useDarkStyle), Radio::convert_dark ("#dcdcdc", m_useDarkStyle),
+          armed ? "2" : "1", armed ? QString {"rgb(255,140,0)"} : Radio::convert_dark ("#adadad", m_useDarkStyle)));
+  ui->enableTxButton->setToolTip (armed ? tr ("Armed - Tx can come on by itself: %1").arg (why.join (", ")) : QString {});
 }
 
 void MainWindow::enableTx_mode (bool state) { ui->enableTxButton->setChecked (state); on_enableTxButton_clicked (state); }
@@ -2797,9 +2847,9 @@ void MainWindow::bumpFqso(int n)                                 //bumpFqso()
 }
 
 // JTDX-VU: a new band or mode starts with no transmitting - Auto CQ (JTTY
-// Auto CQ), Enable Tx and hunt mode switch off (Manoj, 2026-10-03; Enable Tx,
-// hunt and mode changes 2026-12-10), whether the band was changed here or on
-// the rig / SDR program. AnsB4 and 1 QSO stay as set (Manoj, 2026-10-04).
+// Auto CQ) and Enable Tx switch off (Manoj, 2026-10-03; Enable Tx and mode
+// changes 2026-12-10), whether the band was changed here or on the rig / SDR
+// program. AnsB4 and 1 QSO stay as set (Manoj, 2026-10-04).
 void MainWindow::band_change_reset (bool modeChange)
 {
   QStringList off;
@@ -3877,9 +3927,26 @@ bool MainWindow::singleshot_now () const
   return m_singleshot || (nonstop_active () && !m_hisCall.isEmpty () && !m_cqRunQso);
 }
 
+// JTDX-VU (Manoj 2026-12-10, HL5OC): a message to call is on the air now. A
+// decode ending after Tx start (SWL decode passes) must not end
+// the QSO then: it cut the RR73 a second in and sent the next call or CQ.
+bool MainWindow::sendingTo (QString const& call) const
+{
+  // only the first sending of it: a repeat that went out before a late decode
+  // ended (JN1JFC 09-12-2026: the SM twice, then a halt) is replaced as usual
+  if (!m_transmitting || m_txRepeat || call.isEmpty ()) return false;
+  // and only a closing message (RR73, 73, Special Message): a report on the air
+  // (JA5AQC 09-12-2026) is replaced when the late decode shows the QSO is done
+  auto const m = m_currentMessage.simplified ();
+  if (!m.contains ("RR73") && !m.endsWith (" 73")) return false;
+  return m_currentMessage.startsWith (call + " ") || m_currentMessage.startsWith (Radio::base_callsign (call) + " ")
+      || m_currentMessage.startsWith ("<" + call + "> ");
+}
+
 bool MainWindow::nonstop_continue ()
 {
   if (!nonstop_active () || !m_autoseq || singleshot_now ()) return false;
+  if (sendingTo (m_hisCall)) return false;   // its RR73 / 73 still on the air: at the next decode
   if (!m_config.autolog () && m_lastloggedcall != m_hisCall) return false;  // not logged yet
   if (!m_hisCall.isEmpty ()) clearDX (" cleared, non-stop: next QSO");
   on_txb6_clicked ();
@@ -4076,6 +4143,162 @@ void MainWindow::queuePickHeard ()
   }
 }
 
+// JTDX-VU (Manoj, 2026-12-10). A CQ run: calling CQ (no DX call, Tx on or Auto
+// CQ on), or in a QSO with a station who answered our CQ (or a queued one).
+// Not when we answered someone else's CQ.
+bool MainWindow::runMode () const
+{
+  if (!m_autoseq || m_houndMode || m_mode == "JTTY") return false;
+  if (m_hisCall.isEmpty ()) return m_enableTx || nonstop_active ();
+  return m_cqRunQso;
+}
+
+// the decode just finished was of the other station's period (our Rx period),
+// the test fadeCheck and process_Auto use
+bool MainWindow::hisPeriodDecoded () const
+{
+  auto const ms = m_msDecStarted % 86400000;
+  auto const secs = round (ms / 1000.0) + 1;
+  int const nmod = fmod (double (secs), 2.0 * m_TRperiod);
+  return m_txFirst != (nmod != 0);
+}
+
+// Auto queue (AutoSeq menu): a station calling us in a CQ run, not the one we
+// are working, is counted once per period;
+// on his 4th call in 10 minutes he is queued. autoQNext calls him once nobody
+// else calls.
+void MainWindow::autoQNote (QString const& deCall, DecodedText & decoded)
+{
+  if (!m_autoQAction || !m_autoQAction->isChecked () || !runMode ()) return;
+  auto const base = Radio::base_callsign (deCall);
+  if (base.isEmpty () || base == m_baseCall) return;
+  if (!m_hisCall.isEmpty () && base == Radio::base_callsign (m_hisCall)) {m_autoQ.remove (base); return;}   // answered
+  // an R-report, RRR, RR73 or 73 to us: he is in a QSO with us (the next station
+  // of a Special Message, JA5AQC 09-12-2026), not calling unanswered
+  static QRegularExpression const inQso {R"(^(R[+-]\d\d|RRR|RR73|73)$)"};
+  if (inQso.match (decoded.message ().simplified ().section (' ', -1)).hasMatch ()) {m_autoQ.remove (base); return;}
+  qint64 const now = QDateTime::currentMSecsSinceEpoch ();
+  if (m_autoQ.size () > 500) m_autoQ.clear ();
+  auto & q = m_autoQ[base];
+  if (now - q.lastMs > 600000) {q.periods.clear (); q.queuedMs = 0;}
+  q.call = deCall;
+  q.line = decoded.string ();
+  q.lastMs = now;
+  q.periods.insert (QString::number (decoded.timeInSeconds ()));
+  if (!q.queuedMs && q.periods.size () > 3) {
+    q.queuedMs = now;
+    showStatusMessage (tr ("%1 called 4 times: auto-queued, called when nobody else calls").arg (deCall), 15000);
+    if (m_config.write_decoded_debug ()) writeToALLTXT ("AutoQ: " + deCall + " called 4 times unanswered, queued");
+  }
+}
+
+// the auto-queued station to call now (one try: he leaves the queue), or none.
+// process_Auto asks after its own search found no caller.
+QString MainWindow::autoQNext ()
+{
+  if (!m_autoQAction || !m_autoQAction->isChecked () || !runMode () || !m_hisCall.isEmpty () || !m_enableTx
+      || m_callerHeard || !hisPeriodDecoded ()) return {};
+  qint64 const now = QDateTime::currentMSecsSinceEpoch ();
+  QString best;
+  qint64 bestMs = 0;
+  for (auto it = m_autoQ.begin (); it != m_autoQ.end (); ) {
+    if (it->queuedMs && now - it->lastMs > 600000) {it = m_autoQ.erase (it); continue;}   // 10 min
+    if (it->queuedMs && (best.isEmpty () || it->queuedMs < bestMs)) {best = it.key (); bestMs = it->queuedMs;}
+    ++it;
+  }
+  if (best.isEmpty ()) return {};
+  auto const q = m_autoQ.take (best);
+  m_autoQCall = best;
+  m_autoQSince = now;
+  m_autoQAnswered = false;
+  showStatusMessage (tr ("No callers: calling %1 (auto queue)").arg (q.call), 15000);
+  if (m_config.write_decoded_debug ()) writeToALLTXT ("AutoQ: no callers, calling " + q.call);
+  return q.call;
+}
+
+// at the end of a decode: the auto-queued station called has not answered after
+// 2 of our Tx: back to CQ. Leaving him (another DX call) ends it too.
+void MainWindow::autoQCheck ()
+{
+  if (m_autoQCall.isEmpty ()) return;
+  if (Radio::base_callsign (m_hisCall) != m_autoQCall) {m_autoQCall.clear (); return;}
+  if (m_autoQAnswered || !hisPeriodDecoded ()) return;
+  if (QDateTime::currentMSecsSinceEpoch () - m_autoQSince < qint64 (4 * m_TRperiod * 1000) - 5000) return;
+  if (m_config.write_decoded_debug ()) writeToALLTXT ("AutoQ: " + m_hisCall + " no answer, back to CQ");
+  showStatusMessage (tr ("%1 (auto queue) did not answer: back to CQ").arg (m_hisCall), 10000);
+  m_autoQCall.clear ();
+  clearDX (" cleared, auto queue: no answer");
+  on_txb6_clicked ();
+}
+
+// "Log auto-queued QSOs without RR73 / 73" (AutoSeq menu): our RR73 got no
+// reply, or our R-report no RR73, in his next period: log it and go on.
+// Called from process_Auto with his status and send count.
+bool MainWindow::autoQLogDrop (int status, int count)
+{
+  if (!m_autoQLogAction || !m_autoQLogAction->isChecked () || m_autoQCall.isEmpty ()
+      || Radio::base_callsign (m_hisCall) != m_autoQCall || count < 1 || !hisPeriodDecoded ()
+      || (status != QsoHistory::SRR73 && status != QsoHistory::SRREPORT)) return false;
+  auto const call = m_hisCall;
+  if (m_lastloggedcall != m_hisCall) {
+    m_forceAutoLog = true;
+    m_logqso73 = true;
+    on_logQSOButton_clicked ();
+  }
+  if (m_config.write_decoded_debug ())
+    writeToALLTXT ("AutoQ: " + call + (status == QsoHistory::SRR73 ? " no 73 after RR73" : " no RR73 after R-report") + ", logged, next");
+  showStatusMessage (tr ("%1 (auto queue) logged without his closing message").arg (call), 10000);
+  m_autoQCall.clear ();
+  return true;
+}
+
+// Special Message (AutoSeq menu; MSHV's SM): instead of plain RR73 to the DX,
+// "DX RR73; NEXT <MYCALL> -06" when NEXT is a caller waiting (latest decode or
+// the missed-caller span, grid or report, nothing from us yet), as MSHV's
+// MultiAnswerModW::DecodeMacros / MakeSMsg do it. Packed as FT8/FT4 type 0.1 (packjt77 pack77_01): both
+// calls standard, my call hashed, report -30..+32. Empty when it does not apply.
+QString MainWindow::specialMsg ()
+{
+  if (!m_specialMsgAction || !m_specialMsgAction->isChecked () || !m_autoseq || m_houndMode
+      || !m_cqRunQso || m_hisCall.isEmpty () || (m_mode != "FT8" && m_mode != "FT4")) return {};
+  QString rep;
+  auto const next = m_qsoHistory.nextCaller (m_hisCall, rep);
+  auto const standard = [] (QString const& c) {
+    static QRegularExpression const re {"^[A-Z0-9]{0,2}[0-9][A-Z]{1,3}$"};
+    return c.size () >= 3 && c.size () <= 6 && re.match (c).hasMatch ();};
+  // as MSHV's MakeSMsg: the two calls as base calls (a /P etc. dropped), mine hashed in full
+  auto const dx = Radio::base_callsign (m_hisCall), nx = Radio::base_callsign (next);
+  if (next.isEmpty () || !standard (dx) || !standard (nx) || m_config.my_callsign ().isEmpty ()) return {};
+  int const r = (qBound (-30, rep.toInt (), 32) + 30) / 2 * 2 - 30;   // type 0.1 carries even reports only
+  return dx + " RR73; " + nx + " <" + m_config.my_callsign () + "> " + QString::asprintf ("%+03d", r);
+}
+
+// At the end of a decode: RR73 is
+// next for the DX (his R-report came) - make it a Special Message if another
+// station called, or plain RR73 again if none did. process_Auto runs as soon as
+// the DX's own message is decoded, before the rest of the decode is read, so
+// the choice is made here, and again at the PTT edge (atTx) for decodes that
+// end after Tx has begun (SWL cycles). Not later in the Tx.
+void MainWindow::specialMsgApply (bool atTx)
+{
+  if (m_hisCall.isEmpty () || (m_transmitting && !atTx) || !m_autoseq) return;
+  QString grid;
+  bool const tab2 = ui->tabWidget->currentIndex () == 1;
+  bool const rr73Next = (tab2 ? ui->genMsg->text () == ui->tx4->text () : m_ntx == 4)
+    && m_qsoHistory.status (m_hisCall, grid) == QsoHistory::RRREPORT;
+  if (!rr73Next) return;
+  auto const sm = specialMsg ();
+  auto const cur = ui->tx4->text ();
+  if (sm.isEmpty ()) {
+    if (cur.contains ("RR73; ")) {genStdMsgs (m_rpt); on_txb4_clicked (); if (tab2) ui->genMsg->setText (ui->tx4->text ());}
+    return;
+  }
+  if (sm == cur) return;
+  ui->tx4->setText (sm);
+  if (tab2) ui->genMsg->setText (sm);
+  if (m_config.write_decoded_debug ()) writeToALLTXT ("SM: " + sm);
+}
+
 // JTDX-VU (KK4CDK): stock JTDX's "Waiting CALL", always on.
 // Called at the end of each decode.  While AutoSeq calls the DX (our last
 // message went to him, Enable Tx on), every Rx period of ours with no decode
@@ -4123,8 +4346,8 @@ void MainWindow::fadeCheck ()
                        .arg (call).arg (kFadePeriods), 30000);
     if (m_config.write_decoded_debug ()) writeToALLTXT ("Fade: " + call + " not decoded, queued, callers answered");
     fadeTimeoutStart (call);
-    // AutoSeq may have run already in this period (a decode to us, or
-    // rx-hub's remote decodes): pick the caller now
+    // AutoSeq may have run already in this period (a decode to us): pick the
+    // caller now
     if (m_autoseq) { m_processAuto_done = true; process_Auto (); }
     return;
   }
@@ -4303,6 +4526,7 @@ void MainWindow::ignoreToggle (QString const& call)
 
 void MainWindow::queueChanged ()
 {
+  enableTxArmStyle ();   // JTDX-VU: a queued station arms Enable Tx
   m_qsoHistory.setQueue (m_queue);
   m_qsoHistory.setIgnored (m_ignored);
   m_settings->setValue ("JTDXVU/Ignored", m_ignored);
@@ -4394,7 +4618,18 @@ void MainWindow::process_Auto()
            }
          }
       }
+    } else if (autoQLogDrop (m_status, count)) {   // JTDX-VU: auto-queued, no RR73 / 73: logged
+      clearDX (" cleared, auto queue QSO logged");
+      count = m_qsoHistory.reset_count(hisCall);
+      hisCall = m_hisCall;
+      grid = m_hisGrid;
+      m_status = QsoHistory::NONE;
     } else if ((m_status == QsoHistory::SRR73 || m_status >= QsoHistory::S73) && !singleshot && (!m_config.autolog() || nonstop_active ()) && m_lastloggedcall == m_hisCall && !m_lockTxFreq &&
+        // JTDX-VU (Manoj 2026-12-10, HL5OC): not while that RR73 / 73 (or the
+        // Special Message) is on the air - a decode ending after Tx start (SWL
+        // decode passes) finished the QSO a second into the RR73 and switched
+        // the Tx to the next call. It finishes at the next decode.
+        !sendingTo (hisCall) &&
         // JTDX-VU: also when the DX called us on our own Tx frequency: the QSO
         // answered our CQ, so the frequency is ours and the next caller is
         // taken (PY2UQG 2026-12-05: CQ sent over three callers). The guard test
@@ -4452,6 +4687,41 @@ void MainWindow::process_Auto()
         counters = false;
     }
   }
+  // JTDX-VU (Manoj 2026-12-10, R2FEA): the station a Special Message
+  // gave his report to is worked next when the DX is done or dropped, as in
+  // MSHV - not CQ, not a new caller. One take; he gets his report again until
+  // he answers or the usual counters drop him.
+  if (hisCall.isEmpty () && !m_smNext.isEmpty () && !m_houndMode && m_autoseq) {
+    auto const nx = m_smNext;
+    m_smNext.clear ();
+    if (QDateTime::currentMSecsSinceEpoch () - m_smNextMs < qint64 (5 * m_TRperiod * 1000)
+        && Radio::base_callsign (nx) != Radio::base_callsign (m_lastloggedcall)) {
+      QString g, r, md;
+      int rxx = rx, txx = tx, c = 0, p = 0;
+      unsigned t = 0;
+      QString call = nx;
+      auto const st = m_qsoHistory.autoseq (call, g, r, rxx, txx, t, c, p, md);
+      if (st != QsoHistory::NONE && st < QsoHistory::SRR73) {
+        if (m_config.write_decoded_debug ()) writeToALLTXT ("SM: DX done, working " + nx + " (his report sent in the SM), status: " + StrStatus[st]);
+        // the SM sends count as tries to him: start his count afresh (JA6BZI
+        // 09-12-2026 was dropped after one report, and put on the ignored list)
+        m_qsoHistory.reset_count (call);
+        // his messages: clearDX emptied them (JH6EFI: "empty message" halt)
+        ui->dxCallEntry->setText (nx);
+        if (!g.isEmpty ()) ui->dxGridEntry->setText (g);
+        ui->rptSpinBox->setValue (m_smNextRpt);
+        genStdMsgs (QString::asprintf ("%+03d", m_smNextRpt));
+        m_cqRunQso = true;   // our run (the DX call change above cleared it)
+        if (st == QsoHistory::SREPORT) {   // nothing from him since: his report again
+          on_txb2_clicked ();
+          if (ui->tabWidget->currentIndex () == 1) ui->genMsg->setText (ui->tx2->text ());
+          return;
+        }
+        hisCall = nx;   // he answered (R-report, 73): the usual sequence below
+        m_status = m_qsoHistory.autoseq (hisCall, grid, rpt, rx, tx, time, count, prio, mode);
+      }
+    }
+  }
   if (hisCall.isEmpty () && counters && !m_houndMode && m_callMode!=0) {
     auto ms = m_msDecStarted % 86400000;
     auto secs = round(ms / 1000.0) +1;
@@ -4482,6 +4752,16 @@ void MainWindow::process_Auto()
         if (m_status > QsoHistory::RREPORT) StrPriority += " Resume interrupted QSO ";
       }
       writeToALLTXT("hisCall:" + hisCall + "mode:" + mode + StrPriority + " time:" + QString::number(time) +  " autoselect: " + StrDirection + " status: " + StrStatus[m_status] + " count: " + QString::number(count)+ " prio: " + QString::number(prio));
+    }
+    // JTDX-VU: nobody to answer - an auto-queued station is called, his AutoSeq
+    // history (his call to us) taking him on as a caller would be
+    if (hisCall.isEmpty ()) {
+      auto const next = autoQNext ();
+      if (!next.isEmpty ()) {
+        hisCall = next;
+        m_status = m_qsoHistory.autoseq(hisCall,grid,rpt,rx,tx,time,count,prio,mode);
+        if (m_status == QsoHistory::NONE) {hisCall.clear (); m_autoQCall.clear ();}
+      }
     }
     if (!hisCall.isEmpty ()) {
       if (m_callToClipboard) clipboard->setText(hisCall);
@@ -4567,6 +4847,12 @@ void MainWindow::process_Auto()
       }
       case QsoHistory::RRREPORT: {
         on_txb4_clicked();
+        // JTDX-VU: a Special Message made for the last RR73 is not reused;
+        // specialMsgApply decides at the end of the decode (callers decoded after
+        // the DX's R-report count too)
+        // genStdMsgs selects Tx1 / Tx2 again: RR73 reselected (JA5AQC 09-12-2026:
+        // his report went out again after the QSO)
+        if (ui->tx4->text ().contains ("RR73; ")) {genStdMsgs (m_rpt); on_txb4_clicked ();}
         if(ui->tabWidget->currentIndex()==1) ui->genMsg->setText(ui->tx4->text());
         break;
       }
@@ -4588,6 +4874,7 @@ void MainWindow::process_Auto()
         break;
       }
       case QsoHistory::SRR73: {
+        if (nonstop_active () && sendingTo (m_hisCall)) break;   // RR73 / 73 on the air: next decode
         if (nonstop_continue ()) break;
         if (!singleshot && !m_config.autolog() && m_lastloggedcall == m_hisCall)
           autoStopTx("SRR73, none received ");
@@ -4599,12 +4886,14 @@ void MainWindow::process_Auto()
         break;
       }
       case QsoHistory::S73: {
+        if (nonstop_active () && sendingTo (m_hisCall)) break;   // RR73 / 73 on the air: next decode
         if (nonstop_continue ()) break;
 //        if (!m_singleshot && !m_config.autolog() && m_lastloggedcall == m_hisCall)
           autoStopTx("S73, none received ");
         break;
       }
       case QsoHistory::FIN: {
+        if (nonstop_active () && sendingTo (m_hisCall)) break;   // RR73 / 73 on the air: next decode
         if (nonstop_continue ()) break;
         if (singleshot) 
           autoStopTx("FIN, end of QSO, Singleshot ");
@@ -4652,8 +4941,9 @@ void MainWindow::readFromStdout()                             //readFromStdout
       int indxdt=t.indexOf("<avexdt>")+8; QString avexdt = t.mid(indxdt,6).trimmed();
 //  printf("%s(%0.1f) Timing decode stop, %d candidates\n",m_jtdxtime->currentDateTimeUtc2().toString("hh:mm:ss.zzz").toStdString().c_str(),m_jtdxtime->GetOffset(),m_ncand);
       if (!m_manualDecode) fadeCheck ();        // JTDX-VU: DX faded out -> halt and queue him
-      if (!m_manualDecode) queuePickHeard ();   // JTDX-VU: ahead of AutoSeq's own picks
+      if (!m_manualDecode) {autoQCheck (); queuePickHeard ();}   // JTDX-VU: ahead of AutoSeq's own picks
       if (m_autoseq && !m_processAuto_done && !m_manualDecode) { m_processAuto_done = true; process_Auto(); }
+      if (!m_manualDecode) specialMsgApply ();   // JTDX-VU: whole decode read
       m_okToPost=true;
       m_RxLog=0;
       m_startAnother=m_loopall;
@@ -4797,6 +5087,11 @@ void MainWindow::readFromStdout()                             //readFromStdout
       // leaves that to AutoSeq unless he outranks the DX we are working)
       if (!decodedtext.isDebug () && !deCall.isEmpty () && queued (deCall))
         m_queueHeard.insert (Radio::base_callsign (deCall), decodedtext.string ());
+      // JTDX-VU auto queue: count his calls to us in a CQ run
+      if (!decodedtext.isDebug () && !deCall.isEmpty () && mycallinmsg && Radio::base_callsign (deCall) != m_baseCall) {
+        autoQNote (deCall, decodedtext);
+        if (Radio::base_callsign (deCall) == m_autoQCall) m_autoQAnswered = true;
+      }
       if (!decodedtext.isDebug () && !deCall.isEmpty () && !m_hisCall.isEmpty ()
           && Radio::base_callsign (deCall) == Radio::base_callsign (m_hisCall))
         m_dxHeard = true;   // JTDX-VU: fadeCheck
@@ -5249,6 +5544,11 @@ void MainWindow::guiUpdate()
     m_startAnother=false;
   }
   else if((g_iptt==1 && iptt0==0) || m_restart) {
+    // JTDX-VU: the Special Message is chosen again as Tx starts, with every
+    // caller decoded so far: with SWL's extra decode cycles the decode can end
+    // after Tx has begun (HB9IOI + S57MPU, 2026-12-09 20:04 UTC). Not on a
+    // restart mid-Tx: the SM is booked by then.
+    if (g_iptt==1 && iptt0==0 && !m_tune) specialMsgApply (true);
 //----------------------------------------------------------------------
 //    printf("%s(%0.1f) Timing transmission start %d %d\n",m_jtdxtime->currentDateTimeUtc2().toString("hh:mm:ss.zzz").toStdString().c_str(),m_jtdxtime->GetOffset(),g_iptt,iptt0);
     QByteArray ba;
@@ -5333,6 +5633,11 @@ void MainWindow::guiUpdate()
     }
     m_curMsgTx = QString::fromLatin1 (msgsent);
     if(m_mode.startsWith("FT")) { m_curMsgTx.remove (QChar {'<'}); m_curMsgTx.remove (QChar {'>'}); }
+    m_txRepeat = !m_tune && m_curMsgTx == m_lastMessageSent;   // JTDX-VU: same message as the last Tx
+    if (!m_tune && m_curMsgTx.contains ("RR73; ")) {   // JTDX-VU: SM on the air, its next station
+      auto const w = m_curMsgTx.section ("; ", 1).simplified ().split (' ');
+      if (w.size () >= 3) {m_smNext = w.at (0); m_smNextRpt = w.last ().toInt (); m_smNextMs = QDateTime::currentMSecsSinceEpoch ();}
+    }
     m_currentMessage = m_curMsgTx;
     if(m_tune) { m_currentMessage = tr("TUNE"); m_currentMessageType = -1; m_nlasttx=0; }
     last_tx_label->setText(tr("LastTx: ") + m_currentMessage.trimmed());
@@ -7067,6 +7372,8 @@ void MainWindow::on_logQSOButton_clicked()
 {
   bool const jttyAutoLog = m_jttyAutoLog;   // JTDX-VU: set by a %LOG macro for this one call
   m_jttyAutoLog = false;
+  bool const forceAutoLog = m_forceAutoLog;   // JTDX-VU: auto queue, logged without RR73 / 73
+  m_forceAutoLog = false;
   if (m_hisCall.isEmpty()) return;
   auto currenttime = m_jtdxtime->currentDateTimeUtc2();
   auto dateTimeQSOOff = currenttime;
@@ -7083,7 +7390,7 @@ void MainWindow::on_logQSOButton_clicked()
   // 75 for FT4, 150 seconds delta for FT8, 600 seconds delta for other modes
   if (qAbs(dateTimeQSOOff.toMSecsSinceEpoch() - m_dateTimeQSOOn.toMSecsSinceEpoch()) > int(m_TRperiod) * 10000) m_dateTimeQSOOn = dateTimeQSOOff;
   bool autolog = false;
-  if(m_logqso73) autolog = m_config.autolog();
+  if(m_logqso73) autolog = m_config.autolog() || forceAutoLog;
   // JTDX-VU: a caller who missed our RR73 keeps sending R+report and each
   // RR73 we send back would log the QSO again. Automatic logging skips a
   // repeat of the last QSO (same call, band and mode within 10 minutes);
@@ -7162,6 +7469,7 @@ void MainWindow::acceptQSO2(QDateTime const& QSO_date_off, QString const& call, 
   m_lastloggedcall=call;
   m_dblClickCall.clear ();
   m_lastLoggedKey = Radio::base_callsign (call) + '|' + m_config.bands ()->find (log_freq) + '|' + m_modeTx;
+  m_autoQ.remove (Radio::base_callsign (call));   // JTDX-VU: worked, off the auto queue
   if (queued (call)) {     // JTDX-VU: worked, off the queue
     auto const base = Radio::base_callsign (call);
     m_queue.erase (std::remove_if (m_queue.begin (), m_queue.end (), [&] (QString const& c) {return Radio::base_callsign (c) == base;}), m_queue.end ());
@@ -9459,6 +9767,7 @@ void MainWindow::updateCnsButton ()
   bool const on = jtty ? m_jttyAutoCq : m_nonstop;
   QSignalBlocker block {m_cnsButton};
   m_cnsButton->setChecked (on);
+  enableTxArmStyle ();   // JTDX-VU: Auto CQ arms Enable Tx
   m_cnsButton->setStyleSheet (on ? (m_useDarkStyle ? "QPushButton{background-color:rgb(64,130,0);color:white;}"
                                                    : "QPushButton{background-color:rgb(140,240,140);color:black;}")
                                  : QString {});

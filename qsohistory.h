@@ -36,6 +36,9 @@ class QsoHistory
 	int blacklist(QString const& callsign);
 	void calllist(QString const& callsign,int level, unsigned time);
 	int reset_count(QString const& callsign,Status status = NONE);
+	// JTDX-VU: Special Message - the best caller waiting (latest decode or the
+	// missed-caller span), nothing from us yet, other than `except`; his report in rep
+	QString nextCaller (QString const& except, QString &rep) const;
 	JTDXDateTime * jtdxtime;
  private:
  	QRegularExpression _gridRe = QRegularExpression("^[A-R]{2,2}[0-9]{2,2}[A-R]{0,2}[0-9]{0,2}[A-R]{0,2}");

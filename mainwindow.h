@@ -611,6 +611,26 @@ private:
   QHash<QString, QString> m_queueHeard;   // JTDX-VU: queued base call -> his decode line, this decode
   QSet<QString> m_queueWait;     // JTDX-VU: base calls queued by Halt and queue: wait for his CQ, RRR, RR73 or 73
   bool m_haltKeepHistory {false}; // JTDX-VU: Halt and queue keeps his AutoSeq history (he may call back)
+  // JTDX-VU auto queue (Manoj, 2026-12-10): in a CQ run, a station who calls
+  // us 4 times unanswered is queued and called with his report after a decode
+  // with no callers; his QSO can be logged without RR73 / 73
+  struct AutoQ {QString call; QString line; QSet<QString> periods; qint64 lastMs {0}; qint64 queuedMs {0};};
+  QHash<QString, AutoQ> m_autoQ;         // base call
+  QAction * m_autoQAction {nullptr};
+  QAction * m_autoQLogAction {nullptr};
+  QAction * m_specialMsgAction {nullptr};
+  QString m_autoQCall;                   // base call of the auto-queued station being called
+  qint64 m_autoQSince {0};
+  bool m_autoQAnswered {false};
+  bool m_forceAutoLog {false};           // the next Log QSO goes in without the dialog (auto queue)
+  bool runMode () const;
+  void autoQNote (QString const& deCall, DecodedText & decoded);
+  void autoQCheck ();
+  bool hisPeriodDecoded () const;
+  QString autoQNext ();
+  bool autoQLogDrop (int status, int count);
+  QString specialMsg ();
+  void specialMsgApply (bool atTx = false);
   bool m_dxHeard {false};         // JTDX-VU: the DX call was decoded in this decode
   int m_dxMissed {0};             // JTDX-VU: our Rx periods in a row without a decode of m_dxMissedCall
   bool m_callerHeard {false};     // JTDX-VU: someone else called us in this decode (fadeCheck)
@@ -926,10 +946,16 @@ private:
   void fadeTimeout ();
   void qsoResumeSave (QString const& call);
   void qsoResume (QString const& call);
-  void band_change_reset (bool modeChange = false);  // JTDX-VU: Auto CQ, Enable Tx (and hunt) off on a new band / mode
+  void band_change_reset (bool modeChange = false);  // JTDX-VU: Auto CQ and Enable Tx off on a new band / mode
   bool nonstop_active () const;  // JTDX-VU: Non-stop on and not in Hound mode
   bool watchdog_counts (qint64 sec) const;  // JTDX-VU: does the Tx watchdog count the minute ending at 'sec'
   bool singleshot_now () const;  // JTDX-VU: 1 QSO, or Non-stop with a QSO we answered
+  void enableTxArmStyle ();       // JTDX-VU: orange Enable Tx border when Tx can come on by itself
+  bool sendingTo (QString const& call) const;
+  bool m_txRepeat = false;       // JTDX-VU: this Tx sends the same message as the last one
+  QString m_smNext;              // JTDX-VU: the next station of the last Special Message sent
+  int m_smNextRpt = 0;
+  qint64 m_smNextMs = 0;
   // JTDX-VU JTTY (mainwindow_jtty.cpp)
   bool jtty_decode (int k);
   void openWavFile (QString const&);   // JTDX-VU: File > Open body, also JTDXVU_OPEN_WAV

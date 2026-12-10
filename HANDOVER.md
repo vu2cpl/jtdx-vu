@@ -29,8 +29,7 @@ Last updated: 2026-12-10
   if ... answered to other operator". rc4
   (same day, for KK4CDK) had the fade halt as a menu tick, plus the Flex
   copies 3-4 TX relay and everything since v0.7.6. rc2 and rc3 were
-  skipped in public: those numbers are the private `-priv` builds (see
-  jtdx-vu-private PRIVATE.md); 0.7.7-rc1 (2026-11-17) was never published. Latest release: JTDX-VU **0.7.6**,
+  skipped in public (used by shack test builds); 0.7.7-rc1 (2026-11-17) was never published. Latest release: JTDX-VU **0.7.6**,
   2026-11-16 (rc1-rc9
   plus the wait-for-CQ queue item). Previous release 0.7.5 (2026-10-17).
   Previous line, kept for history: JTDX-VU **0.7.5** (released 2026-10-17) (`JTDXVU_VERSION` in `Versions.cmake`),
@@ -304,9 +303,25 @@ Last updated: 2026-12-10
 
 ## What changed
 
+### 2026-12-10 — Auto queue, its log rule, Special Message and the armed Enable Tx in public
+
+Manoj: these four go public. AutoSeq menu, after "Halt and queue a faded-out
+DX": **Auto queue stations calling 4 times (CQ run)** (ini
+`JTDXVU/AutoQueue`), **Log auto-queued QSOs without RR73 / 73**
+(`JTDXVU/AutoQueueLog`), **Special Message** (`JTDXVU/SpecialMsg`, MSHV's
+SM: `DX RR73; NEXT <MYCALL> rpt`, then NEXT is worked), all on by default.
+Enable Tx off gets an orange border when Auto CQ or the AutoSeq queue can
+switch it on (`enableTxArmStyle`). With them: `sendingTo` / `m_txRepeat`
+(the first RR73 / 73 / SM is not cut by a decode ending after Tx start),
+`QsoHistory::nextCaller`, the SM as one Tx line and
+`DisplayText::replaceTxInPeriod` (one Tx line per period). Code, README and
+this file were also cleared of words about other builds and receivers.
+Tested on the fake band (`tools/fadetest`): SM (K2XYZ RR73; W3ABC, then
+W3ABC logged) and auto queue (W3ABC queued, called, logged without 73).
+
 ### 2026-12-10 — Band / mode change switches Enable Tx off too (`a82821d7`)
 
-Manoj: Auto CQ, hunt (private) and Enable Tx all reset with a band or mode
+Manoj: Auto CQ and Enable Tx both reset with a band or mode
 change. `band_change_reset (bool modeChange)` now also halts Tx (Enable Tx
 off, a Tx in progress stops) and is called from `switch_mode` when the mode
 really changes (not at program start, `m_lastMode` empty). AnsB4 / 1 QSO
@@ -318,16 +333,13 @@ Manoj's rule: JTDX-VU never says "CNS" (MSHV's term, Call Non-Stop); the
 feature is **Auto CQ**. The AutoSeq menu item is now "Auto CQ (Tx watchdog =
 Auto CQ time limit, 5 min)"; tooltip, README and code comments follow.
 Internal names (`updateCnsButton`, `m_cnsButton`) unchanged. Older entries
-below keep the word as history. Also found on the shack Mac (private rc13/14
-work, 09-12-2026): on a setup where decodes end after Tx start (SWL passes),
+below keep the word as history. Also found on the shack Mac (09-12-2026):
+on a setup where decodes end after Tx start (SWL passes),
 AutoSeq changes the Tx mid-period; public behaves like stock JTDX there.
 
-### 2026-12-10 — Shack Mac on 0.7.7-rc12-priv; fadetest harness takes extra ini lines
+### 2026-12-10 — fadetest harness takes extra ini lines
 
-0.7.7-rc12-priv (private-only features, see jtdx-vu-private PRIVATE.md)
-built and installed in /Applications on 2026-12-10; rc11-priv kept as
-`/Applications/JTDX-VU-rc11-priv.app` until the new one has run. Public is
-unchanged at rc11. `tools/fadetest/run.sh` now takes `JVU` / `CONF` (extra
+`tools/fadetest/run.sh` now takes `JVU` / `CONF` (extra
 `[JTDXVU]` / `[Configuration]` ini lines) and keeps each test's
 `wsjtx_log.adi`.
 
@@ -338,8 +350,6 @@ rc11, tag `v0.7.7-rc11`, pre-release (arm64 + Windows from CI). rc11 = rc10
 + the two queue changes below + the own-frequency next caller (05-12-2026
 entry). Mail to Miguel (a reply in the thread):
 `~/projects/JTDX-records/jtdx-vu-rc11-to-KK4CDK-2026-12-09.txt` (Manoj sent it 2026-12-09; a short follow-up with the rc11 link and the Windows zip name went in the same thread that day, once CI had attached it).
-Shack Mac: 0.7.7-rc11-priv built in jtdx-vu-private and installed in
-/Applications the same day (rc10-priv kept as backup, see its PRIVATE.md).
 
 ### 2026-12-09 — Miguel's three queue points: QSO resumes after a fade; "call when free" item; TX without the red bar (open)
 
@@ -392,8 +402,7 @@ our Tx guard as us being on *his* frequency, so it fell through to
 frequency is normal (Manoj), so the branch now also runs when the QSO answered
 our CQ (`m_cqRunQso`), whatever the DX's offset. A QSO we started on someone
 else's frequency still stops as before. Commits `d180af86` + `06e5ffbb`
-(first draft keyed on Non-stop, corrected). Merged into jtdx-vu-private and
-built as 0.7.7-rc10-priv; not yet installed in /Applications (app was on air).
+(first draft keyed on Non-stop, corrected).
 
 Checked in the same log: direct-report callers (`VU2CPL YG2AZI +04`, i.e. Skip
 Tx1 on their side) are already answered: YG2AZI was worked 16:05 UTC after
@@ -450,7 +459,7 @@ Slice C trace from rc10. The three trace zips are in JTDX-records as
 ### 2026-12-04 — Flex copies 3-4 TX relay works on the FLEX-6600; "RF out" trace line (for the next build)
 
 Manoj: "why dont we test it here?" With AetherSDR and the live JTDX-VU
-closed (rx-hub stayed connected, non-GUI) and the 6600 at 7 W, three rc10
+closed and the 6600 at 7 W, three rc10
 copies of the local build (`RADIO=192.168.1.148:4992 COPIES="flexa:A:...
 flexb:A:... flexc:B:..." KEY=flexc tools/flex_station_tx_test.sh`):
 flexa and flexb took the two GUI slots, flexc was refused (0xf3000001),
@@ -492,7 +501,7 @@ Manoj: "build rc10 and draft the mail".
   does not work: it is `::1` first and the fake is IPv4 only). At the end it
   now removes the user's unattached shared-memory segments whose creator is
   dead: its `pkill -9` leaked four 13.7 MB segments per run, and with the live
-  app plus rx-hub's two decoders the Mac's ~100 MB pool (shmall 25600) has
+  app plus other decoders the Mac's ~100 MB pool (shmall 25600) has
   room for about seven, so the next run's third copy failed with "unable to
   create memory segment" (orphans removed by hand with `ipcrm`).
 - **Tested** (`STATION_TX=2 MIXHOST=1`, bundle): flexc/flexd on
@@ -507,8 +516,7 @@ Manoj: "build rc10 and draft the mail".
 - Release: Manoj asked "time to cut a major release?"; advised not yet and
   0.7.7 rather than 0.8.0 (no new kind of feature). Decision: **wait for
   Miguel's report** (rc10 traces + Waiting CALL on air), then 0.7.7 from rc10
-  plus the RF-out trace line. The shack Mac runs 0.7.7-rc10-priv (with the
-  RF-out line), installed 2026-12-04 from jtdx-vu-private.
+  plus the RF-out trace line.
 
 ### 2026-12-04 — Version 0.7.7-rc9
 
@@ -536,7 +544,7 @@ the shift needs both (Split = Rig or Fake It).
   parked on 20m, 160m button pressed in a renamed copy of the bundle so the
   running JTDX-VU was untouched): VU2CPL landed on 1840000 and sent the over
   on 1808000; K1ABC landed on 1808000 and sent on 1840000. Manoj tested the
-  installed private build on 2026-12-04: "all good".
+  shack build on 2026-12-04: "all good".
 
 ### 2026-12-03 — Version 0.7.7-rc8
 
@@ -549,7 +557,7 @@ arm64 and Windows zips only.
 Manoj: "New only not working, nor the receiver choice". The Bypass button
 (**Bypass all text filters**, `bypassAllFilters`) was on, and
 `displayDecodedText` put it into `meta.alwaysShow`, so every line counted
-as always-show: New only and (private) the rx-hub receiver filter hid
+as always-show: New only hid
 nothing. Bypass now only overrides stock JTDX's text filters (`show_line`);
 always-show stays for traffic with my call, my QSO partner, a Wanted Call,
 JT65 bc and the Rx Frequency window's own bypass.
@@ -577,15 +585,15 @@ stayed queued (and Tx off) until worked, unqueued or the app quit.
 
 ### 2026-12-03 — AutoSeq > Halt and queue a faded-out DX (on/off); fade count reset on a new call (for the next build)
 
-Manoj, live on 10m (rc7-priv): "keep an option to halt and q or not, this
+Manoj, live on 10m (rc7): "keep an option to halt and q or not, this
 is unpredictable many times". ALL.TXT 08:35-08:51 UTC:
 - F5RMK: we sent -21 twice, he was not decoded, halted and queued (08:45:45).
-  His R-report never decoded anywhere; his RR73 at 08:47 (rx-hub) could not
+  His R-report never decoded anywhere; his RR73 at 08:47 could not
   finish the QSO (stock AutoSeq needs his report first, `r_rep` empty).
 - 08:48:45 the queue picked him (his RR73 to TC3DIS); Manoj clicked Tx6.
   08:49:15 the queue picked him again and the same decode halted him: the
   miss count from 08:48:45 had survived the Tx6 clear (same call, so
-  `fadeCheck` did not reset it), and the remote decode that picked him had
+  `fadeCheck` did not reset it), and the decode that picked him had
   arrived while the DX call was empty, so it did not count as "heard".
 Changes:
 - **AutoSeq > Halt and queue a faded-out DX** (`actionFadeHaltQueue`, ini
@@ -606,7 +614,7 @@ zips only (rc tags build no Intel).
 
 ### 2026-12-03 — A more-wanted queued station takes over from the DX (for the next build)
 
-On air 01:42-01:51 UTC: OA4ENG (CQ DX, heard only via rx-hub) faded and was
+On air 01:42-01:51 UTC: OA4ENG (CQ DX) faded and was
 queued; RZ9O (a caller) was answered. Manoj: if OA4 is a new one and RZ9O is
 not, OA4 must not wait for the RZ9O QSO to end. Decided with him: switch only
 if the queued station is **more wanted** (`DisplayText::wanted`: 3 new DXCC,
@@ -657,10 +665,8 @@ SP9IMY back when he CQ'd again.
 
 ### 2026-12-02 — Fade halt keeps Tx on when others call us (for the next build)
 
-On air (rc5-priv, 30 m CQ run, 16:42–16:44 UTC) SN6P called, decoded only by
-rx-hub's 24DXUB; AutoSeq answered him twice, he wasn't decoded again, and the
-fade halt stopped Tx at 16:43:45 while SV3ALC was still sending us R-14
-(also remote only). Manoj had to double-click SV3ALC.
+On air (rc5, 30 m CQ run, 16:42–16:44 UTC) SN6P called; AutoSeq answered him twice, he wasn't decoded again, and the
+fade halt stopped Tx at 16:43:45 while SV3ALC was still sending us R-14. Manoj had to double-click SV3ALC.
 
 - `fadeCheck` (mainwindow.cpp): `m_callerHeard` is set in the decode loop for
   any decode to our call from someone other than the DX; it builds up into
@@ -668,10 +674,9 @@ fade halt stopped Tx at 16:43:45 while SV3ALC was still sending us R-14
   declared faded, he is queued and `clearDX`'d as before but **Tx is not
   halted** and no "Waiting CALL" button; `process_Auto` (run right after)
   answers a caller; `fadeCheck` runs `process_Auto` itself there, because
-  AutoSeq may already have run in that period (a decode to us, or rx-hub's
-  remote flush, which is what happened on air) and would not run again.
+  AutoSeq may already have run in that period (a decode to us) and would
+  not run again.
   No callers: halt as before.
-- Private repo: remote (rx-hub) decodes to us count as callers too.
 - Test (fake TCI, `SCHED=0:cq,4:caller`, caller.wav = ft8sim
   `VU2CPL K2XYZ FN20`): SP9IMY called twice, faded at 16:51:13, K2XYZ
   answered with `K2XYZ VU2CPL -14` in the next Tx period; when K2XYZ went
@@ -683,7 +688,7 @@ fade halt stopped Tx at 16:43:45 while SV3ALC was still sending us R-14
 ### 2026-12-02 — 0.7.7-rc4 for KK4CDK (test build)
 
 Manoj: "make an rc, draft a mail to miguel". `Versions.cmake` 0.7.7-rc1 ->
-0.7.7-rc4 (rc2/rc3 are the private builds' numbers; public never published
+0.7.7-rc4 (rc2/rc3 used by shack test builds; public never published
 rc1). rc4 = v0.7.6 + TCI wait for a still-starting SDR program, DXCC new mode
 by CW / Phone / Data, Halt and queue keeps the AutoSeq history and calls on
 RR73/73 with the marker off, missed-caller answers, IH9 / '*' areas as their
@@ -921,7 +926,7 @@ extra overs.
 
 ### 2026-11-21 — Halt and queue keeps the AutoSeq history (TF3JB: no auto answer, RR73 x4)
 
-On air 2026-11-21 15:41-15:45 UTC, 30m, profile TCI FLEX HF (private build,
+On air 2026-11-21 15:41-15:45 UTC, 30m, profile TCI FLEX HF (shack build,
 Skip Tx1 on): Manoj called TF3JB (`-19` x3), TF3JB worked OZ99X, Manoj used
 Halt and queue during our `-19`. TF3JB then called back `VU2CPL TF3JB R-04`;
 AutoSeq did not answer ("i had to click"). After the click, RR73 went out,
@@ -938,8 +943,7 @@ Fix: the Halt and queue action sets `m_haltKeepHistory` around its
 Built on `/Volumes/HUB_NVME/claude-scratch/JTDX/build`; not yet on air.
 Debug logging (`WriteDecodedDebugALLTXT`) was off in that profile, so the
 diagnosis is from ALL.TXT plus the code; turning it on would show halts and
-AutoSeq decisions next time. Not addressed: the 24DXUB copy of his R-04
-arrived 0.37 s into our slot, too late for it.
+AutoSeq decisions next time.
 
 ### 2026-11-17 — Version 0.7.7-rc1 (not published)
 
@@ -986,8 +990,7 @@ alert is wrong"*.
   clean on `/Volumes/HUB_NVME/claude-scratch/JTDX/build`. No version change.
 - **Installed** on Manoj's "install it now", 2026-11-17 20:09 IST:
   `./macos-bundle.sh`, codesign OK, `ditto` to `/Applications/JTDX-VU.app`
-  by same-volume renames (rx-hub's four `rxhub-jt9d` helpers run
-  `jtdxjt9` out of the app and kept running); previous app (the 15:49 build
+  by same-volume renames; previous app (the 15:49 build
   with the TCI wait) kept at `.../claude-scratch/JTDX/prev-JTDX-VU.app` (moved away since).
   JTDX-VU had already been quit; relaunched with `-r "Smartsdr TCI"`,
   `jtdxjt9` up. Not yet seen on air. **That install was a mistake and was
@@ -2738,7 +2741,7 @@ was sized to its text (AnsB4's Preferred policy, max 80 px against Monitor's
 ### 2026-10-08 — Auto CQ button counts down what is left (for the next release, v0.7.2)
 
 Manoj asked what the Auto CQ "watchdog" is and wanted a countdown on the
-button (the same change went into MSHV-Mac's private JTTY, `9fa653d` there).
+button (the same change went into MSHV-Mac's JTTY, `9fa653d` there).
 Done in the MSHV-Mac session, on a worktree branch, rebased onto `31c422e9`.
 
 - `MainWindow::updateCnsCountdown ()`, called from `updateCnsButton ()` and
@@ -2866,7 +2869,7 @@ His "missing worked-before stations" were the Hide-worked button.
   profile.
 - Manoj replied to Martino IU8LMC with links to the GitHub credits and
   About box screenshots.
-- mshv-macos-port release notes (public mac11 + mac1, private mac11-priv)
+- mshv-macos-port release notes (mac11 + mac1)
   got the same FT2 credit sentence — see the MSHV-Mac HANDOVER.
 
 ### 2026-10-08 — FT2 credit corrected; About box credits JTTY and FT2 (for the next release)
@@ -3421,8 +3424,8 @@ right, and a Station-Information offset (added on writes too) cannot fix it.
 
 Manoj: "implement profiles in mshv and jtdx ... can run 1 profile with
 vita49, 1 with tci, 1 with dax etc." (and a QO-100 one: SDR-Control CAT and
-audio). A plain launch opens the last used profile; MSHV's copy is a private
-feature (its HANDOVER has the details).
+audio). A plain launch opens the last used profile; MSHV-Mac has its own
+version (its HANDOVER has the details).
 - **What a profile is:** JTDX's existing `-r <name>` instance - the settings
   file `JTDX-VU - <name>.ini` and the data directory `JTDX-VU - <name>`
   (log, ALL.TXT, saved files) beside the default ones. Nothing new on disk;
@@ -4541,7 +4544,7 @@ plays it through the existing pre-generated-wave path (`foxcom_.wave`,
   384 samples/symbol at 12 kHz — the Modulator scales ×4 — so its
   loop end `i1 = nsym·4·nsps` lands exactly on the wave's last sample.
 - **Both Modulator copies** (`Modulator.cpp`, and TCITransceiver's
-  private copy) got the same three changes: `synchronize=false` now
+  own copy) got the same three changes: `synchronize=false` now
   means "period-free: start at `m_ic=0` now" (`m_periodFree`); a
   period-free wave sets `m_amp=0` once `m_ic > i1`, so the Idle
   transition fires (in wave mode the loop pins `m_amp` at full scale
@@ -4910,7 +4913,7 @@ must carry it. Text entry, Send, F1–F8 templates. Then credits/README.
   - Pattern-scanned all 14 JTDX-VU commits.
   - Checked the real Keychain password, the Telegram token and the chat
     ID against the full history: no hits.
-  - No private IPs, host names or emails were found. The author email
+  - No LAN IPs, host names or emails were found. The author email
     vu2cpl@gmail.com is already public via other repos.
   - The `.deb` maintainer field uses
     `vu2cpl@users.noreply.github.com`.
@@ -5379,8 +5382,8 @@ must carry it. Text entry, Send, F1–F8 templates. Then credits/README.
       AP7 difference, which may be run-to-run variation (MSHV alone 43-66).
 - [x] **DECIDED 2026-10-10: not doing it.** Manoj: JTDX users are used to the
       Notifications settings, so JTDX-VU keeps them; the simple, personalised
-      DXCC model stays in the private MSHV-Mac build. Was: **simplify to
-      MSHV's DXCC model.** MSHV-Mac private build: one checkbox "DXCC: show
+      DXCC model stays in MSHV-Mac. Was: **simplify to
+      MSHV's DXCC model.** MSHV-Mac: one checkbox "DXCC: show
       new entity / band / mode only" above the decodes; one Club Log status
       (ATNO / need band / need mode / none) drives colour, filter and alerts;
       nothing chosen twice. Proposal for JTDX-VU: drop the CQZ / ITUZ / grid /
@@ -5396,7 +5399,7 @@ must carry it. Text entry, Send, F1–F8 templates. Then credits/README.
 - [ ] **AutoSeq wanted-first** (unreleased, 2026-10-03): watch on air
       that a new band/mode DXCC is picked over stronger ordinary CQs and
       callers, and that it stops being picked once logged.
-- [ ] **Port wanted-first AutoSeq to MSHV-Mac private** (Manoj's TODO,
+- [ ] **Port wanted-first AutoSeq to MSHV-Mac** (Manoj's TODO,
       after this ships in JTDX-VU). MSHV has no QsoHistory; its own
       auto-answer choice needs the same DXCC > band > mode ranking.
 
