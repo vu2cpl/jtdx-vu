@@ -13,8 +13,12 @@ Last updated: 2026-12-11
   release v0.1.0–v0.7.0 is on GitHub with its files. Correspondence, QSO files and other people's
   recordings live in `~/projects/JTDX-records/` (outside this public repo, with a README), not in
   `~/Downloads`.
-- **Version:** `Versions.cmake` is **0.7.7-rc11** since 2026-12-09, published
-  as GitHub pre-release `v0.7.7-rc11` (queue: a faded-out / halted DX's QSO
+- **Version:** `Versions.cmake` is **0.7.7-rc12** since 2026-12-11, published
+  as GitHub pre-release `v0.7.7-rc12` (Halt and queue on a faded DX calls
+  him on his next decode; a queued DX left in the DX box gets Tx back; UDP
+  Reply is an operator's pick; auto queue, its log rule, Special Message,
+  armed Enable Tx; band/mode change resets Auto CQ and Enable Tx). rc11
+  (2026-12-09): (queue: a faded-out / halted DX's QSO
   goes on where it stopped; "Queue CALL (call when free: CQ, RRR, RR73, 73)";
   next caller after an own-frequency QSO). rc10 (2026-12-04): Flex TX relay
   found by client handle only; a full `flex_trace.txt` starts over. rc9
@@ -302,6 +306,16 @@ Last updated: 2026-12-11
   `spctl -a -vv -t exec` → "Notarized Developer ID".
 
 ## What changed
+
+### 2026-12-11 — Version 0.7.7-rc12
+
+Manoj: "publish rc12 for Miguel", then mail him once it is ready.
+`Versions.cmake` rc11 -> rc12, tag `v0.7.7-rc12`, pre-release (arm64 +
+Windows from CI). rc12 = rc11 + the Halt and queue / queued-DX / UDP Reply
+fixes (entry below), auto queue + log rule + Special Message + armed
+Enable Tx (f7cbcc45), band/mode change reset (a82821d7) and the "CNS"
+wording gone. Mail to Miguel (a reply in the thread):
+`~/projects/JTDX-records/jtdx-vu-halt-queue-fade-to-KK4CDK-2026-12-11.txt`.
 
 ### 2026-12-11 — Halt and queue on a faded DX: called on his next decode; queued DX left in the DX box; UDP Reply is an operator's pick
 
