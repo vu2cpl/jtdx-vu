@@ -611,6 +611,14 @@ void TCITransceiver::do_stop ()
 #endif
 }
 
+// JTDX-VU: "12.5" -> 125 (tenths) without indexing past the end of a
+// value that has no decimal point
+static int tciTenths (QString const& v)
+{
+  auto const p = v.split (QLatin1Char {'.'});
+  return 10 * p.value (0).toInt () + p.value (1).toInt ();
+}
+
 void TCITransceiver::onMessageReceived(const QString &str)
 {
 //qDebug() << "From WEB" << str;
@@ -620,6 +628,7 @@ void TCITransceiver::onMessageReceived(const QString &str)
 #endif
     for (QString cmds : cmd_list){
         QStringList cmd = cmds.split(":", SkipEmptyParts);
+        if (cmd.isEmpty ()) continue;
         QStringList args = cmd.last().split(",", SkipEmptyParts);
         Tci_Cmd idCmd = mapCmd_[cmd.first()];
 //        if (idCmd != Cmd_Power && idCmd != Cmd_SWR && idCmd != Cmd_Smeter && idCmd != Cmd_AppFocus && idCmd != Cmd_RxSensors && idCmd != Cmd_TxSensors) { printf ("%s(%0.1f) TCI message received:|%s| ",m_jtdxtime->currentDateTimeUtc2().toString("hh:mm:ss.zzz").toStdString().c_str(),m_jtdxtime->GetOffset(),str.toStdString().c_str()); printf("idCmd : %d args : %s\n",idCmd,args.join("|").toStdString().c_str());}
@@ -633,6 +642,20 @@ void TCITransceiver::onMessageReceived(const QString &str)
 #endif
 //qDebug() << cmds << idCmd;
         if (idCmd <=0) continue;
+        // JTDX-VU: a short or malformed message from the SDR program (an empty
+        // field is dropped by SkipEmptyParts) is skipped. Reading past the end
+        // of args crashed the app in QString::toInt (VU2CPL, 11-12-2026)
+        {
+          int need = 1;
+          switch (idCmd) {
+            case Cmd_Smeter: case Cmd_VFO: need = 3; break;
+            case Cmd_TxSensors: need = 5; break;
+            case Cmd_RxSensors: case Cmd_Mode: case Cmd_SplitEnable: case Cmd_Trx: case Cmd_RxEnable: need = 2; break;
+            case Cmd_Drive: need = (ESDR3 || HPSDR) ? 2 : 1; break;
+            default: break;
+          }
+          if (args.size () < need) continue;
+        }
 
         switch (idCmd) {
         case Cmd_Smeter:
@@ -644,17 +667,17 @@ void TCITransceiver::onMessageReceived(const QString &str)
           break;	
         case Cmd_TxSensors:
           if(args.at(0)==rx_) {
-            power_ = 10 * args.at(3).split(".")[0].toInt() + args.at(3).split(".")[1].toInt();
-            swr_ = 10 * args.at(4).split(".")[0].toInt() + args.at(4).split(".")[1].toInt();
+            power_ = tciTenths (args.at(3));
+            swr_ = tciTenths (args.at(4));
 //            printf("Power=%d SWR=%d\n",power_,swr_);
           }
           break;	
         case Cmd_SWR:
 //          printf("%s(%0.1f) Cmd_SWR : %s\n",m_jtdxtime->currentDateTimeUtc2().toString("hh:mm:ss.zzz").toStdString().c_str(),m_jtdxtime->GetOffset(),args.join("|").toStdString().c_str());
-          swr_ = 10 * args.at(0).split(".")[0].toInt() + args.at(0).split(".")[1].toInt();
+          swr_ = tciTenths (args.at(0));
           break;	
         case Cmd_Power:
-          power_ = 10 * args.at(0).split(".")[0].toInt() + args.at(0).split(".")[1].toInt();
+          power_ = tciTenths (args.at(0));
 //          printf("%s(%0.1f) Cmd_Power : %s %d\n",m_jtdxtime->currentDateTimeUtc2().toString("hh:mm:ss.zzz").toStdString().c_str(),m_jtdxtime->GetOffset(),args.join("|").toStdString().c_str(),power_);
           break;	
         case Cmd_VFO:
@@ -730,7 +753,7 @@ void TCITransceiver::onMessageReceived(const QString &str)
 #endif
             if(args.at(0)==rx_) {
               if (ESDR3 || HPSDR) {
-                if (args.at(1) == "0" ) mode_ = args.at(2).toLower(); else mode_ = args.at(1).toLower();
+                if (args.at(1) == "0" ) mode_ = args.value(2).toLower(); else mode_ = args.at(1).toLower();
               }  else mode_ = args.at(1);
               if (started_mode_.isEmpty()) started_mode_ = mode_;
               if (busy_mode_) tci_done1();

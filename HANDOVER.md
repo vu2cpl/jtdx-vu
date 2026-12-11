@@ -308,6 +308,22 @@ Last updated: 2026-12-11
 
 ## What changed
 
+### 2026-12-11 — TCI: a short or malformed message no longer crashes the app
+
+Manoj's rc18-priv crashed (SIGSEGV in QString::toInt from
+TCITransceiver::onMessageReceived, 14:30 IST, idle on the "TCI FLEX HF"
+profile). Stock JTDX code: every TCI message is read with args.at(N) and
+split(".")[1] without a size check, so a message with fewer fields (or a
+value with no decimal point, or an empty field, which SkipEmptyParts drops)
+read past the end of the list. Now each command needs its number of fields
+or is skipped (rx_smeter/vfo 3, tx_sensors 5, rx_sensors/modulation/
+split_enable/trx/rx_enable 2, drive 1 or 2, others 1), an empty command is
+skipped, and power/SWR go through tciTenths() (no decimal point = .0).
+Test: `tools/tci_malformed.py` (TCI server that sends 27 short/malformed
+messages once a client is up). rc13 bundle: died at the 2nd message
+(`rx_smeter:0,0;`); fixed build: alive after all 27. Which message the
+SDR program actually sent at 14:30 is not known (nothing in ALL.TXT).
+
 ### 2026-12-11 — Version 0.7.7-rc13
 
 Manoj: "publish rc13 and send the mail when ready". `Versions.cmake` rc12
