@@ -13,8 +13,9 @@ Last updated: 2026-12-11
   release v0.1.0–v0.7.0 is on GitHub with its files. Correspondence, QSO files and other people's
   recordings live in `~/projects/JTDX-records/` (outside this public repo, with a README), not in
   `~/Downloads`.
-- **Version:** `Versions.cmake` is **0.7.7-rc12** since 2026-12-11, published
-  as GitHub pre-release `v0.7.7-rc12` (Halt and queue on a faded DX calls
+- **Version:** `Versions.cmake` is **0.7.7-rc13** since 2026-12-11, published
+  as GitHub pre-release `v0.7.7-rc13` (Hound mode: a faded-out Fox pauses
+  Tx, back on at his next decode). rc12 (2026-12-11): (Halt and queue on a faded DX calls
   him on his next decode; a queued DX left in the DX box gets Tx back; UDP
   Reply is an operator's pick; auto queue, its log rule, Special Message,
   armed Enable Tx; band/mode change resets Auto CQ and Enable Tx). rc11
@@ -306,6 +307,13 @@ Last updated: 2026-12-11
   `spctl -a -vv -t exec` → "Notarized Developer ID".
 
 ## What changed
+
+### 2026-12-11 — Version 0.7.7-rc13
+
+Manoj: "publish rc13 and send the mail when ready". `Versions.cmake` rc12
+-> rc13, tag `v0.7.7-rc13`, pre-release (arm64 + Windows from CI). rc13 =
+rc12 + the Hound-mode fade pause (entry below). Mail to Miguel, a reply in
+his thread: `~/projects/JTDX-records/jtdx-vu-hound-fade-to-KK4CDK-2026-12-11.txt`.
 
 ### 2026-12-11 — Hound mode: a faded-out Fox pauses Tx, back on at his next decode
 
