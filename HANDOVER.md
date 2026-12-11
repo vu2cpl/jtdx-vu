@@ -313,7 +313,9 @@ Last updated: 2026-12-11
 Manoj: "publish rc13 and send the mail when ready". `Versions.cmake` rc12
 -> rc13, tag `v0.7.7-rc13`, pre-release (arm64 + Windows from CI). rc13 =
 rc12 + the Hound-mode fade pause (entry below). Mail to Miguel, a reply in
-his thread: `~/projects/JTDX-records/jtdx-vu-hound-fade-to-KK4CDK-2026-12-11.txt`.
+his thread: `~/projects/JTDX-records/jtdx-vu-hound-fade-to-KK4CDK-2026-12-11.txt`
+(sent 2026-12-11 11:36 IST, after CI attached both zips). Waiting on
+Miguel: rc13 in Hound mode on air.
 
 ### 2026-12-11 — Hound mode: a faded-out Fox pauses Tx, back on at his next decode
 
