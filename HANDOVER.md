@@ -314,6 +314,10 @@ Last updated: 2026-12-11
 Manoj: "publish rc14 for Miguel with the TCI fix". `Versions.cmake` rc13
 -> rc14, tag `v0.7.7-rc14`, pre-release (arm64 + Windows from CI). rc14 =
 rc13 + the TCI malformed-message fix (b5d1719a, entry below).
+Mail to Miguel, a reply in his thread:
+`~/projects/JTDX-records/jtdx-vu-rc14-tci-to-KK4CDK-2026-12-11.txt` (sent
+2026-12-11 15:48 IST, after CI attached both zips). Waiting on Miguel: rc14
+in Hound mode on air.
 
 ### 2026-12-11 — TCI: a short or malformed message no longer crashes the app
 
