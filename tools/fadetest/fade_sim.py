@@ -5,6 +5,7 @@ import ft2_tci_sim as S
 from tci_player import upsample4
 sigdir, logf, port, wait, sched, total = sys.argv[1], sys.argv[2], int(sys.argv[3]), float(sys.argv[4]), sys.argv[5], int(sys.argv[6])
 S.log = open(logf, "a", buffering=1)
+if os.environ.get("VFO"): S.state["vfo:0,0"] = S.state["vfo:0,1"] = os.environ["VFO"]   # off the FT8 calling frequencies: Hound mode stays on
 def load(n):
     w = wave.open(os.path.join(sigdir, n + ".wav")); raw = array.array("h"); raw.frombytes(w.readframes(w.getnframes()))
     a = upsample4([v / 32768.0 for v in raw]); st = array.array("f", bytes(8 * len(a))); st[0::2] = a; st[1::2] = a; return st

@@ -284,6 +284,13 @@ or Pi 5 is recommended.
   the DX call is cleared: if his QSO answered your CQ, CQ goes out again
   (Enable Tx on); if you had replied to him, Tx stays off. If Tx is on for
   someone else by then, he only leaves the queue.
+  **In Hound mode** (since 0.7.7-rc13, asked for by KK4CDK: a Fox/Hound
+  DXpedition needs Hound mode) the queue is not used: when the Fox has not
+  been decoded in 2 of your Rx periods, Tx pauses. His call stays in the DX
+  box, with the message you were sending and your Tx frequency, and Enable
+  Tx reads **Waiting CALL**. On his next decode Enable Tx goes back on and
+  the exchange carries on from there. After **Faded-out DX wait** Tx
+  stays off. Clicking Enable Tx, or another DX call, ends the wait.
 - **160m crossband with India** (since v0.7.6): **Misc >
   Crossband 160m operation with India**, beside stock JTDX's Japan and
   Korea options. On FT8, a station outside India on dial **1.808**

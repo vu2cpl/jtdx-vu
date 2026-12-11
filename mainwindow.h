@@ -636,6 +636,8 @@ private:
   bool m_callerHeard {false};     // JTDX-VU: someone else called us in this decode (fadeCheck)
   bool m_callersWhileMissed {false}; // JTDX-VU: someone else called us during the missed periods
   QString m_dxMissedCall;
+  QString m_houndPauseCall;       // JTDX-VU: Hound mode, Tx paused for this faded-out Fox (DX call kept)
+  qint64 m_houndPauseUntil {0};   // JTDX-VU: when the Hound pause gives up (ms since epoch)
   QString m_fadeWaitCall;         // JTDX-VU: station halted and queued by fadeCheck: Enable Tx shows "Waiting CALL"
   int m_fadeWaitMin {2};          // JTDX-VU: AutoSeq > Faded-out DX wait, minutes (0 = no limit)
   QTimer m_fadeTimeoutTimer;      // JTDX-VU: checks m_fadeDeadline every few seconds
@@ -944,6 +946,8 @@ private:
   void fadeCheck ();
   void setFadeWaiting (QString const& call);
   void fadeTimeoutStart (QString const& call);
+  void houndFadeCheck ();
+  void houndPauseEnd ();
   void fadeTimeout ();
   void qsoResumeSave (QString const& call);
   void qsoResume (QString const& call);

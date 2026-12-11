@@ -15,7 +15,9 @@ Used for the Waiting CALL / fade halt and queue-takeover tests in HANDOVER.md.
   folder), `REPLY` (text of the decode the UDP Reply goes to, default
   `CQ SP9IMY`), `JVU` / `CONF` (extra ini lines for the `[JTDXVU]` /
   `[Configuration]` sections, newline-separated, e.g. `CONF=AutoQSOLogging=true`)
-  `COMMON` (extra `[Common]` lines, e.g. `EnableHoundMode=true`) and `BIN`
+  `COMMON` (extra `[Common]` lines, e.g. `EnableHoundMode=true`), `VFO`
+  (dial in Hz; Hound mode needs one off the FT8 calling frequencies, e.g.
+  `VFO=14090000`, and split: `CONF='SplitMode=@Variant(\0\0\0\x7f\0\0\0\x1eTransceiverFactory::SplitMode\0\0\0\0\xfsplit_mode_rig\0)'`) and `BIN`
   (the app binary, default this tree's bundle). Run at most two at a time:
   more ran macOS out of SysV shared memory (32 segments) on 2026-12-11. The test's
   `wsjtx_log.adi` is kept with its ALL.TXT.

@@ -307,6 +307,35 @@ Last updated: 2026-12-11
 
 ## What changed
 
+### 2026-12-11 — Hound mode: a faded-out Fox pauses Tx, back on at his next decode
+
+Miguel KK4CDK answered the rc12 mail: "Halt and queue a faded-out DX" was
+off on his side (default is on since rc10, so it was unticked at some
+point), Hound mode was on ("If it is a DXPEdition you have to use the
+HoundMode"), and he could not find "AutoSeq" (it is the main-window button
+under AutoTX, label AutoSeq0..7, green when on). `fadeCheck` skipped Hound
+mode, so the fade halt could never work for a Fox/Hound DXpedition.
+
+New `houndFadeCheck` / `houndPauseEnd` (fadeCheck hands over to it in
+Hound mode). No queue in Hound mode: the Fox not decoded for 2 of our Rx
+periods -> haltTx (history kept), DX call, Tx message and Tx frequency
+kept, Enable Tx reads Waiting CALL (`setFadeWaiting`). The Fox sends every
+period, so his first decode again clicks Enable Tx on; AutoSeq then goes on
+from the same message. Faded-out DX wait ends it (Tx stays off); Enable
+Tx by hand, another DX call or Hound mode off end it too. Same AutoSeq
+menu switch. `queueChanged` no longer clears Waiting for a Hound pause
+(the Fox is not queued); process_Auto's "caller while waiting" skipped in
+Hound mode. fadetest: `VFO=` env (Hound mode is switched off on the FT8
+calling frequencies, which is why `EnableHoundMode=true` did not stick
+before) plus split `CONF` line, in tools/fadetest/README.md.
+
+Tests (VFO 14.090, split rig, Fox 3B8XY at 1500 Hz):
+houndH1 Fox gone periods 4-6 -> paused 05:30:43, back on at his 05:31:00
+decode, R-13, RR73, end of DXpedition QSO (PASS); houndH2 same with the
+switch off: kept calling, stock (PASS); houndH3 pause while sending R-14
+-> resumed with R-14, RR73 (PASS); houndH4 Fox never back, WAIT=1 ->
+"wait over, Tx off" one minute after the pause (PASS).
+
 ### 2026-12-11 — Version 0.7.7-rc12
 
 Manoj: "publish rc12 for Miguel", then mail him once it is ready.

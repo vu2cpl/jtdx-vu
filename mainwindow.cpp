@@ -4352,7 +4352,9 @@ void MainWindow::fadeCheck ()
 {
   auto const base = m_hisCall.isEmpty () ? QString {} : Radio::base_callsign (m_hisCall);
   if (base != m_dxMissedCall) { m_dxMissedCall = base; m_dxMissed = 0; m_callersWhileMissed = false; }
-  if (!m_autoseq || m_houndMode || m_mode == "JTTY" || base.isEmpty ()
+  if (m_houndMode) { houndFadeCheck (); return; }
+  if (!m_houndPauseCall.isEmpty ()) houndPauseEnd ();   // Hound mode switched off while paused
+  if (!m_autoseq || m_mode == "JTTY" || base.isEmpty ()
       || !ui->actionFadeHaltQueue->isChecked ()   // AutoSeq menu: off = stock JTDX, keep calling him
       || !m_enableTx || !m_curMsgTx.startsWith (m_hisCall + " ")) {
     m_dxMissed = 0;
@@ -4402,6 +4404,70 @@ void MainWindow::fadeCheck ()
                      .arg (call).arg (kFadePeriods), 30000);
   if (m_config.write_decoded_debug ()) writeToALLTXT ("Fade: " + call + " not decoded, halted and queued");
   fadeTimeoutStart (call);
+}
+
+// JTDX-VU (KK4CDK, 11-12-2026): "If it is a DXpedition you have to use the
+// HoundMode".  The queue is not used in Hound mode (the Fox works many
+// Hounds; Hound Tx frequency jumps and the three R+report tries stay as they
+// are), so a faded-out Fox only pauses Tx: the Fox not decoded for 2 of our
+// Rx periods -> Enable Tx off, his call, our message and the Tx frequency
+// kept, Enable Tx reads "Waiting CALL".  The Fox sends every period, so the
+// first decode of him again puts Enable Tx back on and the exchange goes on
+// from where it stopped.  AutoSeq > "Halt and queue a faded-out DX" switches
+// it, AutoSeq > "Faded-out DX wait" ends the pause (Tx stays off).  Enable Tx
+// switched on by hand, or another DX call, ends it too.
+void MainWindow::houndFadeCheck ()
+{
+  auto const now = QDateTime::currentMSecsSinceEpoch ();
+  auto const base = m_hisCall.isEmpty () ? QString {} : Radio::base_callsign (m_hisCall);
+  if (!m_houndPauseCall.isEmpty ()) {
+    auto const call = m_houndPauseCall;
+    if (m_enableTx || base != Radio::base_callsign (call)) {houndPauseEnd (); return;}   // the operator took over
+    if (m_dxHeard) {
+      houndPauseEnd ();
+      ui->enableTxButton->click ();
+      showStatusMessage (tr ("%1 decoded again: Enable Tx switched on, the QSO goes on").arg (call), 15000);
+      if (m_config.write_decoded_debug ()) writeToALLTXT ("Fade: Hound mode, " + call + " decoded again, Enable Tx on");
+      return;
+    }
+    if (m_fadeWaitMin > 0 && now >= m_houndPauseUntil) {
+      houndPauseEnd ();
+      showStatusMessage (tr ("%1 not decoded for %2 min: Tx stays off").arg (call).arg (m_fadeWaitMin), 30000);
+      if (m_config.write_decoded_debug ()) writeToALLTXT ("Fade: Hound mode, " + call + " wait over, Tx off");
+    }
+    return;
+  }
+  m_callersWhileMissed = false;
+  if (m_mode == "JTTY" || base.isEmpty () || !ui->actionFadeHaltQueue->isChecked ()
+      || !m_enableTx || !m_curMsgTx.startsWith (m_hisCall + " ") || m_dxHeard) {
+    m_dxMissed = 0;
+    return;
+  }
+  // only our Rx periods (the Fox's Tx periods) count, as in fadeCheck
+  auto const ms = m_msDecStarted % 86400000;
+  auto const secs = round (ms / 1000.0) + 1;
+  int const nmod = fmod (double (secs), 2.0 * m_TRperiod);
+  if (m_txFirst == (nmod != 0)) return;
+  if (++m_dxMissed < kFadePeriods) return;
+  m_dxMissed = 0;
+  auto const call = m_hisCall;
+  m_haltKeepHistory = true;
+  haltTx ("halted, Hound mode, " + call + " faded out, paused ");
+  m_haltKeepHistory = false;
+  m_houndPauseCall = call;
+  m_houndPauseUntil = now + qint64 (m_fadeWaitMin) * 60000;
+  setFadeWaiting (call);
+  showStatusMessage (tr ("Waiting for %1: not decoded for %2 Rx periods, Tx goes on when he is decoded")
+                     .arg (call).arg (kFadePeriods), 30000);
+  if (m_config.write_decoded_debug ()) writeToALLTXT ("Fade: Hound mode, " + call + " not decoded, Tx paused");
+}
+
+void MainWindow::houndPauseEnd ()
+{
+  if (m_houndPauseCall.isEmpty ()) return;
+  if (!m_fadeWaitCall.isEmpty () && Radio::base_callsign (m_fadeWaitCall) == Radio::base_callsign (m_houndPauseCall))
+    setFadeWaiting ({});
+  m_houndPauseCall.clear ();
 }
 
 // JTDX-VU (KK4CDK, 2026-12-09): "I gave him the report and the station fades
@@ -4591,7 +4657,7 @@ void MainWindow::queueChanged ()
       item->setToolTip (tr ("Waiting: called when he sends CQ, RRR, RR73 or 73"));
     }
   if (!m_fadeWaitCall.isEmpty ()) {   // JTDX-VU: the faded-out station, waiting
-    if (!queued (m_fadeWaitCall)) setFadeWaiting ({});
+    if (!queued (m_fadeWaitCall) && m_houndPauseCall.isEmpty ()) setFadeWaiting ({});   // a Hound-mode pause is not queued
     else
       for (int i = 0; i < m_queueList->count (); ++i)
         if (Radio::base_callsign (m_queueList->item (i)->text ()) == Radio::base_callsign (m_fadeWaitCall)) {
@@ -4812,7 +4878,7 @@ void MainWindow::process_Auto()
       // received, so first put our Tx period opposite the one it was heard in
       // JTDX-VU: so does a station calling us while a faded-out DX waits
       // ("Waiting CALL"): Tx was stopped only because nobody else called
-      bool const fadeCaller = !m_fadeWaitCall.isEmpty () && !queued (hisCall)
+      bool const fadeCaller = !m_fadeWaitCall.isEmpty () && !queued (hisCall) && !m_houndMode
         && m_status != QsoHistory::RCQ && m_status != QsoHistory::SCQ && m_status != QsoHistory::SCALL;
       if ((queued (hisCall) || fadeCaller) && !m_enableTx && m_mode != "JTTY") {
         auto const waiting = m_fadeWaitCall;   // Enable Tx on clears it
