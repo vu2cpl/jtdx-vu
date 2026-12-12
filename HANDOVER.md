@@ -309,6 +309,21 @@ Last updated: 2026-12-11
 
 ## What changed
 
+### 2026-12-12 — KK4CDK: picked DX still called while busy; Polite mode tried and dropped (no code change)
+
+Miguel (rc14): "Halt TX if operator I called answered to other operator"
+"doesn't work at all", and a "Call when free" pick is called on when the DX
+goes back to another station. Both are the 20-10-2026 rule: the halt covers
+only AutoSeq's own picks; a double-click, UDP Reply or queue pick
+(`m_dblClickCall`) is called until the Tx watchdog. A "Polite mode" AutoSeq
+item (picked DX in another QSO: halt and queue until CQ/RRR/RR73/73) was
+built and reverted unused. Manoj: a DXpedition takes the stations it hears
+calling, so not calling keeps you out of its pile; calling a busy station is
+not impolite. The rule stays. His `DG5LP RR73; K8VEB KK4CDK -22` was the
+Special Message (on by default; a queue pick counts as our run, `m_cqRunQso`).
+Reply sent by Manoj 12-12-2026 (draft:
+`~/projects/JTDX-records/jtdx-vu-busy-dx-sm-to-KK4CDK-2026-12-12.txt`).
+
 ### 2026-12-11 — Version 0.7.7-rc14
 
 Manoj: "publish rc14 for Miguel with the TCI fix". `Versions.cmake` rc13
