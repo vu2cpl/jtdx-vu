@@ -127,5 +127,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "JTDX-VU $GITHUB_REF_NAME" --notes "macOS builds attached by CI."
+          # an -rc tag is a pre-release, never "latest" (the update check
+          # offers "latest"; rc15 went out as a full release, 12-12-2026)
+          pre=""; case "$GITHUB_REF_NAME" in *-rc*) pre="--prerelease --latest=false";; esac
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" $pre --title "JTDX-VU $GITHUB_REF_NAME" --notes "macOS builds attached by CI."
           gh release upload "$GITHUB_REF_NAME" "$Z" "$Z.sha256" --clobber

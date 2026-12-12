@@ -318,6 +318,12 @@ pre-release (arm64 + Windows from CI). rc15 = rc14 + the Special Message
 rework, all data modes one mode in every lookup, Club Log hourly check and
 ALL.TXT logging (4b511568), and the Club Log age warning (7e04c528). Plan: a
 few days on air for those and the post-v0.7.6 items, then v0.7.7.
+CI created the release as a **full release** (the workflows' `gh release
+create` had no `--prerelease`; earlier rcs were made pre-release by hand
+first), so it was briefly "latest" and the update check would have offered it
+to v0.7.6 users. Marked pre-release, "latest" back to v0.7.6, minutes after
+CI finished. Both workflows now create an `-rc` tag's release with
+`--prerelease --latest=false`.
 
 ### 2026-12-12 — Club Log data over a week old: warning window
 
