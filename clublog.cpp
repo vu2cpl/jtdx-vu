@@ -28,6 +28,7 @@
 #include <QLabel>
 #include <QPushButton>
 #include <QMessageBox>
+#include <QAbstractButton>
 #include <QCoreApplication>
 #include <QApplication>
 #include <QSystemTrayIcon>
@@ -52,6 +53,7 @@ namespace
   char const * const telegram_token_account = "telegram-bot-token";
   int const stale_hours = 24;
   int const local_overlap_days = 7;     // local QSOs this long before a fetch are also counted
+  int const age_warn_days = 7;          // JTDX-VU: older than this: warning window
 
   // Secrets (Club Log app password, Telegram bot token) are kept out of
   // JTDX-VU.ini where the OS has a credential store: the macOS Keychain
@@ -292,6 +294,46 @@ void ClubLog::on_adif_reply (QNetworkReply * reply)
   write_settings ();
   Q_EMIT status_message (status_text ());
   Q_EMIT log_updated ();
+  if (age_box_) age_box_->close ();   // JTDX-VU: data is fresh again
+}
+
+// JTDX-VU (Manoj 12-12-2026): Club Log data more than a week old is shown
+// in a warning window like the update notice ("big conspicuous banner"): a
+// profile's copy stayed weeks old unseen and its New DXCC / band / mode
+// status was wrong. Shown at most once a day while the copy is old; closed
+// when a fetch succeeds.
+void ClubLog::check_age ()
+{
+  auto const now = QDateTime::currentDateTimeUtc ();
+  qint64 const days = last_fetch_.isValid () ? last_fetch_.daysTo (now) : -1;
+  if (!enabled_ || (days >= 0 && days < age_warn_days))
+    {
+      if (age_box_) age_box_->close ();
+      return;
+    }
+  if (age_box_ || (age_shown_.isValid () && age_shown_.secsTo (now) < 24 * 3600)) return;
+  age_shown_ = now;
+  auto const heading = days < 0 ? tr ("Club Log data has never been fetched")
+                                : tr ("Club Log data is %1 days old").arg (days);
+  auto const since = days < 0 ? QString {} : tr ("Last fetched %1 UTC. ").arg (last_fetch_.toString ("dd-MM-yyyy hh:mm"));
+  auto * box = new QMessageBox {QMessageBox::Warning, QCoreApplication::applicationName () + " - " + tr ("Club Log"),
+      QString {"<p style='font-size:20pt; font-weight:bold; color:#d00000;'>%1</p>"
+               "<p>%2New DXCC, new band and new mode are judged from it, so QSOs made since then "
+               "may show as new.</p><p>Refresh now fetches it again. If that fails, the reason is in "
+               "the status bar and in ALL.TXT.</p>"}.arg (heading.toHtmlEscaped (), since.toHtmlEscaped ()),
+      QMessageBox::NoButton, qobject_cast<QWidget *> (parent ())};
+  box->setObjectName ("jtdxvuClubLogAge");
+  box->setTextFormat (Qt::RichText);
+  auto * refresh_button = box->addButton (tr ("Refresh now"), QMessageBox::AcceptRole);
+  box->addButton (tr ("Later"), QMessageBox::RejectRole);
+  connect (refresh_button, &QAbstractButton::clicked, this, &ClubLog::refresh);
+  box->setAttribute (Qt::WA_DeleteOnClose);
+  box->setWindowModality (Qt::NonModal);
+  age_box_ = box;
+  box->show ();
+  box->raise ();
+  box->activateWindow ();
+  Q_EMIT status_message (heading);
 }
 
 QString ClubLog::status_text () const

@@ -309,6 +309,20 @@ Last updated: 2026-12-11
 
 ## What changed
 
+### 2026-12-12 — Club Log data over a week old: warning window
+
+Manoj asked for "a big conspicuous banner if Club Log data is more than 1 week
+old, similar to update available". `ClubLog::check_age` shows a non-modal
+warning box (large red heading "Club Log data is N days old", last fetch
+time, Refresh now / Later) when enabled and the cache is over 7 days old or
+was never fetched. Checked 63 s after start and 60 s after each hourly
+`refresh_if_stale`, so a fetch that works closes it before it shows; at most
+once a day; closed on a successful fetch. Heading also goes to the status bar
+and ALL.TXT. Tested with the harness (LastFetch 15-11-2026: box shown at
+start + 60 s, "Club Log data is 27 days old" in ALL.TXT). Harness note: never
+run the bundle with `QT_QPA_PLATFORM=offscreen`: it has no offscreen plugin
+and aborts at start-up (12-12-2026 crash report, rc14 test build).
+
 ### 2026-12-12 — Special Message as in MSHV; all data modes one mode; Club Log refreshed hourly
 
 On QO-100 (rc19-priv, 12:34-12:40 UTC) the Special Message went badly:

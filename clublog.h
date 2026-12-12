@@ -13,6 +13,7 @@
 #include <QHash>
 #include <QDateTime>
 #include <QString>
+#include <QPointer>
 
 class QSettings;
 class QNetworkAccessManager;
@@ -37,6 +38,7 @@ public:
 
   void refresh ();                      // fetch now
   void refresh_if_stale ();             // fetch when enabled and cache is older than 24 h
+  void check_age ();                    // JTDX-VU: warning window when the cache is over a week old
 
   // alert on a decode from 'call' if its DXCC is needed on this band / mode
   void check_decode (LogBook & logbook, QString const& call, double dial_freq, QString const& mode);
@@ -68,6 +70,8 @@ private:
   QString callsign_;
   QDateTime last_fetch_;                // UTC
   int qso_count_ {0};
+  QPointer<QWidget> age_box_;           // the "Club Log data is N days old" window
+  QDateTime age_shown_;                 // UTC, last time it was shown (once a day at most)
 
   // alerts
   bool alert_atno_ {true};

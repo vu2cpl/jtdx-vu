@@ -1394,7 +1394,11 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
     // than its 24 h limit.
     auto * t = new QTimer {this};
     connect (t, &QTimer::timeout, m_clubLog, &ClubLog::refresh_if_stale);
+    // JTDX-VU: over a week old -> warning window; a minute after each try,
+    // so a fetch that succeeds closes it before it is ever shown
+    connect (t, &QTimer::timeout, this, [this] {QTimer::singleShot (60000, m_clubLog, &ClubLog::check_age);});
     t->start (3600 * 1000);
+    QTimer::singleShot (63000, m_clubLog, &ClubLog::check_age);
   }
   if(m_config.monitor_off_at_startup()) m_monitoroff=true;
 

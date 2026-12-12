@@ -183,6 +183,10 @@ or Pi 5 is recommended.
     before, only at start-up, so a profile left running kept a weeks-old
     copy), or on demand with "Refresh now". Every result, a failed or
     refused fetch included, is written to ALL.TXT.
+  - When the data is more than a week old (or was never fetched), a red
+    warning window says so, like the update notice, with **Refresh now**
+    and **Later**. It comes a minute after start-up and after each hourly
+    check, at most once a day, and closes when a fetch succeeds.
 - **Band and mode buttons** (after the MSHV switcher by LZ2HV). Two
   a single compact row above the decode panes (modes | bands | Show filter): one click changes mode, or moves to a
   band's working frequency for the current mode. The current band and
