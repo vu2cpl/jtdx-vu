@@ -309,6 +309,54 @@ Last updated: 2026-12-11
 
 ## What changed
 
+### 2026-12-12 — Special Message as in MSHV; all data modes one mode; Club Log refreshed hourly
+
+On QO-100 (rc19-priv, 12:34-12:40 UTC) the Special Message went badly:
+EA4DEI repeated his R-14 three times after `EA4DEI RR73; X <VU2CPL> rpt`, and
+each repeat sent a **new** Special Message naming a different next station.
+EA7E, who had answered R+06, was dropped for DO4FB and never got his RR73.
+Manoj turned it off; it works for him in MSHV.
+- **MSHV** (`MultiAnswerModW::DecodeMacros` / `MakeSMsg`): public MSHV allows
+  SM only in MA DXpedition with every Tx slot busy (MSHV-Mac private also in MA
+  Standard with "AS"). The next station comes from the queue and moves into
+  "Now", so he is an active QSO at once; the RR73 station is done.
+- **Now** (`smTakeover`, `smNextAfter`, `m_smDx`): one Special Message per DX
+  (a repeated R-report gets a plain RR73); once the named next station answers
+  (R-report, RRR, RR73, 73) he is worked even if the DX repeated in the same
+  decode (end-of-decode check, the DX's line may run `process_Auto` first);
+  and at the DX's end of QSO the next station is taken even with autolog on
+  and Auto CQ off (that case halted Tx at FIN).
+- **Not the encoding:** JTDX's `pack77_01` and `ihashcall` match WSJT-X
+  (hash 115 for VU2CPL at -O0/-O2/-O3). **Receive side already works:** JTDX's
+  FT8 decoder splits a type 0.1 message into two standard lines
+  (`lib/msgparser.f90`, normal mode too); an earlier claim that JTDX callers
+  misread it was wrong. WSJT-X's development tree (23-09-2026) does not react
+  to the RR73 half in normal mode (its unit test `dualFoxMessage...`).
+- Tests (`tools/fadetest`, signals made with `build/ft8sim` **without fading**:
+  fspread 0.1 Hz / delay 1 ms made them undecodable in the harness):
+  EA7E answers while EA4DEI repeats -> `EA7E VU2CPL RR73`; EA7E silent ->
+  `EA4DEI VU2CPL RR73`, then EA7E worked after EA4DEI's 73; our DX sends
+  `VU2CPL RR73; K1ABC <EA4DEI> -12` -> 73 and logged; `K1ABC RR73; VU2CPL
+  <EA4DEI> -08` -> R-report.
+
+**All data modes are one mode** (Manoj: "all data modes should be counted as
+one"; universal rule now in `~/.claude/CLAUDE.md`). DF8RU (FT4 on QO-100,
+Club Log MODE MFSK without SUBMODE) was taken as new on 13cm FT8. The
+17-11-2026 fix (79a06a1c) grouped only DXCC "per mode". Now every lookup in
+`logbook/adif.cpp` (callsign, prefix, grid, CQ/ITU zone, DXCC; per band and
+per mode) keys on `dxccModeGroup` (CW / PHONE / DATA); MFSK with no SUBMODE
+stays MFSK = DATA. `tools/dxcc_modegroup_test.cpp` checks callsign lookups
+too, all pass. (DF8RU was called from the queue or a click: with "Call
+priority CQ" off, AutoSeq answers another's CQ only for queued stations.)
+
+**Club Log was fetched only at start-up**; profiles left running kept copies
+weeks old (Aether QO-100 15-11, FLEX VITA49 16-11, RGO one 15-11, QO-100
+18-10, default 06-10). Now checked every hour (fetched when over 24 h), and
+every Club Log status line goes to ALL.TXT. Per-profile Club Log settings stay
+(Manoj: callsign is per profile). No log merging between profiles: Club Log is
+the common source. Profile check 12-12-2026: "Halt TX if operator I called
+answered to other operator" off and "Call worked B4 callsigns" on in all seven.
+
 ### 2026-12-12 — KK4CDK: picked DX still called while busy; Polite mode tried and dropped (no code change)
 
 Miguel (rc14): "Halt TX if operator I called answered to other operator"

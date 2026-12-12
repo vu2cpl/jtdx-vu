@@ -33,3 +33,13 @@ Used for the Waiting CALL / fade halt and queue-takeover tests in HANDOVER.md.
 `run.sh` takes its scripts and `sig/` from this folder and writes to
 `$OUT` (default `/Volumes/HUB_NVME/claude-scratch/JTDX/fadetest`).
 `ft2udp_run.sh` still points at the scratch folder; adjust `D=`/`W=`.
+
+Special Message tests (12-12-2026): signals made with
+`build/ft8sim "MSG" F0 0.0 0.0 0.0 0 1 -8` - **no fading**: fspread 0.1 Hz
+with 1 ms delay made them undecodable here. Send side (EA4DEI 1200 Hz, EA7E
+1700 Hz, `CONF=AutoQSOLogging=true REPLY="VU2CPL EA4DEI"`):
+`SCHED=0:xcall,2:xrr,2:ycall,4:xrr,4:yrr,6:y73` (EA7E answers while EA4DEI
+repeats) and `SCHED=0:xcall,2:xrr,2:ycall,4:xrr,6:x73,6:ycall,8:yrr,10:y73`
+(EA7E silent). Receive side (`REPLY="CQ EA4DEI"`): `VU2CPL RR73; K1ABC
+<EA4DEI> -12` and `K1ABC RR73; VU2CPL <EA4DEI> -08`. Kept in
+`/Volumes/HUB_NVME/claude-scratch/JTDX/sigsm`.

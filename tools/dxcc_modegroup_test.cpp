@@ -51,7 +51,11 @@ namespace
     // Chad: FT4 (MFSK + SUBMODE), confirmed
     "<CALL:5>TT8XX<QSO_DATE:8>20240101<TIME_ON:4>1000<BAND:3>15M<MODE:4>MFSK<SUBMODE:3>FT4<LOTW_QSL_RCVD:1>Y<EOR>\n"
     // Italy: one confirmed QSO with the mainland
-    "<CALL:5>I2XYZ<QSO_DATE:8>20220101<TIME_ON:4>1000<BAND:3>20M<MODE:3>FT8<LOTW_QSL_RCVD:1>Y<EOR>\n";
+    "<CALL:5>I2XYZ<QSO_DATE:8>20220101<TIME_ON:4>1000<BAND:3>20M<MODE:3>FT8<LOTW_QSL_RCVD:1>Y<EOR>\n"
+    // DF8RU on QO-100: FT4 that Club Log keeps as MODE MFSK with no SUBMODE
+    "<CALL:5>DF8RU<QSO_DATE:8>20261006<TIME_ON:6>145852<BAND:4>13CM<MODE:4>MFSK<PROP_MODE:3>SAT<QSL_RCVD:1>Y<EOR>\n"
+    // W1CW: CW only
+    "<CALL:4>W1CW<QSO_DATE:8>20250101<TIME_ON:4>1000<BAND:3>20M<MODE:2>CW<QSL_RCVD:1>Y<EOR>\n";
 }
 
 int main (int argc, char * argv[])
@@ -110,7 +114,13 @@ int main (int argc, char * argv[])
   adif.load ("", "", "");
 
   check (adif.matchCountry (cameroon, "", ""), "Cameroon worked");
-  check (!adif.matchCountry (cameroon, "", "FT8"), "exact name: no confirmed FT8 with Cameroon (the old check)");
+  check (adif.matchCountry (cameroon, "", "FT8"), "per-mode lookups use the group too: confirmed RTTY covers Cameroon FT8");
+  // all data modes count as one for the callsign and the band (Manoj 12-12-2026)
+  check (adif.match ("DF8RU", "13cm", "FT8"), "DF8RU worked FT4 (MFSK, no SUBMODE) on 13cm: FT8 on 13cm not new");
+  check (adif.match ("DF8RU", "", "JT65"), "DF8RU: any data mode is worked");
+  check (!adif.match ("DF8RU", "13cm", "CW"), "DF8RU: CW on 13cm is still new");
+  check (!adif.match ("W1CW", "20m", "FT8"), "W1CW, CW only: FT8 is new");
+  check (adif.match ("W1CW", "20m", "CW"), "W1CW CW on 20m worked");
   check (adif.matchCountryModeGroup (cameroon, "FT8"), "Cameroon FT8 covered by confirmed RTTY (TJ1GD on 12m: no New mode)");
   check (adif.matchCountryModeGroup (cameroon, "FT4"), "Cameroon FT4 covered by confirmed RTTY");
   check (adif.matchCountryModeGroup (cameroon, "CW"), "Cameroon CW confirmed");

@@ -142,7 +142,8 @@ void ADIF::_loadFile(const QString filename, const QString mycall, const QString
                 q.call = _extractField(record,"CALL:");
                 q.band = _extractField(record,"BAND:").toLower();
                 q.mode = _extractField(record,"MODE:").toUpper();
-                if (q.mode == "MFSK") q.mode = _extractField(record,"SUBMODE:").toUpper();
+                // JTDX-VU: Club Log keeps FT4 as MODE MFSK without SUBMODE - still a data mode
+                if (q.mode == "MFSK" && !_extractField(record,"SUBMODE:").isEmpty ()) q.mode = _extractField(record,"SUBMODE:").toUpper();
                 if (q.mode.left(3) == "JT9") q.mode = "JT9";
                 else if (q.mode.left(4) == "JT65") q.mode = "JT65";
                 q.date = _extractField(record,"QSO_DATE:");
@@ -152,13 +153,13 @@ void ADIF::_loadFile(const QString filename, const QString mycall, const QString
                     _data.insert(q.call,q);
                     _callsWorked.insert(q.call,_callsWorked.value(q.call,0)+1);
                     _callsbandWorked.insert(q.call+q.band,_callsbandWorked.value(q.call+q.band,0)+1);
-                    _callsmodeWorked.insert(q.call+q.mode,_callsmodeWorked.value(q.call+q.mode,0)+1);
-                    _callsbandmodeWorked.insert(q.call+q.band+q.mode,_callsbandmodeWorked.value(q.call+q.band+q.mode,0)+1);
+                    _callsmodeWorked.insert(q.call+dxccModeGroup(q.mode),_callsmodeWorked.value(q.call+dxccModeGroup(q.mode),0)+1);
+                    _callsbandmodeWorked.insert(q.call+q.band+dxccModeGroup(q.mode),_callsbandmodeWorked.value(q.call+q.band+dxccModeGroup(q.mode),0)+1);
                     if (counts_for_status) {
                     _pxsWorked.insert(Radio::striped_prefix(Radio::effective_prefix(q.call)), _pxsWorked.value(Radio::striped_prefix(Radio::effective_prefix(q.call)),0)+1);
                     _pxsbandWorked.insert(Radio::striped_prefix(Radio::effective_prefix(q.call))+q.band, _pxsbandWorked.value(Radio::striped_prefix(Radio::effective_prefix(q.call))+q.band,0)+1);
-                    _pxsmodeWorked.insert(Radio::striped_prefix(Radio::effective_prefix(q.call))+q.mode, _pxsmodeWorked.value(Radio::striped_prefix(Radio::effective_prefix(q.call))+q.mode,0)+1);
-                    _pxsbandmodeWorked.insert(Radio::striped_prefix(Radio::effective_prefix(q.call))+q.band+q.mode, _pxsbandmodeWorked.value(Radio::striped_prefix(Radio::effective_prefix(q.call))+q.band+q.mode,0)+1);
+                    _pxsmodeWorked.insert(Radio::striped_prefix(Radio::effective_prefix(q.call))+dxccModeGroup(q.mode), _pxsmodeWorked.value(Radio::striped_prefix(Radio::effective_prefix(q.call))+dxccModeGroup(q.mode),0)+1);
+                    _pxsbandmodeWorked.insert(Radio::striped_prefix(Radio::effective_prefix(q.call))+q.band+dxccModeGroup(q.mode), _pxsbandmodeWorked.value(Radio::striped_prefix(Radio::effective_prefix(q.call))+q.band+dxccModeGroup(q.mode),0)+1);
                     _counts.insert(q.mode,_counts.value(q.mode,0)+1);
                     }
                     QString country = counts_for_status ? _countries.find(q.call) : QString {};
@@ -166,23 +167,23 @@ void ADIF::_loadFile(const QString filename, const QString mycall, const QString
                         QStringList items = country.split(',');
                         _countriesWorked.insert(dxccKey(items), _countriesWorked.value(dxccKey(items),0)+1);
                         _countriesbandWorked.insert(dxccKey(items)+q.band, _countriesWorked.value(dxccKey(items)+q.band,0)+1);
-                        _countriesmodeWorked.insert(dxccKey(items)+q.mode, _countriesWorked.value(dxccKey(items)+q.mode,0)+1);
+                        _countriesmodeWorked.insert(dxccKey(items)+dxccModeGroup(q.mode), _countriesWorked.value(dxccKey(items)+dxccModeGroup(q.mode),0)+1);
                         _countriesmodegroupWorked.insert(dxccKey(items)+'|'+dxccModeGroup(q.mode), 1);
-                        _countriesbandmodeWorked.insert(dxccKey(items)+q.band+q.mode, _countriesWorked.value(dxccKey(items)+q.band+q.mode,0)+1);
+                        _countriesbandmodeWorked.insert(dxccKey(items)+q.band+dxccModeGroup(q.mode), _countriesWorked.value(dxccKey(items)+q.band+dxccModeGroup(q.mode),0)+1);
                         _cqzWorked.insert(items[3],_cqzWorked.value(items[3],0)+1);
                         _cqzbandWorked.insert(items[3]+q.band,_cqzbandWorked.value(items[3]+q.band,0)+1);
-                        _cqzmodeWorked.insert(items[3]+q.mode,_cqzmodeWorked.value(items[3]+q.mode,0)+1);
-                        _cqzbandmodeWorked.insert(items[3]+q.band+q.mode,_cqzbandmodeWorked.value(items[3]+q.band+q.mode,0)+1);
+                        _cqzmodeWorked.insert(items[3]+dxccModeGroup(q.mode),_cqzmodeWorked.value(items[3]+dxccModeGroup(q.mode),0)+1);
+                        _cqzbandmodeWorked.insert(items[3]+q.band+dxccModeGroup(q.mode),_cqzbandmodeWorked.value(items[3]+q.band+dxccModeGroup(q.mode),0)+1);
                         _ituzWorked.insert(items[4],_ituzWorked.value(items[4],0)+1);
                         _ituzbandWorked.insert(items[4]+q.band,_ituzbandWorked.value(items[4]+q.band,0)+1);
-                        _ituzmodeWorked.insert(items[4]+q.mode,_ituzmodeWorked.value(items[4]+q.mode,0)+1);
-                        _ituzbandmodeWorked.insert(items[4]+q.band+q.mode,_ituzbandmodeWorked.value(items[4]+q.band+q.mode,0)+1);
+                        _ituzmodeWorked.insert(items[4]+dxccModeGroup(q.mode),_ituzmodeWorked.value(items[4]+dxccModeGroup(q.mode),0)+1);
+                        _ituzbandmodeWorked.insert(items[4]+q.band+dxccModeGroup(q.mode),_ituzbandmodeWorked.value(items[4]+q.band+dxccModeGroup(q.mode),0)+1);
                     }
                     if (counts_for_status && q.gridsquare.length() > 3) { // grid exists
                         _gridsWorked.insert(q.gridsquare.left(4).toUpper(),_gridsWorked.value(q.gridsquare.left(4).toUpper(),0)+1);
                         _gridsbandWorked.insert(q.gridsquare.left(4).toUpper()+q.band,_gridsbandWorked.value(q.gridsquare.left(4).toUpper()+q.band,0)+1);
-                        _gridsmodeWorked.insert(q.gridsquare.left(4).toUpper()+q.mode,_gridsmodeWorked.value(q.gridsquare.left(4).toUpper()+q.mode,0)+1);
-                        _gridsbandmodeWorked.insert(q.gridsquare.left(4).toUpper()+q.band+q.mode,_gridsbandmodeWorked.value(q.gridsquare.left(4).toUpper()+q.band+q.mode,0)+1);
+                        _gridsmodeWorked.insert(q.gridsquare.left(4).toUpper()+dxccModeGroup(q.mode),_gridsmodeWorked.value(q.gridsquare.left(4).toUpper()+dxccModeGroup(q.mode),0)+1);
+                        _gridsbandmodeWorked.insert(q.gridsquare.left(4).toUpper()+q.band+dxccModeGroup(q.mode),_gridsbandmodeWorked.value(q.gridsquare.left(4).toUpper()+q.band+dxccModeGroup(q.mode),0)+1);
                     }
                 }
             }
@@ -228,35 +229,35 @@ void ADIF::add(const QString call, const QString band, const QString mode, const
     _data.insert(q.call,q);
     _callsWorked.insert(q.call,_callsWorked.value(q.call,0)+1);
     _callsbandWorked.insert(q.call+q.band,_callsbandWorked.value(q.call+q.band,0)+1);
-    _callsmodeWorked.insert(q.call+q.mode,_callsmodeWorked.value(q.call+q.mode,0)+1);
-    _callsbandmodeWorked.insert(q.call+q.band+q.mode,_callsbandmodeWorked.value(q.call+q.band+q.mode,0)+1);
+    _callsmodeWorked.insert(q.call+dxccModeGroup(q.mode),_callsmodeWorked.value(q.call+dxccModeGroup(q.mode),0)+1);
+    _callsbandmodeWorked.insert(q.call+q.band+dxccModeGroup(q.mode),_callsbandmodeWorked.value(q.call+q.band+dxccModeGroup(q.mode),0)+1);
     _pxsWorked.insert(Radio::striped_prefix(Radio::effective_prefix(q.call)), _pxsWorked.value(Radio::striped_prefix(Radio::effective_prefix(q.call)),0)+1);
     _pxsbandWorked.insert(Radio::striped_prefix(Radio::effective_prefix(q.call))+q.band, _pxsbandWorked.value(Radio::striped_prefix(Radio::effective_prefix(q.call))+q.band,0)+1);
-    _pxsmodeWorked.insert(Radio::striped_prefix(Radio::effective_prefix(q.call))+q.mode, _pxsmodeWorked.value(Radio::striped_prefix(Radio::effective_prefix(q.call))+q.mode,0)+1);
-    _pxsbandmodeWorked.insert(Radio::striped_prefix(Radio::effective_prefix(q.call))+q.band+q.mode, _pxsbandmodeWorked.value(Radio::striped_prefix(Radio::effective_prefix(q.call))+q.band+q.mode,0)+1);
+    _pxsmodeWorked.insert(Radio::striped_prefix(Radio::effective_prefix(q.call))+dxccModeGroup(q.mode), _pxsmodeWorked.value(Radio::striped_prefix(Radio::effective_prefix(q.call))+dxccModeGroup(q.mode),0)+1);
+    _pxsbandmodeWorked.insert(Radio::striped_prefix(Radio::effective_prefix(q.call))+q.band+dxccModeGroup(q.mode), _pxsbandmodeWorked.value(Radio::striped_prefix(Radio::effective_prefix(q.call))+q.band+dxccModeGroup(q.mode),0)+1);
     _counts.insert(q.mode,_counts.value(q.mode,0)+1);
     QString country = _countries.find(q.call);
     if (!country.isEmpty ()) {
         QStringList items = country.split(',');
         _countriesWorked.insert(dxccKey(items), _countriesWorked.value(dxccKey(items),0)+1);
         _countriesbandWorked.insert(dxccKey(items)+q.band, _countriesWorked.value(dxccKey(items)+q.band,0)+1);
-        _countriesmodeWorked.insert(dxccKey(items)+q.mode, _countriesWorked.value(dxccKey(items)+q.mode,0)+1);
+        _countriesmodeWorked.insert(dxccKey(items)+dxccModeGroup(q.mode), _countriesWorked.value(dxccKey(items)+dxccModeGroup(q.mode),0)+1);
         _countriesmodegroupWorked.insert(dxccKey(items)+'|'+dxccModeGroup(q.mode), 1);
-        _countriesbandmodeWorked.insert(dxccKey(items)+q.band+q.mode, _countriesWorked.value(dxccKey(items)+q.band+q.mode,0)+1);
+        _countriesbandmodeWorked.insert(dxccKey(items)+q.band+dxccModeGroup(q.mode), _countriesWorked.value(dxccKey(items)+q.band+dxccModeGroup(q.mode),0)+1);
         _cqzWorked.insert(items[3],_cqzWorked.value(items[3],0)+1);
         _cqzbandWorked.insert(items[3]+q.band,_cqzbandWorked.value(items[3]+q.band,0)+1);
-        _cqzmodeWorked.insert(items[3]+q.mode,_cqzmodeWorked.value(items[3]+q.mode,0)+1);
-        _cqzbandmodeWorked.insert(items[3]+q.band+q.mode,_cqzbandmodeWorked.value(items[3]+q.band+q.mode,0)+1);
+        _cqzmodeWorked.insert(items[3]+dxccModeGroup(q.mode),_cqzmodeWorked.value(items[3]+dxccModeGroup(q.mode),0)+1);
+        _cqzbandmodeWorked.insert(items[3]+q.band+dxccModeGroup(q.mode),_cqzbandmodeWorked.value(items[3]+q.band+dxccModeGroup(q.mode),0)+1);
         _ituzWorked.insert(items[4],_ituzWorked.value(items[4],0)+1);
         _ituzbandWorked.insert(items[4]+q.band,_ituzbandWorked.value(items[4]+q.band,0)+1);
-        _ituzmodeWorked.insert(items[4]+q.mode,_ituzmodeWorked.value(items[4]+q.mode,0)+1);
-        _ituzbandmodeWorked.insert(items[4]+q.band+q.mode,_ituzbandmodeWorked.value(items[4]+q.band+q.mode,0)+1);
+        _ituzmodeWorked.insert(items[4]+dxccModeGroup(q.mode),_ituzmodeWorked.value(items[4]+dxccModeGroup(q.mode),0)+1);
+        _ituzbandmodeWorked.insert(items[4]+q.band+dxccModeGroup(q.mode),_ituzbandmodeWorked.value(items[4]+q.band+dxccModeGroup(q.mode),0)+1);
     }
     if (q.gridsquare.length() > 3) {
         _gridsWorked.insert(q.gridsquare.left(4).toUpper(),_gridsWorked.value(q.gridsquare.left(4).toUpper(),0)+1);
         _gridsbandWorked.insert(q.gridsquare.left(4).toUpper()+q.band,_gridsbandWorked.value(q.gridsquare.left(4).toUpper()+q.band,0)+1);
-        _gridsmodeWorked.insert(q.gridsquare.left(4).toUpper()+q.mode,_gridsmodeWorked.value(q.gridsquare.left(4).toUpper()+q.mode,0)+1);
-        _gridsbandmodeWorked.insert(q.gridsquare.left(4).toUpper()+q.band+q.mode,_gridsbandmodeWorked.value(q.gridsquare.left(4).toUpper()+q.band+q.mode,0)+1);
+        _gridsmodeWorked.insert(q.gridsquare.left(4).toUpper()+dxccModeGroup(q.mode),_gridsmodeWorked.value(q.gridsquare.left(4).toUpper()+dxccModeGroup(q.mode),0)+1);
+        _gridsbandmodeWorked.insert(q.gridsquare.left(4).toUpper()+q.band+dxccModeGroup(q.mode),_gridsbandmodeWorked.value(q.gridsquare.left(4).toUpper()+q.band+dxccModeGroup(q.mode),0)+1);
     }        
     //qDebug() << "Added as worked:" << call << band << mode << date;
 }
@@ -266,9 +267,9 @@ bool ADIF::match(const QString call, const QString band, const QString mode)
 {
 
     if (band.isEmpty () && mode.isEmpty ()) return _callsWorked.value(call,0) > 0;
-    else if (band.isEmpty ()) return _callsmodeWorked.value(call+mode,0) > 0;
+    else if (band.isEmpty ()) return _callsmodeWorked.value(call+dxccModeGroup(mode),0) > 0;
     else if (mode.isEmpty ()) return _callsbandWorked.value(call+band,0) > 0;
-    else return _callsbandmodeWorked.value(call+band+mode,0) > 0;
+    else return _callsbandmodeWorked.value(call+band+dxccModeGroup(mode),0) > 0;
 }    
 
 // return true if in the log same band and mode
@@ -276,9 +277,9 @@ bool ADIF::matchPx(const QString call, const QString band, const QString mode)
 {
     
     if (band.isEmpty () && mode.isEmpty ()) return _pxsWorked.value(Radio::striped_prefix(Radio::effective_prefix(call)),0) > 0;
-    else if (band.isEmpty ()) return _pxsmodeWorked.value(Radio::striped_prefix(Radio::effective_prefix(call))+mode,0) > 0;
+    else if (band.isEmpty ()) return _pxsmodeWorked.value(Radio::striped_prefix(Radio::effective_prefix(call))+dxccModeGroup(mode),0) > 0;
     else if (mode.isEmpty ()) return _pxsbandWorked.value(Radio::striped_prefix(Radio::effective_prefix(call))+band,0) > 0;
-    else return _pxsbandmodeWorked.value(Radio::striped_prefix(Radio::effective_prefix(call))+band+mode,0) > 0;
+    else return _pxsbandmodeWorked.value(Radio::striped_prefix(Radio::effective_prefix(call))+band+dxccModeGroup(mode),0) > 0;
 }    
 
 // return true if in the log same band and mode
@@ -314,27 +315,27 @@ bool ADIF::getData(const QString call, QString &gridsquare, QString &name)
 bool ADIF::matchCqz(const QString Cqz, const QString band, const QString mode)
 {
     if (band.isEmpty () && mode.isEmpty ()) return _cqzWorked.value(Cqz,0) > 0;
-    else if (band.isEmpty ()) return _cqzmodeWorked.value(Cqz+mode,0) > 0;
+    else if (band.isEmpty ()) return _cqzmodeWorked.value(Cqz+dxccModeGroup(mode),0) > 0;
     else if (mode.isEmpty ()) return _cqzbandWorked.value(Cqz+band,0) > 0;
-    else return _cqzbandmodeWorked.value(Cqz+band+mode,0) > 0;
+    else return _cqzbandmodeWorked.value(Cqz+band+dxccModeGroup(mode),0) > 0;
 }    
 
 // return true if in the log same band and mode
 bool ADIF::matchItuz(const QString Ituz, const QString band, const QString mode)
 {
     if (band.isEmpty () && mode.isEmpty ()) return _ituzWorked.value(Ituz,0) > 0;
-    else if (band.isEmpty ()) return _ituzmodeWorked.value(Ituz+mode,0) > 0;
+    else if (band.isEmpty ()) return _ituzmodeWorked.value(Ituz+dxccModeGroup(mode),0) > 0;
     else if (mode.isEmpty ()) return _ituzbandWorked.value(Ituz+band,0) > 0;
-    else return _ituzbandmodeWorked.value(Ituz+band+mode,0) > 0;
+    else return _ituzbandmodeWorked.value(Ituz+band+dxccModeGroup(mode),0) > 0;
 }    
 
 // return true if in the log same band and mode
 bool ADIF::matchCountry(const QString countryName, const QString band, const QString mode)
 {
     if (band.isEmpty () && mode.isEmpty ()) return _countriesWorked.value(countryName,0) > 0;
-    else if (band.isEmpty ()) return _countriesmodeWorked.value(countryName+mode,0) > 0;
+    else if (band.isEmpty ()) return _countriesmodeWorked.value(countryName+dxccModeGroup(mode),0) > 0;
     else if (mode.isEmpty ()) return _countriesbandWorked.value(countryName+band,0) > 0;
-    else return _countriesbandmodeWorked.value(countryName+band+mode,0) > 0;
+    else return _countriesbandmodeWorked.value(countryName+band+dxccModeGroup(mode),0) > 0;
 }
 
 QString ADIF::dxccKey(QStringList const& items)
@@ -342,9 +343,11 @@ QString ADIF::dxccKey(QStringList const& items)
     return items.size () < 3 ? QString {} : items[1]+','+items[2];
 }
 
-// JTDX-VU: DXCC "per mode" asks about the award's mode groups, not mode
-// names - a confirmed RTTY QSO already covers FT8 (both Digital), as MSHV
-// and DXCA have always counted it
+// JTDX-VU: "per mode" asks about mode groups, not mode names - a confirmed
+// RTTY QSO already covers FT8 (both Digital), as MSHV and DXCA have always
+// counted it. Since 12-12-2026 (Manoj: "all data modes should be counted as
+// one") every band/mode lookup uses the group - callsign, prefix, grid, zones
+// and DXCC - so a station worked on FT4 is not new on FT8 (DF8RU, QO-100).
 QString ADIF::dxccModeGroup(QString const& mode)
 {
     auto const m = mode.trimmed ().toUpper ();
@@ -367,9 +370,9 @@ bool ADIF::matchCountryModeGroup(const QString countryName, const QString mode)
 bool ADIF::matchGrid(const QString gridsquare, const QString band, const QString mode)
 {
     if (band.isEmpty () && mode.isEmpty ()) return _gridsWorked.value(gridsquare,0) > 0;
-    else if (band.isEmpty ()) return _gridsmodeWorked.value(gridsquare+mode,0) > 0;
+    else if (band.isEmpty ()) return _gridsmodeWorked.value(gridsquare+dxccModeGroup(mode),0) > 0;
     else if (mode.isEmpty ()) return _gridsbandWorked.value(gridsquare+band,0) > 0;
-    else return _gridsbandmodeWorked.value(gridsquare+band+mode,0) > 0;
+    else return _gridsbandmodeWorked.value(gridsquare+band+dxccModeGroup(mode),0) > 0;
 }    
 
 QList<QString> ADIF::getCallList()

@@ -458,7 +458,7 @@ void ClubLog::settings_dialog (QWidget * parent, QString const& my_callsign)
   status_row->addWidget (status, 1);
   status_row->addWidget (refresh_button);
   clublog_form->addRow (status_row);
-  clublog_form->addRow (new QLabel {tr ("Fetched at start-up when older than %1 h. Local QSOs from %2 days before "
+  clublog_form->addRow (new QLabel {tr ("Fetched at start-up and checked every hour: fetched again when older than %1 h. Local QSOs from %2 days before "
                                         "the last fetch onward are counted too.").arg (stale_hours).arg (local_overlap_days)});
 
   // Alerts

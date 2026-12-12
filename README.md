@@ -178,8 +178,11 @@ or Pi 5 is recommended.
     well, so a just-worked station doesn't show as new again.
   - Optional: count only QSOs confirmed by QSL, LoTW or eQSL (`Y` or
     `V`).
-  - The log is fetched at start-up when the cached copy is more than
-    24 h old, or on demand with "Refresh now".
+  - The log is fetched when the cached copy is more than 24 h old:
+    checked at start-up and every hour while JTDX-VU runs (since 0.7.7;
+    before, only at start-up, so a profile left running kept a weeks-old
+    copy), or on demand with "Refresh now". Every result, a failed or
+    refused fetch included, is written to ALL.TXT.
 - **Band and mode buttons** (after the MSHV switcher by LZ2HV). Two
   a single compact row above the decode panes (modes | bands | Show filter): one click changes mode, or moves to a
   band's working frequency for the current mode. The current band and
@@ -563,8 +566,12 @@ or Pi 5 is recommended.
   standard calls only). In a CQ run, when another station called you in
   the same decode, the RR73 to the DX becomes
   `DX RR73; NEXT <MYCALL> -06`: RR73 to the DX and the next caller's
-  report in one message, as MSHV's SM does it. When the DX is done, the
-  next station is worked. The Tx window shows it as one Tx line. A
+  report in one message, as MSHV's SM does it. As in MSHV, that message
+  ends the DX's QSO and starts the next station's: once the next station
+  answers, he is worked even if the DX sends his R-report again. A DX who
+  repeats his R-report while the next station is silent gets a plain RR73,
+  never a second Special Message; the next station is worked when the DX
+  is done. The Tx window shows it as one Tx line. A
   message changed during the same Tx period replaces the earlier Tx line,
   so only the message sent last shows.
 - **RR73 is not cut short** (since 0.7.7). When a decode ends after your
@@ -577,7 +584,11 @@ or Pi 5 is recommended.
   a new mode, as in MSHV. "New mode" means no QSO with that DXCC yet, on
   any band, in the mode's DXCC group: **CW, Phone or Data**. So a confirmed
   RTTY QSO covers FT8 (since the next release; up to v0.7.6 it compared
-  the mode name, and called FT8 new after an RTTY QSO). The decode
+  the mode name, and called FT8 new after an RTTY QSO). Since 0.7.7 every
+  worked-before lookup uses these three groups: callsign, prefix, grid,
+  zones and DXCC, per band and per mode, so a station worked on FT4 is not
+  new on FT8. Club Log's FT4 records (MODE MFSK without SUBMODE) count as
+  Data. The decode
   colour "New DXCC on Mode" and AutoSeq's ranking use the same groups.
   CQ/WAE-only areas count as their DXCC entity (since the next release):
   IG9/IH9 (Lampedusa, Pantelleria) and IT9 (Sicily) are Italy, 4U1V is

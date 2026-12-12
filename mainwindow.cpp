@@ -1152,6 +1152,10 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
   // timed, so JTDX's permanent status-bar fields (Receiving, mode, QSO count) come back
   connect (m_clubLog, &ClubLog::status_message, this, [this] (QString const& message) {
       statusBar ()->showMessage (message, 15000);
+      // JTDX-VU (Manoj 12-12-2026): a failed fetch was only on the status bar
+      // for 15 s and the profile's copy stayed weeks old unseen - keep every
+      // Club Log result in ALL.TXT
+      writeToALLTXT (message);
     });
   {
     auto action = new QAction {tr ("Club Log && Alerts..."), this};
@@ -1383,6 +1387,15 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
 
   enable_DXCC_entity ();  // sets text window proportions and (re)inits the logbook
   QTimer::singleShot (3000, m_clubLog, &ClubLog::refresh_if_stale);
+  {
+    // JTDX-VU (Manoj 12-12-2026): the app runs for days; fetched only at
+    // start-up, the Club Log copy of a long-running profile never refreshed
+    // (Aether QO-100: 15-11-2026). Look every hour; it fetches when older
+    // than its 24 h limit.
+    auto * t = new QTimer {this};
+    connect (t, &QTimer::timeout, m_clubLog, &ClubLog::refresh_if_stale);
+    t->start (3600 * 1000);
+  }
   if(m_config.monitor_off_at_startup()) m_monitoroff=true;
 
   // this must be done before initializing the mode as some modes need
@@ -4291,6 +4304,34 @@ bool MainWindow::autoQLogDrop (int status, int count)
   return true;
 }
 
+// JTDX-VU (Manoj 12-12-2026, as MSHV's multi-answer): a Special Message
+// "X RR73; Y <ME> rpt" ends X's QSO (logged at that RR73) and starts Y's - MSHV
+// moves Y into its "Now" list. Once Y answers (his R-report, RRR, RR73 or 73),
+// he is worked even when X sent his R-report again in the same decode (on
+// QO-100, 12-12-2026, EA7E answered R+06 and was dropped for a new Special
+// Message to DO4FB because EA4DEI repeated R-14). Run at the end of the decode:
+// X's line may come first and run process_Auto before Y's line is read.
+// the last Special Message went to this DX, recently, and named a next station
+bool MainWindow::smNextAfter (QString const& dx) const
+{
+  return !m_smNext.isEmpty () && !m_houndMode && Radio::base_callsign (dx) == m_smDx
+    && QDateTime::currentMSecsSinceEpoch () - m_smNextMs < qint64 (5 * m_TRperiod * 1000);
+}
+
+void MainWindow::smTakeover ()
+{
+  if (m_smNext.isEmpty () || m_smDx.isEmpty () || m_houndMode || !m_autoseq || m_transmitting
+      || m_hisCall.isEmpty () || Radio::base_callsign (m_hisCall) != m_smDx
+      || QDateTime::currentMSecsSinceEpoch () - m_smNextMs >= qint64 (5 * m_TRperiod * 1000)) return;
+  QString g;
+  auto const st = m_qsoHistory.status (m_smNext, g);
+  if (st != QsoHistory::RREPORT && st != QsoHistory::RRREPORT && st != QsoHistory::RRR
+      && st != QsoHistory::RRR73 && st != QsoHistory::R73) return;   // he has not answered it
+  if (m_config.write_decoded_debug ()) writeToALLTXT ("SM: " + m_smNext + " answered, " + m_hisCall + " done");
+  clearDX (" cleared, SM: " + m_smNext + " answered");
+  process_Auto ();   // its Special Message block takes him (his message decides the next Tx)
+}
+
 // Special Message (AutoSeq menu; MSHV's SM): instead of plain RR73 to the DX,
 // "DX RR73; NEXT <MYCALL> -06" when NEXT is a caller waiting (latest decode or
 // the missed-caller span, grid or report, nothing from us yet), as MSHV's
@@ -4300,6 +4341,11 @@ QString MainWindow::specialMsg ()
 {
   if (!m_specialMsgAction || !m_specialMsgAction->isChecked () || !m_autoseq || m_houndMode
       || !m_cqRunQso || m_hisCall.isEmpty () || (m_mode != "FT8" && m_mode != "FT4")) return {};
+  // one Special Message per DX, as MSHV: his RR73 went out in it and he is
+  // logged; when he sends his R-report again he gets a plain RR73, and the
+  // station named in that Special Message stays the next one (smTakeover)
+  if (Radio::base_callsign (m_hisCall) == m_smDx && !m_smNext.isEmpty ()
+      && QDateTime::currentMSecsSinceEpoch () - m_smNextMs < qint64 (5 * m_TRperiod * 1000)) return {};
   QString rep;
   auto const next = m_qsoHistory.nextCaller (m_hisCall, rep);
   auto const standard = [] (QString const& c) {
@@ -4729,7 +4775,11 @@ void MainWindow::process_Auto()
       hisCall = m_hisCall;
       grid = m_hisGrid;
       m_status = QsoHistory::NONE;
-    } else if ((m_status == QsoHistory::SRR73 || m_status >= QsoHistory::S73) && !singleshot && (!m_config.autolog() || nonstop_active ()) && m_lastloggedcall == m_hisCall && !m_lockTxFreq &&
+    } else if ((m_status == QsoHistory::SRR73 || m_status >= QsoHistory::S73) && !singleshot
+               // JTDX-VU: also when a Special Message to this DX named a next
+               // station: he was sent his report and is worked next, as in MSHV,
+               // Auto CQ or not (autolog alone halted Tx at FIN)
+               && (!m_config.autolog() || nonstop_active () || smNextAfter (hisCall)) && m_lastloggedcall == m_hisCall && !m_lockTxFreq &&
         // JTDX-VU (Manoj 2026-12-10, HL5OC): not while that RR73 / 73 (or the
         // Special Message) is on the air - a decode ending after Tx start (SWL
         // decode passes) finished the QSO a second into the RR73 and switched
@@ -5048,6 +5098,7 @@ void MainWindow::readFromStdout()                             //readFromStdout
       if (!m_manualDecode) fadeCheck ();        // JTDX-VU: DX faded out -> halt and queue him
       if (!m_manualDecode) {autoQCheck (); queuePickHeard ();}   // JTDX-VU: ahead of AutoSeq's own picks
       if (m_autoseq && !m_processAuto_done && !m_manualDecode) { m_processAuto_done = true; process_Auto(); }
+      if (!m_manualDecode) smTakeover ();        // JTDX-VU: before the next Tx message is chosen
       if (!m_manualDecode) specialMsgApply ();   // JTDX-VU: whole decode read
       m_okToPost=true;
       m_RxLog=0;
@@ -5741,7 +5792,8 @@ void MainWindow::guiUpdate()
     m_txRepeat = !m_tune && m_curMsgTx == m_lastMessageSent;   // JTDX-VU: same message as the last Tx
     if (!m_tune && m_curMsgTx.contains ("RR73; ")) {   // JTDX-VU: SM on the air, its next station
       auto const w = m_curMsgTx.section ("; ", 1).simplified ().split (' ');
-      if (w.size () >= 3) {m_smNext = w.at (0); m_smNextRpt = w.last ().toInt (); m_smNextMs = QDateTime::currentMSecsSinceEpoch ();}
+      if (w.size () >= 3) {m_smNext = w.at (0); m_smNextRpt = w.last ().toInt (); m_smNextMs = QDateTime::currentMSecsSinceEpoch ();
+                           m_smDx = Radio::base_callsign (m_curMsgTx.section (' ', 0, 0));}
     }
     m_currentMessage = m_curMsgTx;
     if(m_tune) { m_currentMessage = tr("TUNE"); m_currentMessageType = -1; m_nlasttx=0; }

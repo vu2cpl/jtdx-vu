@@ -629,6 +629,8 @@ private:
   bool hisPeriodDecoded () const;
   QString autoQNext ();
   bool autoQLogDrop (int status, int count);
+  void smTakeover ();
+  bool smNextAfter (QString const& dx) const;   // JTDX-VU: the Special Message's next station answered: work him
   QString specialMsg ();
   void specialMsgApply (bool atTx = false);
   bool m_dxHeard {false};         // JTDX-VU: the DX call was decoded in this decode
@@ -961,6 +963,7 @@ private:
   QString m_smNext;              // JTDX-VU: the next station of the last Special Message sent
   int m_smNextRpt = 0;
   qint64 m_smNextMs = 0;
+  QString m_smDx;                // JTDX-VU: the DX (base call) that last Special Message sent RR73 to
   // JTDX-VU JTTY (mainwindow_jtty.cpp)
   bool jtty_decode (int k);
   void openWavFile (QString const&);   // JTDX-VU: File > Open body, also JTDXVU_OPEN_WAV
