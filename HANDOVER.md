@@ -349,6 +349,9 @@ Test: `tools/tci_malformed.py` (TCI server that sends 27 short/malformed
 messages once a client is up). rc13 bundle: died at the 2nd message
 (`rx_smeter:0,0;`); fixed build: alive after all 27. Which message the
 SDR program actually sent at 14:30 is not known (nothing in ALL.TXT).
+Run it with `tools/tci_malformed_run.sh <app binary>`: a throw-away
+profile `tcimalf` on port 50261, prints APP ALIVE / APP DIED, then removes
+the profile's ini, Application Support folder and shared memory.
 
 ### 2026-12-11 — Version 0.7.7-rc13
 
