@@ -13,8 +13,10 @@ Last updated: 2026-12-11
   release v0.1.0–v0.7.0 is on GitHub with its files. Correspondence, QSO files and other people's
   recordings live in `~/projects/JTDX-records/` (outside this public repo, with a README), not in
   `~/Downloads`.
-- **Version:** `Versions.cmake` is **0.7.7-rc14** since 2026-12-11, published
-  as GitHub pre-release `v0.7.7-rc14` (TCI: a short or malformed message
+- **Version:** `Versions.cmake` is **0.7.7-rc15** since 2026-12-12, published
+  as GitHub pre-release `v0.7.7-rc15` (Special Message as in MSHV; CW / Data /
+  Phone for every worked-before lookup; Club Log checked hourly, warning window
+  when over a week old). rc14 (2026-12-11): (TCI: a short or malformed message
   is skipped instead of crashing). rc13 (2026-12-11): (Hound mode: a
   faded-out Fox pauses Tx, back on at his next decode). rc12 (2026-12-11): (Halt and queue on a faded DX calls
   him on his next decode; a queued DX left in the DX box gets Tx back; UDP
@@ -308,6 +310,14 @@ Last updated: 2026-12-11
   `spctl -a -vv -t exec` → "Notarized Developer ID".
 
 ## What changed
+
+### 2026-12-12 — Version 0.7.7-rc15
+
+Manoj: "tag rc15". `Versions.cmake` rc14 -> rc15, tag `v0.7.7-rc15`,
+pre-release (arm64 + Windows from CI). rc15 = rc14 + the Special Message
+rework, all data modes one mode in every lookup, Club Log hourly check and
+ALL.TXT logging (4b511568), and the Club Log age warning (7e04c528). Plan: a
+few days on air for those and the post-v0.7.6 items, then v0.7.7.
 
 ### 2026-12-12 — Club Log data over a week old: warning window
 
