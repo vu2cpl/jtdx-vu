@@ -61,6 +61,7 @@
 #include "wsprnet.h"
 #include "eqsl.h"
 #include "clublog.h"
+#include "ctyupdate.h"
 #include "updatecheck.h"
 #include "bandmodeswitcher.h"
 #include "jttypanel.h"
@@ -1149,6 +1150,16 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
       countQSOs ();
       if (m_config.write_decoded_debug ()) writeToALLTXT ("Logbook reloaded after Club Log update");
     });
+  // JTDX-VU: weekly country file (cty.dat) refresh into the profile's data folder
+  m_ctyUpdate = new CtyUpdate {this};
+  connect (m_ctyUpdate, &CtyUpdate::updated, this, [this] {
+      init_logbook ();
+      countQSOs ();
+    });
+  connect (m_ctyUpdate, &CtyUpdate::status_message, this, [this] (QString const& message) {
+      statusBar ()->showMessage (message, 15000);
+      writeToALLTXT (message);
+    });
   // timed, so JTDX's permanent status-bar fields (Receiving, mode, QSO count) come back
   connect (m_clubLog, &ClubLog::status_message, this, [this] (QString const& message) {
       statusBar ()->showMessage (message, 15000);
@@ -1397,8 +1408,10 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
     // JTDX-VU: over a week old -> warning window; a minute after each try,
     // so a fetch that succeeds closes it before it is ever shown
     connect (t, &QTimer::timeout, this, [this] {QTimer::singleShot (60000, m_clubLog, &ClubLog::check_age);});
+    connect (t, &QTimer::timeout, m_ctyUpdate, &CtyUpdate::refresh_if_stale);   // fetches when over a week old
     t->start (3600 * 1000);
     QTimer::singleShot (63000, m_clubLog, &ClubLog::check_age);
+    QTimer::singleShot (5000, m_ctyUpdate, &CtyUpdate::refresh_if_stale);
   }
   if(m_config.monitor_off_at_startup()) m_monitoroff=true;
 

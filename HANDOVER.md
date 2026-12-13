@@ -1,6 +1,6 @@
 # HANDOVER — JTDX-VU
 
-Last updated: 2026-12-11
+Last updated: 2026-12-13
 
 ## Current state
 
@@ -310,6 +310,33 @@ Last updated: 2026-12-11
   `spctl -a -vv -t exec` → "Notarized Developer ID".
 
 ## What changed
+
+### 2026-12-13 — Country file (cty.dat) current and refreshed weekly
+
+A tester saw W9CG (Illinois) decoded as American Samoa. The bundled
+`cty.dat` was VER20220222, untouched since the JTDX import, and had
+`=W9CG` as an exact-call exception under KH8. Current Big CTY
+(VER20261130) has no such entry; the two files differ in about 5,000 lines,
+so other calls were wrong too.
+
+- `cty.dat` and `cty.dat_copyright.txt` replaced with Big CTY of
+  30-11-2026.
+- New `ctyupdate.h/.cpp` (`CtyUpdate`): when `<data folder>/cty.dat` is
+  missing or older than 7 days it fetches
+  `https://www.country-files.com/bigcty/cty.dat`, checks size and `=VER`,
+  loads it with `CountryDat` (K1ABC must be U.S.A., VU2ABC India), saves it
+  with `QSaveFile`, and emits `updated` only when the version changed
+  (main window: `init_logbook`, `countQSOs`). Result on the status bar and
+  in ALL.TXT. Checked 5 s after start and on the hourly Club Log timer.
+  `LogBook::init` already preferred the data-folder file.
+- Gotcha: country-files.com 301-redirects browser user agents (Qt's
+  default "Mozilla/5.0") to `/cty-dat-format/`, which then answers 403. The
+  request sends `User-Agent: JTDX-VU/<version>`.
+- `tools/dxcc_modegroup_test.cpp`: W9CG must be U.S.A. All checks pass on
+  the new file.
+- Tested with fadetest profile `ctyT` preloaded with the 2022 file dated
+  01-11-2026: replaced within seconds, ALL.TXT "Country file (cty.dat)
+  updated to version 30-11-2026".
 
 ### 2026-12-12 — Version 0.7.7-rc15
 

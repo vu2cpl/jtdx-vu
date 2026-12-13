@@ -94,6 +94,9 @@ int main (int argc, char * argv[])
   auto const chad = entity ("TT8XX");
   check (!cameroon.isEmpty () && !mongolia.isEmpty () && !chad.isEmpty (), "cty.dat resolves the test calls");
 
+  // stale exact-call exceptions: the 2022 cty.dat put W9CG (Illinois) in American Samoa
+  check (countries.find ("W9CG").contains ("U.S.A."), "W9CG is U.S.A. (current Big CTY)");
+
   // CQ/WAE-only '*' entities are part of their DXCC parent (IH9 is Italy)
   check (entity ("IH9YMC") == entity ("I2XYZ"), "IH9YMC (Pantelleria) is DXCC Italy");
   check (entity ("IG9A") == entity ("I2XYZ"), "IG9 (Lampedusa) is DXCC Italy");

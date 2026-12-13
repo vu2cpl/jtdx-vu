@@ -247,6 +247,7 @@ set (wsjtx_CXXSRCS
   main.cpp
   eqsl.cpp
   clublog.cpp
+  ctyupdate.cpp
   bandmodeswitcher.cpp
   jttypanel.cpp
   flexpanel.cpp

@@ -170,6 +170,15 @@ or Pi 5 is recommended.
   version with "dev" in it) only check from the Help menu. The only
   request is one anonymous `GET` to `api.github.com`
   (`/repos/vu2cpl/jtdx-vu/releases/latest`); no other server is involved.
+- **Country file kept current** (since 0.7.7). The built-in `cty.dat`
+  (AD1C Big CTY) used to date from 22-02-2022, and its stale exact-call
+  exceptions put some stations in the wrong entity (W9CG in Illinois showed
+  as American Samoa). The app now ships the current file and fetches Big
+  CTY from `country-files.com` into each profile's data folder when that
+  copy is missing or over a week old (checked at start-up and every hour).
+  It loads the download before using it, reloads the logbook when the
+  version changed, and writes the result to ALL.TXT. A `cty.dat` you put in
+  the data folder yourself is replaced by the next weekly download.
 - **Club Log worked-before source** (File > Club Log & Alerts...). Your
   Club Log log replaces `wsjtx_log.adi` as the source for JTDX's own
   New DXCC / New Band / New Band+Mode colours, filters and auto-reply
