@@ -13,8 +13,10 @@ Last updated: 2026-12-13
   release v0.1.0–v0.7.0 is on GitHub with its files. Correspondence, QSO files and other people's
   recordings live in `~/projects/JTDX-records/` (outside this public repo, with a README), not in
   `~/Downloads`.
-- **Version:** `Versions.cmake` is **0.7.7-rc15** since 2026-12-12, published
-  as GitHub pre-release `v0.7.7-rc15` (Special Message as in MSHV; CW / Data /
+- **Version:** `Versions.cmake` is **0.7.7-rc16** since 2026-12-13, published
+  as GitHub pre-release `v0.7.7-rc16` (current Big CTY `cty.dat`, refreshed
+  weekly into each profile's data folder; W9CG no longer American Samoa).
+  rc15 (2026-12-12): (Special Message as in MSHV; CW / Data /
   Phone for every worked-before lookup; Club Log checked hourly, warning window
   when over a week old). rc14 (2026-12-11): (TCI: a short or malformed message
   is skipped instead of crashing). rc13 (2026-12-11): (Hound mode: a
@@ -310,6 +312,13 @@ Last updated: 2026-12-13
   `spctl -a -vv -t exec` → "Notarized Developer ID".
 
 ## What changed
+
+### 2026-12-13 — Version 0.7.7-rc16
+
+Manoj: "build and release a public also". `Versions.cmake` rc15 -> rc16, tag
+`v0.7.7-rc16`. New since rc15: the current country file and its weekly
+refresh (d56ff663). First rc released by the fixed CI, which should create it
+as a pre-release on its own.
 
 ### 2026-12-13 — Country file (cty.dat) current and refreshed weekly
 
