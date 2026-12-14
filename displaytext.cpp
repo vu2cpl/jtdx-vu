@@ -1345,6 +1345,7 @@ bool DisplayText::needed (LogBook & logBook, LineMeta const& m) const
 // whatever the colour settings): 3 = new DXCC, 2 = DXCC new on this band,
 // 1 = DXCC new in this mode's DXCC group (CW / Phone / Data, any band),
 // 0 = not wanted / unknown entity.
+// On QO-100 the band is the 13cm uplink the QSOs are logged on.
 int DisplayText::wanted (LogBook & logBook, QString const& call, double dialFreq, QString const& mode)
 {
   if (call.isEmpty ()) return 0;
@@ -1353,6 +1354,7 @@ int DisplayText::wanted (LogBook & logBook, QString const& call, double dialFreq
   logBook.matchDXCC (call, country, worked, workedSlot);
   if (country.isEmpty () || country.startsWith ("  ,?,")) return 0;
   if (!worked) return 3;
+  dialFreq = Radio::qo100_uplink (Radio::Frequency (dialFreq));   // QO-100 QSOs are logged on 13cm, not the 3cm downlink
   logBook.matchDXCC (call, country, worked, workedSlot, dialFreq);
   if (!workedSlot) return 2;
   logBook.matchDXCCModeGroup (call, country, worked, workedSlot, mode);

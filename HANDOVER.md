@@ -1,6 +1,6 @@
 # HANDOVER — JTDX-VU
 
-Last updated: 2026-12-13
+Last updated: 2026-12-14
 
 ## Current state
 
@@ -312,6 +312,17 @@ Last updated: 2026-12-13
   `spctl -a -vv -t exec` → "Notarized Developer ID".
 
 ## What changed
+
+### 2026-12-14 — QO-100: "wanted" checked on the 13cm uplink
+
+`DisplayText::wanted` (new DXCC / new band / new mode, used to rank queued
+stations and callers against the DX) looked up the band with the 3cm
+downlink dial (10489.540). QO-100 QSOs are logged on 13cm, so every worked
+DXCC came back as "new band" and could outrank the DX being worked. It now
+converts with `Radio::qo100_uplink` before the band lookup, as
+`displayDecodedText` and the Club Log alert already did. Found in the
+private build, where hunt mode uses the same function and called stations
+Manoj did not need on QO-100. HF unchanged.
 
 ### 2026-12-13 — Version 0.7.7-rc16
 
