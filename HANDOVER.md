@@ -316,6 +316,22 @@ Last updated: 2026-12-15
 
 ## What changed
 
+### 2026-12-15 — DT in colour on decode lines (public + private)
+
+Manoj: colour the DT on the decode list "to identify stations which are off
+and where we need to shift our time"; with background highlight on, use
+contrasting colours. `DisplayText::appendText` splits the time/report/DT
+prefix of a decode line (only lines with `LineMeta`, regex on
+`hhmmss snr dt`) and colours the DT: amber beyond 0.5 s, red beyond 1.0 s,
+bold. With Background highlight on the DT gets its own background (black on
+`#ffb000`, white on `#d00000`); off, it is coloured text (`#b86e00` /
+`#d00000`, dark style `#ffb000` / `#ff5050`). The DT box next to CL
+(candidate-list thinning centre, only used when CL < 100 %) is unchanged.
+**Tested** in a throwaway `-r dttest` -priv instance on fake TCI with three
+ft8sim CQs at DT +0.2, -0.8 (sample-shifted; ft8sim crashes on a negative
+DT) and +1.3: 0.2 plain, -0.8 amber, 1.3 red, in Band Activity and Rx
+Frequency, highlight on and off. Not in an rc yet.
+
 ### 2026-12-15 — rc18 mailed to KK4CDK (four-slice check); TCI ask to VU2OY
 
 - **Miguel KK4CDK:** Manoj sent rc18 as a reply in the rc4 thread (subject

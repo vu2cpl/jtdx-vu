@@ -354,6 +354,12 @@ or Pi 5 is recommended.
   time goes back to system time by itself; so do right-click Sync, a band
   or mode change, or quitting. Right-click Sync now also works on macOS, where stock JTDX needed
   the button to have keyboard focus first.
+- **DT in colour on decode lines** (next release). In Band Activity and Rx
+  Frequency the DT figure turns **amber** beyond ±0.5 s and **red** beyond
+  ±1.0 s, so a station whose clock is off (or, when every line is coloured,
+  your own clock) shows at a glance. With Background highlight on it gets
+  a cell of its own (black on amber, white on red) so it reads on any line
+  colour. Shift your time to that station's DT (above) to work him.
 - **No repeat logging** (since v0.7.6). A caller who missed your
   RR73 keeps sending R+report, and each RR73 sent back used to log the QSO
   again. Automatic logging now skips the same call, band and mode within
