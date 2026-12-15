@@ -323,9 +323,17 @@ QSO on, don't send the SM. `specialMsg()` now returns nothing when
 `singleshot_now()`: the DX gets a plain RR73 and Tx stops. Menu tooltip
 and README updated. Builds; not tested in the app.
 
-Seen in the same QSO, not fixed: at 02:49:45, after RR73 and logging,
-JTDX-VU began sending `JH1IIT VU2CPL -16` again (the decode with his 73
-finished after Tx start); the FIN halt stopped it a moment later. Open item.
+Seen in the same QSO, fixed too: at 02:49:45, after RR73 and logging,
+JTDX-VU began sending `JH1IIT VU2CPL -16` again; the FIN halt stopped it a
+moment later. Cause: Manoj's double-click set the report from the clicked
+line, so it no longer matched the `-16` in JH1IIT's QSO history (sent in
+the SM). process_Auto at status SRR73 then called `genStdMsgs(rpt)`, which
+always selects Tx1 / Tx2, and the SRR73 step reselects nothing. The decode
+with his 73 finished after the 02:49:45 Tx began, so the report went out.
+Now process_Auto calls `genStdMsgs` only below SRR73; the report box's own
+handler (`on_rptSpinBox_valueChanged`) still updates the messages and keeps
+the selected Tx, so a late decode repeats RR73 instead. Builds; not tested
+in the app. Both entries are in the v0.7.7 release notes.
 
 ### 2026-12-15 — Shift my time to one station's DT (public + private)
 
@@ -5488,10 +5496,6 @@ must carry it. Text entry, Send, F1–F8 templates. Then credits/README.
 
 ## Open items
 
-- **Stray report after RR73 (seen 15-12-2026, JH1IIT):** after a QSO taken
-  over from a Special Message and finished by a double-click, the next Tx
-  began as Tx2 (`-16`) instead of nothing / RR73, cut by the FIN halt.
-  Not reproduced yet.
 
 - [ ] **Issue #9 (VU2OY): SmartSDR for Mac TCI.** Connection works (his correction,
       2026-11-24); RX audio arrives at ~73 % of real time, measured with his own

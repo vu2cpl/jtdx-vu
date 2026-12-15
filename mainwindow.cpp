@@ -5069,7 +5069,12 @@ void MainWindow::process_Auto()
         if (m_skipTx1 && !m_houndMode) { m_status=QsoHistory::RCQ; }
         else { m_status=QsoHistory::RREPORT; }
       }
-      genStdMsgs(rpt);
+      // JTDX-VU (Manoj, 15-12-2026, JH1IIT): not once our RR73 / 73 went out.
+      // genStdMsgs selects Tx1 / Tx2 again, and the steps below reselect
+      // nothing, so his report went out after the QSO when a late decode
+      // left the next Tx to that choice. The report box's own handler has
+      // already updated the messages, keeping the Tx selected.
+      if (m_status < QsoHistory::SRR73) genStdMsgs(rpt);
     }
     switch (m_status) {
       case QsoHistory::RFIN:
