@@ -295,7 +295,32 @@ void DisplayText::appendText(QString const& text, QString const& bg_in, QString 
     if (text.length() < 50) {
         int ft = 23; 
         if (text.mid(4,1) == " ") ft = 21;
-        cursor.insertText (text.left(ft),m_charFormat);
+        // JTDX-VU (Manoj, 15-12-2026): on a decode line the DT figure is
+        // amber beyond 0.5 s and red beyond 1.0 s (a cell of its own when
+        // background highlight is on), so a station whose
+        // clock (or ours) is off shows at a glance; right-click > shift my
+        // time to his DT then puts it right.
+        static QRegularExpression const dtRe {R"(^\d{4,6}\s+[-+]?\d+\s+(-?\d+\.\d+))"};
+        auto const dm = pendingMeta_ ? dtRe.match (text.left(ft)) : QRegularExpressionMatch {};
+        if (dm.hasMatch ()) {
+            float const dt = std::fabs (dm.captured (1).toFloat ());
+            QString const dtColor = dt > 1.0f ? (useDarkStyle_ ? "#ff5050" : "#d00000")
+                                  : dt > 0.5f ? (useDarkStyle_ ? "#ffb000" : "#b86e00") : QString {};
+            if (!dtColor.isEmpty ()) {
+                int const s = dm.capturedStart (1), e = dm.capturedEnd (1);
+                cursor.insertText (text.left(s),m_charFormat);
+                auto dtFormat = m_charFormat;
+                if (bg != Radio::convert_dark("#ffffff",useDarkStyle_)) {
+                    // background highlight on: a cell of its own, readable
+                    // on any line colour (white on red, black on amber)
+                    dtFormat.setBackground (QColor {dt > 1.0f ? "#d00000" : "#ffb000"});
+                    dtFormat.setForeground (QColor {dt > 1.0f ? "#ffffff" : "#000000"});
+                } else dtFormat.setForeground (QColor {dtColor});
+                dtFormat.setFontWeight (QFont::Black);
+                cursor.insertText (text.mid(s,e-s),dtFormat);
+                cursor.insertText (text.mid(e,ft-e),m_charFormat);
+            } else cursor.insertText (text.left(ft),m_charFormat);
+        } else cursor.insertText (text.left(ft),m_charFormat);
         m_charFormat.setFontStrikeOut(strikethrough);
         if (DXped) {
             if (underlined)  m_charFormat.setUnderlineStyle(QTextCharFormat::WaveUnderline);
