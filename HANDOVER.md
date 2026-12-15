@@ -13,8 +13,11 @@ Last updated: 2026-12-15
   release v0.1.0–v0.7.0 is on GitHub with its files. Correspondence, QSO files and other people's
   recordings live in `~/projects/JTDX-records/` (outside this public repo, with a README), not in
   `~/Downloads`.
-- **Version:** `Versions.cmake` is **0.7.7-rc16** since 2026-12-13, published
-  as GitHub pre-release `v0.7.7-rc16` (current Big CTY `cty.dat`, refreshed
+- **Version:** `Versions.cmake` is **0.7.7-rc18** since 2026-12-15, published
+  as GitHub pre-release `v0.7.7-rc18` (AutoSeq: a caller who sent his report
+  first wins at equal score; his CQ ends a QSO whose report we never answered).
+  rc17 (2026-12-15): (no Special Message with Single Shot QSO; no report after
+  our RR73). rc16 (2026-12-13): (current Big CTY `cty.dat`, refreshed
   weekly into each profile's data folder; W9CG no longer American Samoa).
   rc15 (2026-12-12): (Special Message as in MSHV; CW / Data /
   Phone for every worked-before lookup; Club Log checked hourly, warning window
@@ -312,6 +315,22 @@ Last updated: 2026-12-15
   `spctl -a -vv -t exec` → "Notarized Developer ID".
 
 ## What changed
+
+### 2026-12-15 — rc18 mailed to KK4CDK (four-slice check); TCI ask to VU2OY
+
+- **Miguel KK4CDK:** Manoj sent rc18 as a reply in the rc4 thread (subject
+  "JTDX-VU 0.7.7-rc18- Need a test report from you before i release pls.....").
+  Asks him to put rc18 in all four slice folders and confirm slices A-D all
+  transmit (they did on rc10), plus Help > About shows rc18. Lists the changes
+  since rc14, including the QO-100 13cm-uplink fix and Big CTY (his W9CG
+  report). Draft: `~/projects/JTDX-records/jtdx-vu-rc18-to-KK4CDK-2026-12-15.txt`.
+  Waiting on his reply before v0.7.7 (16-12-2026).
+- **Ranjith VU2OY, issue #9:** draft mail asking him to try rc18 with SmartSDR
+  for Mac (late-start wait `e0ba1d31`, malformed-message skip `b5d1719a`, the
+  "Enable DAX RX Streaming" gotcha) and to say whether it decodes or the audio
+  is still ~73 % of real time. Either way #9 closes with 0.7.7 (as fixed, or as
+  a SmartSDR for Mac problem he can reopen). Draft:
+  `~/projects/JTDX-records/jtdx-vu-rc18-tci-to-VU2OY-2026-12-15.txt`; not sent yet.
 
 ### 2026-12-15 — Windows CI: qt5-base no longer pinned (ICU 79)
 
@@ -5558,6 +5577,8 @@ must carry it. Text entry, Send, F1–F8 templates. Then credits/README.
 - [ ] **Issue #9 (VU2OY): SmartSDR for Mac TCI.** Connection works (his correction,
       2026-11-24); RX audio arrives at ~73 % of real time, measured with his own
       client, so it looks like SmartSDR's side. Waiting on his SmartSDR check.
+      2026-12-15: rc18 test ask drafted (see the 2026-12-15 entry); close #9 with
+      0.7.7 either way.
 - [x] **India crossband (Misc menu, needs Split):** Manoj tested it with the
       band-button fix (fac02671) on 2026-12-04: "all good".
 - [ ] **After v0.7.6 (2026-11-16):** still to try on air: Ignore CALL, no repeat logging, the Flex key-up fix on the
