@@ -313,6 +313,18 @@ Last updated: 2026-12-15
 
 ## What changed
 
+### 2026-12-15 — Windows CI: qt5-base no longer pinned (ICU 79)
+
+The rc17 Windows job failed: `dumpcpp` on OmniRig died with 0xC0000135
+(DLL not found). MSYS2 moved ICU 78 -> 79 between rc16 (13-12) and rc17,
+and windows.yml downgraded qt5-base to the pinned `r96-2` build, whose
+Qt5Core needs the ICU 78 DLLs. The pin was only there to keep every Qt
+module from one build, so it is dropped: qt5-base stays the current
+package (r96-4, ICU 79), the add-ons stay pinned at 5.15.19. rc17 has no
+Windows zip; rc18's Windows zip is built by a manual run on the branch
+(rc18 code plus this workflow change) and attached to the rc18 release.
+Lasting fix is still the move to UCRT64.
+
 ### 2026-12-15 — v0.7.7-rc18 pre-release
 
 rc17 + a station's CQ ends a QSO whose report we never answered (f9bb647a)

@@ -63,11 +63,13 @@ jobs:
 
       # Same for Qt5 (Dec 2026): the mingw64 package list kept qt5-base but
       # dropped the Qt5 add-on modules. Install the last 5.15.19 files from the
-      # repo, qt5-base too so every module is the same build.
+      # repo. qt5-base stays the current package: an older qt5-base build was
+      # pinned here too, and when MSYS2 moved ICU from 78 to 79 (14-12-2026) its
+      # Qt5Core lost its ICU DLL and dumpcpp died with 0xC0000135 (DLL not
+      # found; rc17). The add-ons are the same Qt 5.15.19, so they fit it.
       - name: Qt5 modules
         run: |
           pacman -U --noconfirm --needed \
-            https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-qt5-base-5.15.19%2Bkde%2Br96-2-any.pkg.tar.zst \
             https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-qt5-multimedia-5.15.19-1-any.pkg.tar.zst \
             https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-qt5-serialport-5.15.19-1-any.pkg.tar.zst \
             https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-qt5-websockets-5.15.19%2Bkde%2Br2-1-any.pkg.tar.zst \
