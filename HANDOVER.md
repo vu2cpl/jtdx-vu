@@ -348,6 +348,17 @@ Sync could not do it: it shifts by the band's average DT. New:
   time on** (Mac / Windows / Linux paths): the shift lives inside
   JTDX-VU and never touches the system clock (Manoj asked, 15-12-2026).
   Add the rest of v0.7.7 there when the release is cut.
+- **Amber outline** (Manoj, 15-12-2026, "for better visibility"): while
+  the offset is not 0, `updateSyncLabel` gives Sync a 2px #ffb000 outline
+  (plain amber in both styles; `convert_dark` would turn it brown) and
+  `styleChanged` now calls `updateSyncLabel` instead of setting Sync's
+  style itself. Two variants so the column never grows (UI rule:
+  neighbours never move), measured offscreen with Qt 5 on macOS: native
+  style uses margin 3px 2px + padding 3px 1px, "Sync -2.5" 69x32 against
+  native "Sync" 72x32 and a 96 px column (Log QSO); dark style
+  (QDarkStyleSheet, 1px border + 3px padding) uses padding 2px 0px,
+  63x24 in its 65 px column. Not yet seen in the running app; Windows /
+  Linux native styles not measured (their columns are set by Log QSO too).
 
 ### 2026-12-14 — QO-100: "wanted" checked on the 13cm uplink
 

@@ -347,7 +347,7 @@ or Pi 5 is recommended.
   its own time, for receiving and transmitting, so he decodes at DT 0 and
   your signal arrives where his decoder expects it. Your Mac's or PC's clock
   is not changed. While the time is shifted the Sync button shows the
-  offset (**Sync -2.5**). Stations with a correct clock then show at the
+  offset (**Sync -2.5**) with an amber outline. Stations with a correct clock then show at the
   opposite DT and may drop out, so use it for that one QSO. Right-click
   Sync, a band or mode change, or quitting sets the time back to system
   time. Right-click Sync now also works on macOS, where stock JTDX needed

@@ -2908,8 +2908,22 @@ void MainWindow::setTimeOffset (float offset, QString const& why)
 void MainWindow::updateSyncLabel ()
 {
   float const off = m_jtdxtime->GetOffset ();
-  ui->syncButton->setText (qAbs (off) < 0.05f ? tr ("Sync")
+  bool const shifted = qAbs (off) >= 0.05f;
+  ui->syncButton->setText (!shifted ? tr ("Sync")
                            : tr ("Sync %1").arg ((off > 0 ? "+" : "") + QString::number (off, 'f', 1)));
+  QString style = QString {"QPushButton:checked{background: %1}"}.arg (Radio::convert_dark ("#00ff00", m_useDarkStyle));
+  // Manoj, 15-12-2026: an amber outline while JTDX's time is shifted, so it
+  // is not forgotten.  Plain amber in both styles (convert_dark would make it
+  // a dull brown).  Sized so its column never grows and its neighbours never
+  // move (measured with Qt 5 on macOS): native style "Sync -2.5" 69x32 in a
+  // 96 px column (Log QSO), native "Sync" 72x32; dark style (QDarkStyleSheet:
+  // 1px border + 3px padding) 63x24 in a 65 px column, plain "Sync" 65x24.
+  if (shifted)
+    style = (m_useDarkStyle
+             ? QString {"QPushButton{border: 2px solid #ffb000; padding: 2px 0px}"}
+             : QString {"QPushButton{border: 2px solid #ffb000; border-radius: 5px; margin: 3px 2px; padding: 3px 1px}"})
+            + style;
+  ui->syncButton->setStyleSheet (style);
 }
 
 void MainWindow::displayDialFrequency ()
@@ -3048,7 +3062,7 @@ ui->enableTxButton->setStyleSheet(QString("QPushButton{color: %1;background: %2;
   ui->filterButton->setStyleSheet(QString("QPushButton:checked{background: %1}").arg(Radio::convert_dark("#00ff00",m_useDarkStyle)));
   ui->AGCcButton->setStyleSheet(QString("QPushButton:checked{background: %1}").arg(Radio::convert_dark("#00ff00",m_useDarkStyle)));
   ui->hintButton->setStyleSheet(QString("QPushButton:checked{background: %1}").arg(Radio::convert_dark("#00ff00",m_useDarkStyle)));
-  ui->syncButton->setStyleSheet(QString("QPushButton:checked{background: %1}").arg(Radio::convert_dark("#00ff00",m_useDarkStyle)));
+  updateSyncLabel ();   // JTDX-VU: Sync's style depends on the time offset
   ui->DecodeButton->setStyleSheet(QString("QPushButton:checked{background: %1}").arg(Radio::convert_dark("#00ffff",m_useDarkStyle)));
   m_wideGraph->setDarkStyle(m_useDarkStyle);
   statusUpdate ();
