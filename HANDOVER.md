@@ -313,6 +313,13 @@ Last updated: 2026-12-15
 
 ## What changed
 
+### 2026-12-15 — v0.7.7-rc17 pre-release
+
+Tag `v0.7.7-rc17` on ec4f4da4 (CI zips: macOS arm64 + Windows). Since rc16:
+time shift to a station's DT, right-click Sync on the Mac, no Special
+Message with Single Shot QSO, no report after our RR73. The private
+counterpart, 0.7.7-rc27-priv, is installed on the Mac mini.
+
 ### 2026-12-15 — No Special Message with Single Shot QSO
 
 On air 15-12-2026 02:48 UTC, Single Shot QSO and Special Message both on:
