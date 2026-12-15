@@ -313,6 +313,23 @@ Last updated: 2026-12-15
 
 ## What changed
 
+### 2026-12-15 — An unanswered report ends with the station's CQ
+
+On air 15-12-2026: EP2AES sent `VU2CPL EP2AES -01` at 03:10:15 and 03:10:45
+while AutoSeq worked BD1ANI, VU2KPH and BH4ERY. His software gave up and
+went back to CQ at 03:11:15; at 03:13:00 AutoSeq took him up where he had
+left off and sent `R-04` three times, which he ignored, until the count
+dropped him. Cause: stock JTDX keeps a QSO open when the station calls CQ
+within 5 minutes of its start (`qsohistory.cpp`, RCQ case; meant for MSHV
+multi-answer stations). Now his CQ also ends a QSO in which his report to
+us was never answered (status RREPORT, nothing sent to him since, or only
+an earlier QSO's RR73 / 73, and the CQ is not from the same period). As
+RCQ he gets our report afresh (Tx2), which is what worked at 03:15.
+QSOs we took part in keep the 5-minute rule.
+Tested: new `tools/autoseq_cqdrop_test.cpp` (5 checks; the two EP2AES
+cases fail without the fix), and qsoseq / autoseq_missed / queuefin /
+ignore tests still pass. Builds; not on air yet.
+
 ### 2026-12-15 — v0.7.7-rc17 pre-release
 
 Tag `v0.7.7-rc17` on ec4f4da4 (CI zips: macOS arm64 + Windows). Since rc16:

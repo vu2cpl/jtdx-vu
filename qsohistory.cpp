@@ -557,6 +557,12 @@ void QsoHistory::message(QString const& callsign, Status status, int priority, Q
   //                if (t.status <= SREPORT)
                   if (t.status <= SCQ || t.status == SCALL || (t.status == SREPORT && t.srx_p < RREPORT) || 
                       (t.status == RCALL && t.time != time) ||
+                      // JTDX-VU (Manoj, 15-12-2026, EP2AES): his report to us that we never
+                      // answered (nothing sent to him since, or only an earlier QSO's
+                      // RR73 / 73) ends with his CQ, as an unanswered call does. The
+                      // 5-minute rule below is for MSHV multi-answer stations we are in
+                      // QSO with; EP2AES had dropped us and ignored a late R-report.
+                      (t.status == RREPORT && t.b_time != time && (t.stx_c == NONE || t.stx_c >= SRR73)) ||
                       (t.status > SCQ && t.status < SRR73 && ((t.time > 300 && t.time - t.b_time > 300) || (t.time <= 300 && t.b_time - t.time < 86100)))) // an attempt to support CQ and any other message reception from MSHV multislot operation mode
                     {
                       old_status = t.status;
