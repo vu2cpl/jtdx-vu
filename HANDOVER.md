@@ -13,7 +13,8 @@ Last updated: 2026-12-15
   release v0.1.0–v0.7.0 is on GitHub with its files. Correspondence, QSO files and other people's
   recordings live in `~/projects/JTDX-records/` (outside this public repo, with a README), not in
   `~/Downloads`.
-- **Version:** `Versions.cmake` is **0.7.7-rc18** since 2026-12-15, published
+- **Version:** `Versions.cmake` is **0.7.7-rc18** since 2026-12-15 (`jtdx-vu` has three
+  changes after it for 0.7.7, see What changed 2026-12-15), published
   as GitHub pre-release `v0.7.7-rc18` (AutoSeq: a caller who sent his report
   first wins at equal score; his CQ ends a QSO whose report we never answered).
   rc17 (2026-12-15): (no Special Message with Single Shot QSO; no report after
@@ -315,6 +316,27 @@ Last updated: 2026-12-15
   `spctl -a -vv -t exec` → "Notarized Developer ID".
 
 ## What changed
+
+### 2026-12-15 — Session end: 0.7.7 ready to cut; SuperFox and Multi Answer wait for 0.7.8-rc1
+
+- **0.7.7 (cut 16-12-2026, Manoj calls it):** `jtdx-vu` holds everything for
+  it, after rc18: DT in colour (d044d957), fade in a CQ run goes back to CQ and
+  the Special Message keeps a /A, /P call (f274f31e). Release notes
+  `docs/release-notes/v0.7.7.md` list all three. Still waiting on KK4CDK's
+  four-slice report (rc18) and VU2OY's issue #9 report.
+- **SuperFox receive:** branch `superfox-rx` (04ab1d7c, pushed), not merged to
+  `jtdx-vu`. Its own entry and README text are on that branch. In -priv since
+  rc31; not tried on a real SuperFox. Goes into 0.7.8-rc1.
+- **Multi Answer (MA Standard):** private only (jtdx-vu-private `private`,
+  PRIVATE.md). Tested on air by Manoj 15-12-2026, rc31-rc36-priv on 12 m and
+  15 m: parallel QSOs, mid-Tx restart on a late answer, 73 after RR73, dropped
+  station taken back. Paused at rc36-priv, 09:20 UTC.
+- **To fix by hand:** UY5QB logged at 06:54 UTC 15-12-2026 on 12 m is UY5QB/A
+  (Manoj's log, the Special Message bug fixed in f274f31e).
+- **Scratch:** `/Volumes/HUB_NVME/claude-scratch/JTDX/{sfox,sigsmA,fadetest}`
+  and `claude-scratch/jtdx-vu-private/{matest,prev-JTDX-VU-rc3[3-5]-priv.app}`
+  keep the SuperFox simulator, test signals and the last three -priv apps;
+  delete them once 0.7.8-rc1 is out.
 
 ### 2026-12-15 — Fade in a CQ run goes back to CQ; Special Message keeps the full call (for 0.7.7)
 
@@ -5610,6 +5632,10 @@ must carry it. Text entry, Send, F1–F8 templates. Then credits/README.
 ## Open items
 
 
+- [ ] **0.7.8-rc1 (after the 0.7.7 release):** merge `superfox-rx` into
+      `jtdx-vu`; Multi Answer goes into 0.7.8-rc1-priv only. Before that:
+      more on-air MA (FT4 slots at 100 Hz not done; worked-before colours
+      don't know MA QSOs in progress), and a real SuperFox if one is on.
 - [ ] **Issue #9 (VU2OY): SmartSDR for Mac TCI.** Connection works (his correction,
       2026-11-24); RX audio arrives at ~73 % of real time, measured with his own
       client, so it looks like SmartSDR's side. Waiting on his SmartSDR check.
