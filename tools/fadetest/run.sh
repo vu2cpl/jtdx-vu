@@ -6,7 +6,8 @@
 # folder, default sig/ here), REPLY (UDP Reply to the first decode with this
 # text, default "CQ SP9IMY"), JVU / CONF (extra lines for the [JTDXVU] /
 # [Configuration] sections, newline-separated), COMMON (extra [Common]
-# lines, e.g. EnableHoundMode=true), BIN (app binary)
+# lines, e.g. EnableHoundMode=true), BIN (app binary), MODE (FT8 or FT4,
+# default FT8; with FT4 also set PERIOD=7.5 for fade_sim.py)
 set -u
 S=$(cd "$(dirname "$0")" && pwd); D=${OUT:-/Volumes/HUB_NVME/claude-scratch/JTDX/fadetest}; N=$1; PORT=$2; UP=$3; F=$4
 BIN=${BIN:-/Users/manoj/projects/JTDX/build/bundle/JTDX-VU.app/Contents/MacOS/jtdx}
@@ -20,7 +21,7 @@ UR=$!
 sleep 1
 cat > "$INI" <<INI
 [Common]
-Mode=FT8
+Mode=${MODE:-FT8}
 AutoSequence=true
 QuickCall=true
 AcceptUDPReplyMessages=3

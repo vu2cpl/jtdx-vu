@@ -5,6 +5,7 @@ import ft2_tci_sim as S
 from tci_player import upsample4
 sigdir, logf, port, wait, sched, total = sys.argv[1], sys.argv[2], int(sys.argv[3]), float(sys.argv[4]), sys.argv[5], int(sys.argv[6])
 S.log = open(logf, "a", buffering=1)
+TP = float(os.environ.get("PERIOD", "15"))   # period length: 15 FT8, 7.5 FT4
 if os.environ.get("VFO"): S.state["vfo:0,0"] = S.state["vfo:0,1"] = os.environ["VFO"]   # off the FT8 calling frequencies: Hound mode stays on
 def load(n):
     w = wave.open(os.path.join(sigdir, n + ".wav")); raw = array.array("h"); raw.frombytes(w.readframes(w.getnframes()))
@@ -12,9 +13,9 @@ def load(n):
 T0 = math.ceil((time.time() + wait) / 30) * 30
 plan = []
 for it in sched.split(","):
-    p, n = it.split(":"); plan.append((T0 + 15 * int(p), load(n), n))
-    S.log.write("plan %s period %s at %s\n" % (n, p, time.strftime("%H:%M:%S", time.gmtime(T0 + 15 * int(p)))))
-t_end = T0 + 15 * total
+    p, n = it.split(":"); plan.append((T0 + TP * int(p), load(n), n))
+    S.log.write("plan %s period %s at %s\n" % (n, p, time.strftime("%H:%M:%S", time.gmtime(T0 + TP * int(p)))))
+t_end = T0 + TP * total
 print("T0", time.strftime("%H:%M:%S", time.gmtime(T0)), flush=True)
 s = socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1); s.bind(("127.0.0.1", port)); s.listen(5)
 def acc():
@@ -34,7 +35,7 @@ while True:
     off = rnd.randrange(0, len(noise) // 2 - B - 1) * 2
     block = array.array("f", noise[off:off + B * 2])
     for ts, sig, _ in plan:
-        if ts + 15 < bt or ts > bt + dt: continue
+        if ts + TP < bt or ts > bt + dt: continue
         so = int(round((bt - ts) * FS)) * 2
         lo, hi = max(0, -so), min(B * 2, len(sig) - so)
         for i in range(lo, hi): block[i] += sig[so + i]

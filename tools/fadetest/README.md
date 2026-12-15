@@ -4,7 +4,8 @@ Moved here from scratch on 2026-12-03 (it was only on HUB_NVME scratch).
 Used for the Waiting CALL / fade halt and queue-takeover tests in HANDOVER.md.
 
 - `fade_sim.py` - TCI server playing FT8 periods from `sig/` on a schedule
-  (`SCHED="0:cq,6:caller,..."`, period numbers, 15 s each).
+  (`SCHED="0:cq,6:caller,..."`, period numbers, 15 s each; env
+  `PERIOD=7.5` for FT4 periods).
 - `udp_reply.py` - UDP listener: logs every Decode (with its mode) and sends
   one Reply to the first decode matching a text, like a JTAlert click.
 - `run.sh NAME TCIPORT UDPPORT HALTTXREPLYOTHER` - runs one test with a
@@ -18,7 +19,8 @@ Used for the Waiting CALL / fade halt and queue-takeover tests in HANDOVER.md.
   `COMMON` (extra `[Common]` lines, e.g. `EnableHoundMode=true`), `VFO`
   (dial in Hz; Hound mode needs one off the FT8 calling frequencies, e.g.
   `VFO=14090000`, and split: `CONF='SplitMode=@Variant(\0\0\0\x7f\0\0\0\x1eTransceiverFactory::SplitMode\0\0\0\0\xfsplit_mode_rig\0)'`) and `BIN`
-  (the app binary, default this tree's bundle). Run at most two at a time:
+  (the app binary, default this tree's bundle), `MODE` (`FT8` default, or
+  `FT4` together with `PERIOD=7.5` and FT4 signals made with `ft4sim`). Run at most two at a time:
   more ran macOS out of SysV shared memory (32 segments) on 2026-12-11. The test's
   `wsjtx_log.adi` is kept with its ALL.TXT.
 - `ft2udp_run.sh` - FT2 decodes over UDP + Reply test (issue #10), with

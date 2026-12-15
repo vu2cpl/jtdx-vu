@@ -5634,7 +5634,8 @@ must carry it. Text entry, Send, F1–F8 templates. Then credits/README.
 
 - [ ] **0.7.8-rc1 (after the 0.7.7 release):** merge `superfox-rx` into
       `jtdx-vu`; Multi Answer goes into 0.7.8-rc1-priv only. Before that:
-      more on-air MA (FT4 slots at 100 Hz not done; worked-before colours
+      more on-air MA (FT4 slots at 100 Hz added in rc37-priv on
+      15-12-2026, fake-radio tested, not on air yet; worked-before colours
       don't know MA QSOs in progress), and a real SuperFox if one is on.
 - [ ] **Issue #9 (VU2OY): SmartSDR for Mac TCI.** Connection works (his correction,
       2026-11-24); RX audio arrives at ~73 % of real time, measured with his own
