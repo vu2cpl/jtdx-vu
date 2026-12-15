@@ -342,6 +342,12 @@ Sync could not do it: it shifts by the band's average DT. New:
   dropped out); right-click Sync, band change (20m > 40m) and mode
   change (FT8 > FT4) each reset it with the right status line; ALL.TXT
   had all six offset lines. Not on air.
+- Release notes: the v0.7.7 entry is drafted in
+  `docs/release-notes/v0.7.7.md` (new; earlier releases' notes were
+  written straight into GitHub). It tells users to **leave automatic
+  time on** (Mac / Windows / Linux paths): the shift lives inside
+  JTDX-VU and never touches the system clock (Manoj asked, 15-12-2026).
+  Add the rest of v0.7.7 there when the release is cut.
 
 ### 2026-12-14 — QO-100: "wanted" checked on the 13cm uplink
 
