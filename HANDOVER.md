@@ -317,6 +317,30 @@ Last updated: 2026-12-15
 
 ## What changed
 
+### 2026-12-15 — Special Message: the DX is logged; a late answer is taken (for 0.7.7)
+
+VU24DX's rc18 ALL.TXT (Windows, 40 m, 16:58-17:09 UTC) and a photo, from Manoj:
+- **The SM's DX was never logged.** `message_is_73` split the sent message at
+  spaces and looked for `RR73`, but an SM has `RR73;`. JE6KYA and RU3DNN got
+  their RR73 only in an SM and are missing from VU24DX's log (to add by
+  hand); R8CIS and IN3FOI were logged only by a later plain RR73. Fix:
+  `RR73;` counts, and the "first 73" check looks only at the SM's first call
+  (else the next station's own RR73 counted as a repeat and was not logged:
+  caught by the first test).
+- **SM repeated at 17:02:45.** RU3DNN's 73 and UA4CSK's R-04 were decoded
+  about 2 s after the next Tx began (this PC decodes late: a restart at
+  17:08:17), and `smTakeover` refused while transmitting. It now runs then
+  too; `process_Auto` restarts the Tx (RR73 to UA4CSK), as AutoSeq does for
+  its own late decodes. Not reproducible with the fake radio; on-air check
+  needed.
+- **Not changed:** RR73 sent again after the station's 73 (UA4CSK, SP4OIW;
+  also 73 twice to ZS6ZA) is the same late decode in stock AutoSeq.
+- **Tests** (fadetest, `sigsm`, AutoQSOLogging): EA7E answers while EA4DEI
+  repeats: SM, EA4DEI logged at the SM, RR73 to EA7E, EA7E logged. EA7E
+  silent: SM, EA4DEI logged once (not again at his plain RR73), then EA7E
+  worked and logged.
+- Release notes v0.7.7 and README (Special Message) updated.
+
 ### 2026-12-15 (evening) — MA in FT4 and in the main window (-priv); fadetest FT4; two answers
 
 - **Multi Answer, private only:** rc37-priv adds FT4 (slots 100 Hz apart, as

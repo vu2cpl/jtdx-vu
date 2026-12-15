@@ -611,11 +611,13 @@ or Pi 5 is recommended.
   the same decode, the RR73 to the DX becomes
   `DX RR73; NEXT <MYCALL> -06`: RR73 to the DX and the next caller's
   report in one message, as MSHV's SM does it. As in MSHV, that message
-  ends the DX's QSO and starts the next station's: once the next station
+  ends the DX's QSO (he is logged when it goes out) and starts the next
+  station's: once the next station
   answers, he is worked even if the DX sends his R-report again. A DX who
   repeats his R-report while the next station is silent gets a plain RR73,
   never a second Special Message; the next station is worked when the DX
-  is done. The Tx window shows it as one Tx line. A
+  is done. An answer decoded just after the next Tx began (a slow PC)
+  restarts that Tx with his RR73. The Tx window shows it as one Tx line. A
   message changed during the same Tx period replaces the earlier Tx line,
   so only the message sent last shows. With **Single Shot QSO** on, no
   Special Message is sent: the DX gets a plain RR73 and Tx stops after his

@@ -155,7 +155,10 @@ namespace
   {
     return type >= 0
       && (((type < 6 || 7 == type)
-           && (msg_parts.contains ("73") || msg_parts.contains ("RR73")))
+           && (msg_parts.contains ("73") || msg_parts.contains ("RR73")
+               // JTDX-VU: a Special Message "X RR73; Y <ME> -06" is X's RR73: log X
+               // (VU24DX, rc18, 15-12-2026: RU3DNN got it, sent 73, never logged)
+               || msg_parts.contains ("RR73;")))
           || (type == 6 && !msg_parts.filter ("73").isEmpty ()));
   }
 
@@ -4412,7 +4415,11 @@ bool MainWindow::smNextAfter (QString const& dx) const
 
 void MainWindow::smTakeover ()
 {
-  if (m_smNext.isEmpty () || m_smDx.isEmpty () || m_houndMode || !m_autoseq || m_transmitting
+  // Not refused while transmitting: on a slow PC the decode ends after the
+  // next Tx has begun, and the takeover then restarts that Tx, as AutoSeq's
+  // own late replies do (VU24DX, rc18, 15-12-2026: RU3DNN's 73 and UA4CSK's
+  // R-04 ended 2 s into the Tx, and the same Special Message went out again).
+  if (m_smNext.isEmpty () || m_smDx.isEmpty () || m_houndMode || !m_autoseq
       || m_hisCall.isEmpty () || Radio::base_callsign (m_hisCall) != m_smDx
       || QDateTime::currentMSecsSinceEpoch () - m_smNextMs >= qint64 (5 * m_TRperiod * 1000)) return;
   QString g;
@@ -5981,7 +5988,10 @@ void MainWindow::guiUpdate()
     auto is_73 = (m_QSOProgress >= ROGER_REPORT || m_ntx==4 || m_ntx==5) && message_is_73 (m_currentMessageType, msg_parts);
 	auto lastmsg_is73 = message_is_73 (m_lastMessageType, m_lastMessageSent.split (' ', SkipEmptyParts));
     m_sentFirst73 = is_73 && m_lastloggedcall!=m_hisCall
-      && (!lastmsg_is73 || (lastmsg_is73 && !m_lastMessageSent.contains(m_hisCall)));
+      && (!lastmsg_is73 || (lastmsg_is73 && !(m_lastMessageSent.contains ("RR73; ")
+                                                // JTDX-VU: a Special Message's RR73 went to its first call only
+                                                ? m_lastMessageSent.section ("RR73; ", 0, 0)
+                                                : m_lastMessageSent).contains(m_hisCall)));
 
     if (m_sentFirst73) {
       if (!m_mode.startsWith("FT") && m_config.id_after_73 ()) icw[0] = m_ncw;
