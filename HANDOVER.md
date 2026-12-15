@@ -317,6 +317,19 @@ Last updated: 2026-12-15
 
 ## What changed
 
+### 2026-12-15 (late) — Intel Mac build for VU2OY; macOS workflow run by hand
+
+- **VU2OY (Ranjith)** could not install rc18: it is Apple silicon only, his Mac
+  is Intel (rc tags build no Intel zip since 02-12-2026). Reply drafted for
+  Manoj to send (try v0.7.7 tomorrow, or a test build).
+- **macOS workflow run by hand** on `jtdx-vu` (run 49608714989, Manoj's yes):
+  a manual run builds Intel too, and it refills the Intel keg cache for the
+  v0.7.7 release (the day-ahead run the release checklist asks for). The zips
+  say 0.7.7-rc18 (Versions.cmake unchanged) but hold everything for 0.7.7,
+  the Special Message fixes included. arm64 done; Intel was still building
+  at this entry. The Intel zip goes to `~/Desktop/jdxvu/test` for Ranjith;
+  nothing is sent to him without Manoj's word.
+
 ### 2026-12-15 — Special Message: the DX is logged; a late answer is taken (for 0.7.7)
 
 VU24DX's rc18 ALL.TXT (Windows, 40 m, 16:58-17:09 UTC) and a photo, from Manoj:
@@ -348,8 +361,12 @@ VU24DX's rc18 ALL.TXT (Windows, 40 m, 16:58-17:09 UTC) and a photo, from Manoj:
   window, in the row under AutoSeq (CQ free, Slots, MA button; right-click MA
   for Tries), with the station list where the AutoSeq queue box is. The
   floating MA window and its menu item are gone. Both were tested with the fake
-  radio. **rc38-priv is installed** on the shack Mac (private 81c96104 +
-  6ed67a6d). Details are in jtdx-vu-private PRIVATE.md.
+  radio. rc38-priv was installed (private 81c96104 + 6ed67a6d), then
+  **rc39-priv** (build 06c073, installed the same evening): a **Retry** spin
+  box (2-10, the MA tries) between CQ free and Slots in place of MA's
+  right-click menu (window 22 px wider, Manoj's pick after a preview of that
+  and a tighter row), plus public f9d92a35 (Special Message fixes). rc38-priv
+  kept on HUB_NVME. Details are in jtdx-vu-private PRIVATE.md.
 - **Public `tools/fadetest`** runs FT4 too (`PERIOD=7.5`, `MODE=FT4`,
   cf2efa4e). README updated.
 - **Answered, no change:** *Auto RX frequency Filter* (AutoSeq menu) has no
@@ -5692,8 +5709,9 @@ must carry it. Text entry, Send, F1–F8 templates. Then credits/README.
 - [ ] **Issue #9 (VU2OY): SmartSDR for Mac TCI.** Connection works (his correction,
       2026-11-24); RX audio arrives at ~73 % of real time, measured with his own
       client, so it looks like SmartSDR's side. Waiting on his SmartSDR check.
-      2026-12-15: rc18 test ask drafted (see the 2026-12-15 entry); close #9 with
-      0.7.7 either way.
+      2026-12-15: rc18 test ask drafted (see the 2026-12-15 entry); he is on an
+      Intel Mac, so rc18 does not install: an Intel build from the manual
+      macOS run (49608714989), or v0.7.7. Close #9 with 0.7.7 either way.
 - [x] **India crossband (Misc menu, needs Split):** Manoj tested it with the
       band-button fix (fac02671) on 2026-12-04: "all good".
 - [ ] **After v0.7.6 (2026-11-16):** still to try on air: Ignore CALL, no repeat logging, the Flex key-up fix on the
