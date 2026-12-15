@@ -354,6 +354,13 @@ or Pi 5 is recommended.
   time goes back to system time by itself; so do right-click Sync, a band
   or mode change, or quitting. Right-click Sync now also works on macOS, where stock JTDX needed
   the button to have keyboard focus first.
+- **SuperFox receive** (after 0.7.7, Hound mode). For a DXpedition that runs
+  WSJT-X **SuperFox**: right-click the **Hound** button (it then reads
+  **SuperFox**), or DXpedition menu > *SuperFox: decode the Fox's wide signal*.
+  The Fox's 1.5 kHz wide signal (from 750 Hz, in the 00 and 30 s periods) is
+  decoded and shown as normal Fox messages, and you answer as a normal Hound.
+  The Fox's digital signature is not checked. The decoder is WSJT-X's
+  (K1JT, K9AN, IV3NWV and the WSJT-X team), GPLv3.
 - **DT in colour on decode lines** (next release). In Band Activity and Rx
   Frequency the DT figure turns **amber** beyond ±0.5 s and **red** beyond
   ±1.0 s, so a station whose clock is off (or, when every line is coloured,

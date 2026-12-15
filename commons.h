@@ -107,6 +107,7 @@ typedef struct dec_data {
     bool lskiptx1;
     bool lforcesync;
     bool learlystart;
+    bool lsuperfox;      // JTDX-VU: Hound, the Fox is a SuperFox
     } params;
 } dec_data_t;
 

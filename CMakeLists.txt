@@ -498,6 +498,36 @@ set (wsjt_FSRCS
   lib/sec_midn.f90
   lib/searchcalls.f90
   lib/shell.f90
+  # JTDX-VU: SuperFox receiver (from WSJT-X, lib/superfox)
+  lib/superfox/qpc_decode2.f90
+  lib/superfox/qpc_likelihoods2.f90
+  lib/superfox/qpc_mod.f90
+  lib/superfox/qpc_snr.f90
+  lib/superfox/qpc_sync.f90
+  lib/superfox/sf_baseline.f90
+  lib/superfox/sf_decode174_91.f90
+  lib/superfox/sf_encode174_91_nocrc.f90
+  lib/superfox/sf_ft8_downsample.f90
+  lib/superfox/sf_gen_ft8wave.f90
+  lib/superfox/sf_get_crc14.f90
+  lib/superfox/sf_get_spectrum_baseline.f90
+  lib/superfox/sf_normalizebmet.f90
+  lib/superfox/sf_nuttal_window.f90
+  lib/superfox/sf_osd174_91.f90
+  lib/superfox/sf_pctile.f90
+  lib/superfox/sf_smo121.f90
+  lib/superfox/sf_subtractft8.f90
+  lib/superfox/sf_sync8.f90
+  lib/superfox/sf_sync8d.f90
+  lib/superfox/sf_twkfreq1.f90
+  lib/superfox/sfox_ana.f90
+  lib/superfox/sfox_demod.f90
+  lib/superfox/sfox_mod.f90
+  lib/superfox/sfox_remove_ft8.f90
+  lib/superfox/sfox_remove_tone.f90
+  lib/superfox/sfox_unpack.f90
+  lib/superfox/sfrx_sub.f90
+  lib/superfox/twkfreq2.f90
   lib/sleep_msec.f90
   lib/slope.f90
   lib/smo.f90
@@ -564,6 +594,15 @@ set (wsjt_CSRCS
   lib/igray.c
   lib/init_random_seed.c
   lib/wsprd/nhash.c
+  # JTDX-VU: SuperFox Q-ary polar code (IV3NWV) and its CRC hash
+  lib/superfox/qpc/dbgprintf.c
+  lib/superfox/qpc/lookup3.c
+  lib/superfox/qpc/nhash2.c
+  lib/superfox/qpc/np_qpc.c
+  lib/superfox/qpc/np_rnd.c
+  lib/superfox/qpc/qpc_fwht.c
+  lib/superfox/qpc/qpc_n127k50q128.c
+  lib/superfox/qpc/qpc_subs.c
   lib/tab.c
   lib/usleep.c
   lib/wisdom.c

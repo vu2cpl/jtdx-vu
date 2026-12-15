@@ -183,6 +183,13 @@ subroutine multimode_decoder(params)
      call omp_set_dynamic(.false.)
      call omp_set_nested(.true.)
 
+! JTDX-VU: Hound with a SuperFox. The Fox sends one wide signal (sync tone at
+! 750 Hz) in the even period; it is not FT8, so it has its own decoder
+! (WSJT-X's sfrx_sub). Its lines are ordinary Fox messages. The normal FT8
+! decode still follows, for anything else in the passband.
+     if(params%lhound .and. params%lsuperfox .and. mod(params%nutc,10).eq.0 .and. .not.params%nagain &
+        .and. .not.params%nagainfil) call sfrx_sub(params%nutc,750,100,dd8)
+
      nfa=params%nfa; nfb=params%nfb; nfqso=params%nfqso; nfawide=params%nfa; nfbwide=params%nfb
      if(params%nfilter) then  ! 160Hz Filter bandwidth, 580Hz Filter bandwidth in Hound mode
         if(nfqso.lt.nfa .or. nfqso.gt.nfb) then

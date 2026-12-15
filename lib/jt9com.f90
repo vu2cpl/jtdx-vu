@@ -79,6 +79,7 @@
      logical(c_bool) :: lskiptx1
      logical(c_bool) :: lforcesync
      logical(c_bool) :: learlystart
+     logical(c_bool) :: lsuperfox
  end type params_block
 
   type, bind(C) :: dec_data
