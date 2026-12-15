@@ -293,6 +293,9 @@ or Pi 5 is recommended.
   while he works someone else.
   If other stations called you during those 2 periods, Tx does not stop:
   he is queued the same way and AutoSeq answers a caller.
+  Nor does it stop when he was part of your own run (he answered your CQ,
+  or came from the queue): he is queued and **CQ goes out again**. Only a
+  station you picked yourself leaves Tx stopped on Waiting CALL.
   If someone calls you later, while he waits, Enable Tx goes back on and
   AutoSeq answers the caller; the queue calls him when that QSO is over.
   He waits at most **AutoSeq > Faded-out DX wait** (1, 2, 3, 5 or 10

@@ -965,6 +965,7 @@ private:
   void enableTxArmStyle ();       // JTDX-VU: orange Enable Tx border when Tx can come on by itself
   bool sendingTo (QString const& call) const;
   bool m_txRepeat = false;       // JTDX-VU: this Tx sends the same message as the last one
+  QString m_smNextFull;          // JTDX-VU: his call in full (UY5QB/A); the Special Message carries base calls only
   QString m_smNext;              // JTDX-VU: the next station of the last Special Message sent
   int m_smNextRpt = 0;
   qint64 m_smNextMs = 0;

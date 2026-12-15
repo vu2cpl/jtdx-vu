@@ -4451,6 +4451,7 @@ QString MainWindow::specialMsg ()
   auto const dx = Radio::base_callsign (m_hisCall), nx = Radio::base_callsign (next);
   if (next.isEmpty () || !standard (dx) || !standard (nx) || m_config.my_callsign ().isEmpty ()) return {};
   int const r = (qBound (-30, rep.toInt (), 32) + 30) / 2 * 2 - 30;   // type 0.1 carries even reports only
+  m_smNextFull = next;
   return dx + " RR73; " + nx + " <" + m_config.my_callsign () + "> " + QString::asprintf ("%+03d", r);
 }
 
@@ -4490,6 +4491,9 @@ void MainWindow::specialMsgApply (bool atTx)
 // and queue, so his report or RR73 to us still counts if he comes back.
 // If other stations called us during those periods, Tx is not stopped: he is
 // queued the same way and AutoSeq answers a caller (Manoj, 2026-12-02).
+// Nor is it stopped when he was part of our own CQ run: he is queued and we
+// go back to CQ. Only a station we picked ourselves leaves Tx stopped
+// ("Waiting CALL"); a caller then switches Enable Tx back on (process_Auto).
 void MainWindow::fadeCheck ()
 {
   auto const base = m_hisCall.isEmpty () ? QString {} : Radio::base_callsign (m_hisCall);
@@ -4516,22 +4520,35 @@ void MainWindow::fadeCheck ()
   auto const call = m_hisCall;
   if (!m_fadeFromCq.contains (base)) m_fadeFromCq.insert (base, m_cqRunQso);   // a queue pick of him counts as our run: keep the first answer
   qsoResumeSave (call);   // KK4CDK: when he is back, the QSO goes on, not from the start
-  if (m_callersWhileMissed) {
+  // our own run (he answered our CQ, or came from the queue): don't stop
+  // either, go back to CQ (Manoj, 15-12-2026: R5DB faded and Tx stopped on
+  // "Waiting CALL" in the middle of a CQ run)
+  bool const run = m_cqRunQso;
+  if (m_callersWhileMissed || run) {
     // others are calling us: don't stop. Queue him and clear the DX call, so
     // AutoSeq (process_Auto, right after this) answers a caller; the queue
     // calls him again when he is decoded and we are free
+    bool const callers = m_callersWhileMissed;
     m_callersWhileMissed = false;
-    clearDX (" cleared, " + call + " faded out, queued, answering callers");   // keeps his AutoSeq history
+    clearDX (" cleared, " + call + (callers ? " faded out, queued, answering callers" : " faded out, queued, back to CQ"));   // keeps his AutoSeq history
     if (!m_queue.contains (call)) m_queue << call;
     m_queueWait.remove (base);
     queueChanged ();
-    showStatusMessage (tr ("%1 not decoded for %2 Rx periods: queued, answering the stations calling you")
-                       .arg (call).arg (kFadePeriods), 30000);
-    if (m_config.write_decoded_debug ()) writeToALLTXT ("Fade: " + call + " not decoded, queued, callers answered");
+    if (callers)
+      showStatusMessage (tr ("%1 not decoded for %2 Rx periods: queued, answering the stations calling you")
+                         .arg (call).arg (kFadePeriods), 30000);
+    else
+      showStatusMessage (tr ("%1 not decoded for %2 Rx periods: queued, back to CQ")
+                         .arg (call).arg (kFadePeriods), 30000);
+    if (m_config.write_decoded_debug ()) writeToALLTXT ("Fade: " + call + (callers ? " not decoded, queued, callers answered" : " not decoded, queued, back to CQ"));
     fadeTimeoutStart (call);
     // AutoSeq may have run already in this period (a decode to us): pick the
     // caller now
     if (m_autoseq) { m_processAuto_done = true; process_Auto (); }
+    if (m_hisCall.isEmpty ()) {   // nobody to answer: CQ
+      on_txb6_clicked ();
+      if (ui->tabWidget->currentIndex () == 1) { ui->genMsg->setText (ui->tx6->text ()); m_ntx = 7; }
+    }
     return;
   }
   m_haltKeepHistory = true;
@@ -4943,7 +4960,9 @@ void MainWindow::process_Auto()
   // MSHV - not CQ, not a new caller. One take; he gets his report again until
   // he answers or the usual counters drop him.
   if (hisCall.isEmpty () && !m_smNext.isEmpty () && !m_houndMode && m_autoseq) {
-    auto const nx = m_smNext;
+    // his call in full: the SM named him by his base call, and UY5QB/A was
+    // then worked and logged as UY5QB (Manoj, 15-12-2026)
+    auto const nx = Radio::base_callsign (m_smNextFull) == m_smNext ? m_smNextFull : m_smNext;
     m_smNext.clear ();
     if (QDateTime::currentMSecsSinceEpoch () - m_smNextMs < qint64 (5 * m_TRperiod * 1000)
         && Radio::base_callsign (nx) != Radio::base_callsign (m_lastloggedcall)) {

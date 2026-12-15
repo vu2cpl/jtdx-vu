@@ -316,6 +316,26 @@ Last updated: 2026-12-15
 
 ## What changed
 
+### 2026-12-15 — Fade in a CQ run goes back to CQ; Special Message keeps the full call (for 0.7.7)
+
+Both from Manoj on air with rc29-priv, both in 0.7.7 (his call).
+
+- **Fade halt, CQ run** (`fadeCheck`): R5DB (auto queue) faded and Tx stopped
+  on Waiting CALL in the middle of a run. Now, when the faded station was part
+  of our run (`m_cqRunQso`: answered our CQ or came from the queue), he is
+  queued and Tx 6 (CQ) is selected; Tx stays on. Callers are answered as
+  before. Only a station we picked ourselves still halts. Test
+  (`tools/fadetest`, `SCHED=0:caller,8:caller TOTAL=12 REPLY="VU2CPL K2XYZ"`):
+  2 reports, "queued, back to CQ", 2 CQs, K2XYZ decoded again -> called.
+- **Special Message, compound call:** the SM carries base calls, and the next
+  station was taken over from the SM text, so UY5QB/A was worked and logged as
+  UY5QB. `specialMsg` now keeps the full call (`m_smNextFull`) and the
+  takeover in `process_Auto` uses it. Test (signals in scratch `sigsmA`:
+  `<VU2CPL> UY5QB/A`, `VU2CPL UY5QB R+03`): Tx "UY5QB/A VU2CPL RR73", logged
+  UY5QB/A.
+- The "Tx on, nothing sent" he saw at 06:49 UTC was Hound mode switched on on
+  12 m (log: "CQ message is not allowed in the Hound mode"); no code change.
+
 ### 2026-12-15 — DT in colour on decode lines (public + private)
 
 Manoj: colour the DT on the decode list "to identify stations which are off
