@@ -317,6 +317,36 @@ Last updated: 2026-12-15
 
 ## What changed
 
+### 2026-12-15 (evening) — MA in FT4 and in the main window (-priv); fadetest FT4; two answers
+
+- **Multi Answer, private only:** rc37-priv adds FT4 (slots 100 Hz apart, as
+  MSHV; FT8 stays 60 Hz). rc38-priv moves the MA controls into the main
+  window, in the row under AutoSeq (CQ free, Slots, MA button; right-click MA
+  for Tries), with the station list where the AutoSeq queue box is. The
+  floating MA window and its menu item are gone. Both were tested with the fake
+  radio. **rc38-priv is installed** on the shack Mac (private 81c96104 +
+  6ed67a6d). Details are in jtdx-vu-private PRIVATE.md.
+- **Public `tools/fadetest`** runs FT4 too (`PERIOD=7.5`, `MODE=FT4`,
+  cf2efa4e). README updated.
+- **Answered, no change:** *Auto RX frequency Filter* (AutoSeq menu) has no
+  filter of its own. It presses the same **Filter** button when we answer or
+  send a report, and releases it at 73 (send or receive, as ticked) or on Halt
+  Tx. "Off at 73" also releases a Filter switched on by hand. On this Mac
+  both are best left off: the filter drops every caller outside its
+  170 Hz (FT8) band, and MA needs those callers.
+- **Wrong-band spots of VU2CPL in RUMlog** (30 m, 17 m, 40 m while on 20 m):
+  the ALL.TXT Tx log shows no Tx there at those times. The .109 dxca ring
+  (`/api/spots`, port 7580) shows they come from the **N2WQ-2** node: about
+  170 correct 20 m spots of VU2CPL in 10 minutes, and one on 30 m (SV8GSP).
+  These are PSK-Reporter-style reports relayed with a wrong band. Manoj:
+  **no dxca filter** for them (15-12-2026).
+- **Scratch on HUB_NVME:** `claude-scratch/jtdx-vu-private` holds
+  `prev-JTDX-VU-rc11…rc30-priv.app` (17 apps) and `prev-JTDX-VU-rc37-priv.app`,
+  plus `matest`, `sigtx4`, `dec4`, `ma4.wave`, `ma*.out` and bundle logs.
+  `claude-scratch/JTDX` holds `sfox`, `sigsm`, `sigsmA`, `sigft4`, `fadetest`
+  and others. Keep rc37-priv (the install before rc38-priv). Ask Manoj before
+  deleting the rest after 0.7.8-rc1.
+
 ### 2026-12-15 — Session end: 0.7.7 ready to cut; SuperFox and Multi Answer wait for 0.7.8-rc1
 
 - **0.7.7 (cut 16-12-2026, Manoj calls it):** `jtdx-vu` holds everything for
@@ -333,10 +363,7 @@ Last updated: 2026-12-15
   station taken back. Paused at rc36-priv, 09:20 UTC.
 - **To fix by hand:** UY5QB logged at 06:54 UTC 15-12-2026 on 12 m is UY5QB/A
   (Manoj's log, the Special Message bug fixed in f274f31e).
-- **Scratch:** `/Volumes/HUB_NVME/claude-scratch/JTDX/{sfox,sigsmA,fadetest}`
-  and `claude-scratch/jtdx-vu-private/{matest,prev-JTDX-VU-rc3[3-5]-priv.app}`
-  keep the SuperFox simulator, test signals and the last three -priv apps;
-  delete them once 0.7.8-rc1 is out.
+- **Scratch:** see the evening entry above (corrected list).
 
 ### 2026-12-15 — Fade in a CQ run goes back to CQ; Special Message keeps the full call (for 0.7.7)
 
@@ -5635,7 +5662,8 @@ must carry it. Text entry, Send, F1–F8 templates. Then credits/README.
 - [ ] **0.7.8-rc1 (after the 0.7.7 release):** merge `superfox-rx` into
       `jtdx-vu`; Multi Answer goes into 0.7.8-rc1-priv only. Before that:
       more on-air MA (FT4 slots at 100 Hz added in rc37-priv on
-      15-12-2026, fake-radio tested, not on air yet; worked-before colours
+      15-12-2026, fake-radio tested, not on air yet; MA controls in the main
+      window since rc38-priv, installed 15-12-2026; worked-before colours
       don't know MA QSOs in progress), and a real SuperFox if one is on.
 - [ ] **Issue #9 (VU2OY): SmartSDR for Mac TCI.** Connection works (his correction,
       2026-11-24); RX audio arrives at ~73 % of real time, measured with his own
