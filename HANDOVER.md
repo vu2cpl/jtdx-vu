@@ -313,6 +313,12 @@ Last updated: 2026-12-15
 
 ## What changed
 
+### 2026-12-15 — v0.7.7-rc18 pre-release
+
+rc17 + a station's CQ ends a QSO whose report we never answered (f9bb647a)
+and, at equal score, a caller who sent his report first (3c681595). CI
+zips: macOS arm64 + Windows. Private counterpart: 0.7.7-rc28-priv.
+
 ### 2026-12-15 — AutoSeq pick: his report first at equal score
 
 Manoj asked for the pick logic after EP2AES: at 03:10:31 AutoSeq picked
