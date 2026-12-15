@@ -599,7 +599,9 @@ or Pi 5 is recommended.
   never a second Special Message; the next station is worked when the DX
   is done. The Tx window shows it as one Tx line. A
   message changed during the same Tx period replaces the earlier Tx line,
-  so only the message sent last shows.
+  so only the message sent last shows. With **Single Shot QSO** on, no
+  Special Message is sent: the DX gets a plain RR73 and Tx stops after his
+  QSO, so no second QSO is begun that would be left unfinished.
 - **RR73 is not cut short** (since 0.7.7). When a decode ends after your
   Tx started (for example with SWL decode passes), your first RR73 or 73
   stays on the air for the whole period. The next QSO starts at the next

@@ -313,6 +313,20 @@ Last updated: 2026-12-15
 
 ## What changed
 
+### 2026-12-15 — No Special Message with Single Shot QSO
+
+On air 15-12-2026 02:48 UTC, Single Shot QSO and Special Message both on:
+the RR73 to JG1UWQ went out as `JG1UWQ RR73; JH1IIT <VU2CPL> -16`.
+JH1IIT answered R-13, but JG1UWQ's QSO end halted Tx (Single Shot), so
+JH1IIT got no RR73 until Manoj double-clicked him. Manoj: with Single Shot
+QSO on, don't send the SM. `specialMsg()` now returns nothing when
+`singleshot_now()`: the DX gets a plain RR73 and Tx stops. Menu tooltip
+and README updated. Builds; not tested in the app.
+
+Seen in the same QSO, not fixed: at 02:49:45, after RR73 and logging,
+JTDX-VU began sending `JH1IIT VU2CPL -16` again (the decode with his 73
+finished after Tx start); the FIN halt stopped it a moment later. Open item.
+
 ### 2026-12-15 — Shift my time to one station's DT (public + private)
 
 Manoj wanted to work D2UY on 80m at DT +2.5 with his own clock right.
@@ -5473,6 +5487,11 @@ must carry it. Text entry, Send, F1–F8 templates. Then credits/README.
 - The dialog renders, and a macOS notification arrives.
 
 ## Open items
+
+- **Stray report after RR73 (seen 15-12-2026, JH1IIT):** after a QSO taken
+  over from a Special Message and finished by a double-click, the next Tx
+  began as Tx2 (`-16`) instead of nothing / RR73, cut by the FIN halt.
+  Not reproduced yet.
 
 - [ ] **Issue #9 (VU2OY): SmartSDR for Mac TCI.** Connection works (his correction,
       2026-11-24); RX audio arrives at ~73 % of real time, measured with his own

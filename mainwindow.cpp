@@ -1366,7 +1366,8 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
                             "JTDXVU/AutoQueueLog", true);
     m_specialMsgAction = add (tr ("Special Message: RR73 and the next caller's report in one (CQ run)"),
                               tr ("As MSHV's SM: instead of plain RR73, send \"DX RR73; NEXT <MYCALL> -06\" when\n"
-                                  "another station called you in the same decode. FT8 and FT4, standard calls only."),
+                                  "another station called you in the same decode. FT8 and FT4, standard calls only.\n"
+                                  "Not with Single Shot QSO: one QSO, then Tx stops."),
                               "JTDXVU/SpecialMsg", true);
   }
   ui->decodedTextBrowser->setNewOnly (m_switcher->new_only ());  // Band Activity only
@@ -4432,6 +4433,10 @@ QString MainWindow::specialMsg ()
 {
   if (!m_specialMsgAction || !m_specialMsgAction->isChecked () || !m_autoseq || m_houndMode
       || !m_cqRunQso || m_hisCall.isEmpty () || (m_mode != "FT8" && m_mode != "FT4")) return {};
+  // not with Single Shot QSO: Tx halts when the DX's QSO ends, so the next
+  // station's QSO, begun by his report in the SM, was never finished (Manoj,
+  // 15-12-2026: JH1IIT sent R-13 to the SM and got no RR73 until a double-click)
+  if (singleshot_now ()) return {};
   // one Special Message per DX, as MSHV: his RR73 went out in it and he is
   // logged; when he sends his R-report again he gets a plain RR73, and the
   // station named in that Special Message stays the next one (smTakeover)
