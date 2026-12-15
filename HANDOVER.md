@@ -313,6 +313,22 @@ Last updated: 2026-12-15
 
 ## What changed
 
+### 2026-12-15 — AutoSeq pick: his report first at equal score
+
+Manoj asked for the pick logic after EP2AES: at 03:10:31 AutoSeq picked
+BD1ANI (new caller, farther; Max distance on) over EP2AES, who had already
+sent his report; both were "worked before" (same score). Pick order in
+`QsoHistory::autoseq`: score (queue 100000+, wanted 100x, then the
+Notifications priority ladder: CQZ 30-31 > ITUZ 28-29 > DXCC 20-27 >
+wanted 17-19 > grid 15-16 > … > worked before 1), then the tie-break. Now
+the tie-break first takes `stage()` (1 = he sent his report or later,
+0 = he called), then distance (algo 32) or SNR / Report message priority
+(algo 16) as before. Manoj suggested weakest first; not done (weak
+stations fail most and slow the rate; strength only breaks exact ties
+with Max distance on). Tested: new `tools/autoseq_pickorder_test.cpp`
+(6 checks; the 3 report-first cases fail without it); the five other
+AutoSeq tests pass. README "Who AutoSeq answers first", release notes.
+
 ### 2026-12-15 — An unanswered report ends with the station's CQ
 
 On air 15-12-2026: EP2AES sent `VU2CPL EP2AES -01` at 03:10:15 and 03:10:45

@@ -84,6 +84,9 @@ class QsoHistory
 	bool missed (QSO const& q) const;
 	int black (QString const& key) const {return _blackdata.value (key, 0) + (_ignored.contains (key) ? 1 : 0);}
 	bool queued (QSO const& q) const {return _queue.contains (Radio::base_callsign (q.call));}
+	// JTDX-VU: how far a caller's QSO with us is: 1 = he sent his report
+	// (or later), 0 = he called. Equal scores: the further one first.
+	static int stage (QSO const& q) {return q.status == RREPORT || q.status == RRREPORT || q.status == RRR || q.status == RRR73 ? 1 : 0;}
 	int score (QSO const& q) const {
 	  int r = _queue.value (Radio::base_callsign (q.call), 0);
 	  if (r) return 100000 + 1000 * r;

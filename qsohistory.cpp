@@ -195,6 +195,7 @@ QsoHistory::Status QsoHistory::autoseq(QString &callsign, QString &grid, QString
             Rrep = "-60";
             bool mycall = false;
             bool lastcalled = false;
+            int bstage = -1;   // JTDX-VU: stage () of the station picked so far
             foreach(QString key,_data.keys()) {
               on_black=black(key);
               tt=_data[key];
@@ -202,17 +203,23 @@ QsoHistory::Status QsoHistory::autoseq(QString &callsign, QString &grid, QString
                   (tt.status == RCALL || tt.status == RREPORT || tt.status == RRREPORT || tt.status == RRR || tt.status == RRR73 || 
                     ((tt.status == RCQ || tt.status == RFIN) && (queued (tt) || (!mycall && tt.priority > 16 && tt.priority < 20))))) {
                 if (!lastcalled && tt.time == tt.b_time) priority = a_init;
+                // JTDX-VU (Manoj, 15-12-2026, EP2AES): at the same score (queue, wanted,
+                // how new he is), a station that has sent us his report comes before
+                // a new caller, then distance or SNR as set: his QSO is half done,
+                // and if he waits he drops us
                 if (score (tt) > priority || 
                       (priority > a_init && ((priority < 100000 && (tt.status == RCALL || tt.status == RREPORT || tt.status == RRREPORT) && !mycall) || (score (tt) == priority &&
+                        (stage (tt) > bstage || (stage (tt) == bstage &&
                          ((!(algo & 32) && ((!(algo & 16) && !tt.s_rep.isEmpty () && tt.s_rep.toInt() > rep.toInt())
                                             || (algo & 16 && ((tt.status == RCALL && !tt.s_rep.isEmpty () && tt.s_rep.toInt() > rep.toInt() && Rrep == "-60")
                                                               ||(tt.status == RREPORT && !tt.s_rep.isEmpty () && tt.s_rep.toInt() > Rrep.toInt()))))) 
-                          || (algo & 32 && tt.distance > dist)))))) {
+                          || (algo & 32 && tt.distance > dist)))))))) {
                   if(_CQ.tyyp.isEmpty () || (_strictdirCQ && (tt.priority > 16 || (tt.priority > 1 && tt.priority < 5))) || _CQ.tyyp == tt.continent || _CQ.tyyp == tt.mpx || tt.call.startsWith(_CQ.tyyp) || (_CQ.tyyp == "DX" && tt.continent != mycontinent_)) {
                     t = tt;
                     if (tt.time == tt.b_time) lastcalled = true;
                     if (tt.status == RCALL || tt.status == RREPORT) mycall = true;
                     priority = score (tt);
+                    bstage = stage (tt);
                     prio = tt.priority;
                     ret = tt.status;
                     callsign = tt.call;
@@ -246,6 +253,7 @@ QsoHistory::Status QsoHistory::autoseq(QString &callsign, QString &grid, QString
             Rrep = "-60";
             bool mycall = false;
             bool lastcalled = false;
+            int bstage = -1;   // JTDX-VU: stage () of the station picked so far
             foreach(QString key,_data.keys()) {
               on_black=black(key);
               tt=_data[key];
@@ -253,17 +261,23 @@ QsoHistory::Status QsoHistory::autoseq(QString &callsign, QString &grid, QString
                   (tt.status == RCALL || tt.status == RREPORT || tt.status == RRREPORT || tt.status == RRR || tt.status == RRR73 || 
                     ((tt.status == RCQ || tt.status == RFIN) && (queued (tt) || (!mycall && tt.priority > 16 && tt.priority < 20))))) {
                 if (!lastcalled && tt.time == tt.b_time) priority = a_init;
+                // JTDX-VU (Manoj, 15-12-2026, EP2AES): at the same score (queue, wanted,
+                // how new he is), a station that has sent us his report comes before
+                // a new caller, then distance or SNR as set: his QSO is half done,
+                // and if he waits he drops us
                 if (score (tt) > priority || 
                       (priority > a_init && ((priority < 100000 && (tt.status == RCALL || tt.status == RREPORT || tt.status == RRREPORT) && !mycall) || (score (tt) == priority &&
+                        (stage (tt) > bstage || (stage (tt) == bstage &&
                          ((!(algo & 32) && ((!(algo & 16) && !tt.s_rep.isEmpty () && tt.s_rep.toInt() > rep.toInt())
                                             || (algo & 16 && ((tt.status == RCALL && !tt.s_rep.isEmpty () && tt.s_rep.toInt() > rep.toInt() && Rrep == "-60")
                                                               ||(tt.status == RREPORT && !tt.s_rep.isEmpty () && tt.s_rep.toInt() > Rrep.toInt()))))) 
-                          || (algo & 32 && tt.distance > dist)))))) {
+                          || (algo & 32 && tt.distance > dist)))))))) {
                   if(_CQ.tyyp.isEmpty () || (_strictdirCQ && (tt.priority > 16 || (tt.priority > 1 && tt.priority < 5))) || _CQ.tyyp == tt.continent || _CQ.tyyp == tt.mpx || tt.call.startsWith(_CQ.tyyp) || (_CQ.tyyp == "DX" && tt.continent != mycontinent_)) {
                     t = tt;
                     if (tt.time == tt.b_time) lastcalled = true;
                     if (tt.status == RCALL || tt.status == RREPORT) mycall = true;
                     priority = score (tt);
+                    bstage = stage (tt);
                     prio = tt.priority;
                     ret = tt.status;
                     callsign = tt.call;

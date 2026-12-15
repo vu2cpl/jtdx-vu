@@ -378,6 +378,15 @@ or Pi 5 is recommended.
   answered is still answered when nobody new calls (callers who call once
   or twice and stop were being missed). A caller in the latest decode
   always comes first.
+- **Who AutoSeq answers first** (since 0.7.7). Among stations calling you:
+  queued stations, then your Wanted lists, then how new the station is to
+  your log (new CQ zone, ITU zone, DXCC, grid, prefix, … as set in
+  Notifications). Among equals, **a station that has already sent you his
+  report comes before a new caller**: his QSO is half done, and if he waits
+  his software drops you. Then the farthest station (AutoSeq > *Max
+  distance instead of best SNR*) or the strongest. When a station whose
+  report you never answered goes back to CQ, his QSO is over and AutoSeq
+  starts it again with your report, instead of an R-report he would ignore.
 - **UDP errors on the status bar** (since v0.6.0). A wrong or unreachable
   UDP server (Settings > Reporting) used to pop up a "Network Error" box on
   every send; now the status bar says "UDP host:port: ... - check Settings >
