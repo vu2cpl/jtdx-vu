@@ -359,6 +359,15 @@ Sync could not do it: it shifts by the band's average DT. New:
   (QDarkStyleSheet, 1px border + 3px padding) uses padding 2px 0px,
   63x24 in its 65 px column. Not yet seen in the running app; Windows /
   Linux native styles not measured (their columns are set by Log QSO too).
+- **Reset after the QSO is logged** (Manoj, 15-12-2026, after leaving
+  Sync +2.7 on following S21IM): `acceptQSO2` (every log, auto or
+  manual) calls `resetOffsetAfterQso`. While transmitting (`m_transmitting`
+  or `g_iptt`, e.g. logged as RR73 goes out) it only sets
+  `m_offsetResetAfterTx`, and `stopTx2` (after PTT is lowered) does the
+  reset, so the clock never moves mid-over. `setTimeOffset` clears the
+  flag, so a band change or a new shift in between cancels it. Status
+  "QSO logged: JTDX time back to system time". Builds; not tested in the
+  app or on air yet.
 
 ### 2026-12-14 — QO-100: "wanted" checked on the 13cm uplink
 
