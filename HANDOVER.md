@@ -359,15 +359,19 @@ Sync could not do it: it shifts by the band's average DT. New:
   (QDarkStyleSheet, 1px border + 3px padding) uses padding 2px 0px,
   63x24 in its 65 px column. Not yet seen in the running app; Windows /
   Linux native styles not measured (their columns are set by Log QSO too).
-- **Reset after the QSO is logged** (Manoj, 15-12-2026, after leaving
-  Sync +2.7 on following S21IM): `acceptQSO2` (every log, auto or
-  manual) calls `resetOffsetAfterQso`. While transmitting (`m_transmitting`
-  or `g_iptt`, e.g. logged as RR73 goes out) it only sets
-  `m_offsetResetAfterTx`, and `stopTx2` (after PTT is lowered) does the
-  reset, so the clock never moves mid-over. `setTimeOffset` clears the
-  flag, so a band change or a new shift in between cancels it. Status
-  "QSO logged: JTDX time back to system time". Builds; not tested in the
-  app or on air yet.
+- **Reset after the QSO is complete** (Manoj, 15-12-2026, after leaving
+  Sync +2.7 on following S21IM; then "reset has to happen strictly AFTER
+  the qso is completed"). A QSO is often logged while RR73 goes out and
+  he may repeat his report, so logging only arms it: `acceptQSO2` sets
+  `m_offsetResetCall` (his base call) when an offset is on.
+  `checkOffsetReset`, in guiUpdate's once-a-second block, resets when
+  nothing is being sent (`m_transmitting`, `g_iptt`, `m_btxok`, tune all
+  off) and the QSO with him is over: `m_hisCall`'s base is not his any
+  more (AutoSeq moved on, CQ, DX cleared) or Enable Tx is off. Status
+  "QSO with CALL complete: JTDX time back to system time".
+  `setTimeOffset` clears the arm, so a band change or a new shift cancels
+  it. (First version, e6398bd7, reset at logging / after that over; Manoj
+  rejected it.) Builds; not tested in the app or on air yet.
 
 ### 2026-12-14 — QO-100: "wanted" checked on the 13cm uplink
 

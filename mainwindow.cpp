@@ -2896,21 +2896,27 @@ void MainWindow::band_change_reset (bool modeChange)
   if (!off.isEmpty ()) showStatusMessage ((modeChange ? tr ("Mode changed: %1 switched off") : tr ("Band changed: %1 switched off")).arg (off.join (", ")), 10000);
 }
 
-// JTDX-VU (Manoj, 15-12-2026): a time shift is for one QSO, so logging the
-// QSO sets JTDX's time back to system time. Logged during an over (RR73 or
-// 73 going out), it waits for the over to end: moving the clock mid-over
-// would cut the transmission.
-void MainWindow::resetOffsetAfterQso ()
+// JTDX-VU (Manoj, 15-12-2026): a time shift is for one QSO, and it ends
+// strictly AFTER that QSO is complete. Logging only arms it (acceptQSO2):
+// a QSO is often logged while RR73 goes out, and he may still repeat his
+// report and need it again. Checked once a second: reset when nothing is
+// being sent and the QSO with him is over - the DX call is no longer his
+// (AutoSeq moved on, CQ, cleared DX) or Enable Tx is off.
+void MainWindow::checkOffsetReset ()
 {
-  if (m_jtdxtime->GetOffset () == 0.0) return;
-  if (m_transmitting || g_iptt) { m_offsetResetAfterTx = true; return; }
-  setTimeOffset (0, "reset after the QSO was logged");
-  showStatusMessage (tr ("QSO logged: JTDX time back to system time"), 10000);
+  if (m_offsetResetCall.isEmpty ()) return;
+  if (m_jtdxtime->GetOffset () == 0.0) { m_offsetResetCall.clear (); return; }
+  if (m_transmitting || g_iptt || m_btxok || m_tune) return;
+  bool const sameDx = !m_hisCall.isEmpty () && Radio::base_callsign (m_hisCall) == m_offsetResetCall;
+  if (sameDx && m_enableTx) return;
+  QString const call = m_offsetResetCall;
+  setTimeOffset (0, "reset after the QSO with " + call + " was complete");
+  showStatusMessage (tr ("QSO with %1 complete: JTDX time back to system time").arg (call), 10000);
 }
 
 void MainWindow::setTimeOffset (float offset, QString const& why)
 {
-  m_offsetResetAfterTx = false;
+  m_offsetResetCall.clear ();
   if (qAbs (offset) > 7.5f) offset = offset > 0 ? 7.5f : -7.5f;   // past 7.5 s spots land in the wrong interval
   m_jtdxtime->SetOffset (offset);
   updateSyncLabel ();
@@ -6115,6 +6121,7 @@ void MainWindow::guiUpdate()
   if(nsec != m_sec0) {
     if (m_jttyLayout != (m_mode == "JTTY")) jttyApplyLayout ();   // JTDX-VU: modes set up without commonActions (WSPR)
     updateCnsCountdown ();                                            // JTDX-VU
+    checkOffsetReset ();                                              // JTDX-VU
     if (watchdog_minutes () && !m_transmitting && !m_mode.startsWith ("WSPR")
         && m_idleMinutes >= watchdog_minutes ()) {
       txwatchdog (true);       // switch off Enable Tx button
@@ -6338,10 +6345,6 @@ void MainWindow::stopTx()
 void MainWindow::stopTx2()
 {
   Q_EMIT m_config.transceiver_ptt (false);      //Lower PTT
-  if (m_offsetResetAfterTx) {   // JTDX-VU: QSO logged during the over that just ended
-    m_offsetResetAfterTx = false;
-    resetOffsetAfterQso ();
-  }
   if (m_tci) {
     if(!m_monitoroff) monitor (true);
     statusUpdate ();
@@ -7725,7 +7728,7 @@ void MainWindow::acceptQSO2(QDateTime const& QSO_date_off, QString const& call, 
   if (m_config.clear_DX () && !logClearDXTimer.isActive() && !m_autoTx && !m_autoseq) logClearDXTimer.start ((qAbs(int(m_TRperiod)-m_nseq))*1000);
   countQSOs ();
   writeToALLTXT("QSO logged: " + m_lastloggedcall);
-  resetOffsetAfterQso ();
+  if (m_jtdxtime->GetOffset () != 0.0) m_offsetResetCall = Radio::base_callsign (call);   // reset once the QSO is over
   setLastLogdLabel();
 //clean up wanted call from window/list if QSO with this call is logged in
   if(ui->cbClearCallsign->isChecked ()) {

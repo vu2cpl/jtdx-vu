@@ -348,10 +348,11 @@ or Pi 5 is recommended.
   your signal arrives where his decoder expects it. Your Mac's or PC's clock
   is not changed. While the time is shifted the Sync button shows the
   offset (**Sync -2.5**) with an amber outline. Stations with a correct clock then show at the
-  opposite DT and may drop out, so use it for that one QSO. Logging the
-  QSO sets the time back to system time by itself (after the over that is
-  going out, if any); so do right-click Sync, a band or mode change, or
-  quitting. Right-click Sync now also works on macOS, where stock JTDX needed
+  opposite DT and may drop out, so use it for that one QSO. Once the QSO
+  is logged **and complete** (nothing being sent, and JTDX-VU has moved
+  on from him: another station, CQ, DX cleared, or Enable Tx off), the
+  time goes back to system time by itself; so do right-click Sync, a band
+  or mode change, or quitting. Right-click Sync now also works on macOS, where stock JTDX needed
   the button to have keyboard focus first.
 - **No repeat logging** (since v0.7.6). A caller who missed your
   RR73 keeps sending R+report, and each RR73 sent back used to log the QSO

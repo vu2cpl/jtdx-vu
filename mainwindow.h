@@ -944,8 +944,8 @@ private:
   void haltAndQueue (QString const call);   // JTDX-VU: right-click Halt Tx > Halt and queue
   void setTimeOffset (float offset, QString const& why);   // JTDX-VU: JTDX's own time offset (Sync, decode menu)
   void updateSyncLabel ();                  // JTDX-VU: Sync button shows the offset while one is set
-  void resetOffsetAfterQso ();              // JTDX-VU: a logged QSO ends a time shift
-  bool m_offsetResetAfterTx {false};        // JTDX-VU: logged while transmitting: reset when the over ends
+  void checkOffsetReset ();                 // JTDX-VU: a time shift ends when its QSO is over
+  QString m_offsetResetCall;                // JTDX-VU: base call of the logged QSO a shift waits on; empty = none
   void ignoreToggle (QString const& call);   // JTDX-VU
   void queueChanged ();
   bool queued (QString const& call) const;
