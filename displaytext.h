@@ -42,6 +42,7 @@ signals:
     void queueToggled (QString const& call);   // JTDX-VU: right-click > Queue / Unqueue
     void queueWaitRequested (QString const& call);   // JTDX-VU: right-click > Queue, wait for his CQ
     void ignoreToggled (QString const& call);  // JTDX-VU: right-click > Ignore / Stop ignoring
+    void timeShiftRequested (QString const& call, float dt);  // JTDX-VU: right-click > Shift my time to his DT
 
 public slots:
   void appendText(QString const& text, QString const& bg = "#ffffff", QString const& color = "#000000", int std_type = 0, QString const& servis = " ", QString const& servis_color = "#000000", QString const& cntry = " ", bool forceBold = false, bool strikethrough = false, bool underline = false, bool DXped = false, bool overwrite = false, bool wanted = false);
@@ -56,6 +57,7 @@ private:
 public:
     QStringList const * queue_ = nullptr;   // JTDX-VU: the AutoSeq queue; null = no queue (JTTY)
     QStringList const * ignored_ = nullptr; // JTDX-VU: calls AutoSeq never answers; null = none (JTTY)
+    bool timeShift_ = false;                // JTDX-VU: offer "Shift my time to his DT" (FT8, as the Sync button)
 private:
     // JTDX-VU: per-line data kept on each decode's text block
     struct LineMeta : QTextBlockUserData
@@ -65,6 +67,8 @@ private:
       QString mode;
       QString grid;
       bool alwaysShow = false;
+      bool hasDt = false;   // JTDX-VU: a decode line with a DT column
+      float dt = 0.f;
     };
     bool needed (LogBook &, LineMeta const&) const;   // new in any way Settings > Notifications colours
     void refilter ();

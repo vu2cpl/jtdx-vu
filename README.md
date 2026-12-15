@@ -341,6 +341,17 @@ or Pi 5 is recommended.
   queue, is kept per profile, and right-click there (or the decode again)
   removes a call. Stock JTDX's hidden version (Ctrl/Cmd + right-click
   Clear DX) still works but lasts only until restart and shows nowhere.
+- **Shift your time to one station's DT** (next release, FT8). For a DX
+  whose clock is off (say a DX at DT +2.5 that you want to work), right-click
+  his decode > **Shift my time to CALL's DT (+2.5 s)**. JTDX-VU then moves
+  its own time, for receiving and transmitting, so he decodes at DT 0 and
+  your signal arrives where his decoder expects it. Your Mac's or PC's clock
+  is not changed. While the time is shifted the Sync button shows the
+  offset (**Sync -2.5**). Stations with a correct clock then show at the
+  opposite DT and may drop out, so use it for that one QSO. Right-click
+  Sync, a band or mode change, or quitting sets the time back to system
+  time. Right-click Sync now also works on macOS, where stock JTDX needed
+  the button to have keyboard focus first.
 - **No repeat logging** (since v0.7.6). A caller who missed your
   RR73 keeps sending R+report, and each RR73 sent back used to log the QSO
   again. Automatic logging now skips the same call, band and mode within

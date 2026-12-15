@@ -942,6 +942,8 @@ private:
   void queueToggle (QString const& call);
   void queueWaitFor (QString const& call);
   void haltAndQueue (QString const call);   // JTDX-VU: right-click Halt Tx > Halt and queue
+  void setTimeOffset (float offset, QString const& why);   // JTDX-VU: JTDX's own time offset (Sync, decode menu)
+  void updateSyncLabel ();                  // JTDX-VU: Sync button shows the offset while one is set
   void ignoreToggle (QString const& call);   // JTDX-VU
   void queueChanged ();
   bool queued (QString const& call) const;

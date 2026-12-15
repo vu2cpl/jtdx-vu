@@ -2888,7 +2888,28 @@ void MainWindow::band_change_reset (bool modeChange)
     haltTx (modeChange ? "mode changed " : "band changed ");
     off << tr ("Enable Tx");
   }
+  // JTDX-VU (Manoj, 15-12-2026): a time offset is for one station on one band
+  if (m_jtdxtime->GetOffset () != 0.0) {
+    setTimeOffset (0, modeChange ? "reset by mode change" : "reset by band change");
+    off << tr ("time offset");
+  }
   if (!off.isEmpty ()) showStatusMessage ((modeChange ? tr ("Mode changed: %1 switched off") : tr ("Band changed: %1 switched off")).arg (off.join (", ")), 10000);
+}
+
+void MainWindow::setTimeOffset (float offset, QString const& why)
+{
+  if (qAbs (offset) > 7.5f) offset = offset > 0 ? 7.5f : -7.5f;   // past 7.5 s spots land in the wrong interval
+  m_jtdxtime->SetOffset (offset);
+  updateSyncLabel ();
+  if (m_config.write_decoded_debug ())
+    writeToALLTXT (QString {"JTDX time offset %1 s, %2"}.arg (offset, 0, 'f', 2).arg (why));
+}
+
+void MainWindow::updateSyncLabel ()
+{
+  float const off = m_jtdxtime->GetOffset ();
+  ui->syncButton->setText (qAbs (off) < 0.05f ? tr ("Sync")
+                           : tr ("Sync %1").arg ((off > 0 ? "+" : "") + QString::number (off, 'f', 1)));
 }
 
 void MainWindow::displayDialFrequency ()
@@ -4073,7 +4094,27 @@ void MainWindow::queueSetupUi ()
       connect (pane, &DisplayText::queueToggled, this, &MainWindow::queueToggle);
       connect (pane, &DisplayText::queueWaitRequested, this, &MainWindow::queueWaitFor);
       connect (pane, &DisplayText::ignoreToggled, this, &MainWindow::ignoreToggle);
+      connect (pane, &DisplayText::timeShiftRequested, this, [this] (QString const& call, float dt) {
+          if (m_mode != "FT8") return;
+          setTimeOffset (m_jtdxtime->GetOffset () - dt, QString {"shifted to DT %1 of %2"}.arg (dt, 0, 'f', 2).arg (call));
+          showStatusMessage (tr ("Time shifted %1 s to %2's DT - right-click Sync, a band change or quit resets it")
+                             .arg ((-dt > 0 ? "+" : "") + QString::number (-dt, 'f', 1)).arg (call), 10000);
+        });
     }
+  // JTDX-VU: right-click Sync resets JTDX's time to system time.  Stock JTDX
+  // did it in mousePressEvent only when Sync had keyboard focus, which a
+  // click never gives a button on macOS.
+  ui->syncButton->setContextMenuPolicy (Qt::CustomContextMenu);
+  connect (ui->syncButton, &QWidget::customContextMenuRequested, this, [this] (QPoint const&) {
+      if (m_jtdxtime->GetOffset () != 0.0) {
+        setTimeOffset (0, "reset by right-click on Sync");
+        ui->syncButton->setEnabled (false);
+      }
+    });
+  ui->syncButton->setToolTip (ui->syncButton->toolTip ().replace ("</p></body></html>",
+      tr ("<br><br>JTDX-VU: right-click a decode &gt; Shift my time to its DT, to work a station whose clock is off. "
+          "While JTDX's time is shifted this button shows the offset (Sync +2.5). "
+          "A band or mode change, or quitting, sets JTDX's time back to system time.</p></body></html>")));
   // right-click Halt Tx: stop calling a busy station and let the queue call it when it is free
   ui->stopTxButton->setContextMenuPolicy (Qt::CustomContextMenu);
   connect (ui->stopTxButton, &QWidget::customContextMenuRequested, this, [this] (QPoint const& pos) {
@@ -5154,7 +5195,7 @@ void MainWindow::readFromStdout()                             //readFromStdout
           }
           else m_lostaudio=false;
           if (ui->syncButton->isChecked()) {
-            if (navexdt > 19) m_jtdxtime->SetOffset(m_jtdxtime->GetOffset() - avexdt.toFloat());
+            if (navexdt > 19) setTimeOffset (m_jtdxtime->GetOffset() - avexdt.toFloat(), "Sync button, average DT " + avexdt);
             ui->syncButton->setChecked(false);
           } else if (!ui->syncButton->isEnabled()) ui->syncButton->setEnabled(true);
         }
@@ -7926,6 +7967,7 @@ void MainWindow::commonActions ()
   } else {
     ui->syncButton->setVisible(true);
   }
+  ui->decodedTextBrowser->timeShift_ = ui->decodedTextBrowser2->timeShift_ = m_mode == "FT8";
   m_modeChanged=true;
   jttyApplyLayout ();   // JTDX-VU: FT-only controls off in JTTY, back elsewhere
 }
@@ -8433,11 +8475,6 @@ void MainWindow::mousePressEvent(QMouseEvent *event)             //mousePressEve
     }   
   }
   
-  if(ui->syncButton->hasFocus() && (event->button() & Qt::RightButton) && m_jtdxtime->GetOffset() != 0.0) {
-    m_jtdxtime->SetOffset(0);
-    ui->syncButton->setEnabled(false);
-  }
-
   if(ui->EraseButton->hasFocus() && (event->button() & Qt::RightButton)) {
     qint64 ms=m_jtdxtime->currentMSecsSinceEpoch2();
     ui->decodedTextBrowser2->clear();

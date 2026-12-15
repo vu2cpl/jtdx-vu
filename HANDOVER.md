@@ -1,6 +1,6 @@
 # HANDOVER — JTDX-VU
 
-Last updated: 2026-12-14
+Last updated: 2026-12-15
 
 ## Current state
 
@@ -312,6 +312,36 @@ Last updated: 2026-12-14
   `spctl -a -vv -t exec` → "Notarized Developer ID".
 
 ## What changed
+
+### 2026-12-15 — Shift my time to one station's DT (public + private)
+
+Manoj wanted to work D2UY on 80m at DT +2.5 with his own clock right.
+Sync could not do it: it shifts by the band's average DT. New:
+- Right-click a decode (FT8 only, `DisplayText::timeShift_`, set where
+  the Sync button is shown) > **Shift my time to CALL's DT (±x.x s)**:
+  `MainWindow::setTimeOffset (GetOffset () - dt)` - the same
+  `JTDXDateTime` offset Sync uses, so RX and TX both move. The DT comes
+  from the line's own column (`LineMeta::dt`, `DecodedText::dt ()`).
+- `setTimeOffset` clamps to ±7.5 s and, with "decoded and debug
+  messages" on, writes `JTDX time offset ... s, <why>` to ALL.TXT. Every
+  offset change (Sync too) goes through it.
+- `updateSyncLabel`: the Sync button reads **Sync -2.5** while the
+  offset is not 0 (offset sign: negative = JTDX time behind system time,
+  which is what a DX at positive DT needs).
+- Reset: right-click Sync (now a `customContextMenuRequested` handler -
+  stock did it in `mousePressEvent` only when Sync had focus, which a
+  click never gives a button on macOS); `band_change_reset` on band AND
+  mode change (Manoj: "all offset reset on band change or quit"; mode
+  too because Sync is hidden outside FT8), status "... time offset
+  switched off"; quit (the offset was never saved).
+- **Tested in the app** 2026-12-15 (bundle, throwaway `-r dttest`, fake
+  TCI looping an ft8sim mix: `CQ D2UY JI61` rotated 2.5 s - ft8sim
+  overflows at DT 2.5, so made at DT 0 and rotated circularly - plus
+  `CQ DL1ABC JO62` at DT 0): the item read "(+2.5 s)", after it D2UY
+  decoded at -0.0 and the button read Sync -2.5 (DL1ABC, now at -2.5,
+  dropped out); right-click Sync, band change (20m > 40m) and mode
+  change (FT8 > FT4) each reset it with the right status line; ALL.TXT
+  had all six offset lines. Not on air.
 
 ### 2026-12-14 — QO-100: "wanted" checked on the 13cm uplink
 

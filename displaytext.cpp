@@ -185,6 +185,18 @@ void DisplayText::contextMenuEvent (QContextMenuEvent * e)
           connect (ia, &QAction::triggered, this, [this, call] {emit ignoreToggled (call);});
           menu->insertAction (first, ia);
         }
+      // JTDX-VU (Manoj, 15-12-2026): work a DX whose clock is off (D2UY at
+      // +2.5 s) by moving JTDX's own time - RX and TX - to his DT, as the
+      // Sync button does with the band's average DT.  Reset: right-click
+      // Sync, band or mode change, or quit.
+      if (timeShift_ && meta->hasDt && qAbs (meta->dt) >= 0.05f)
+        {
+          float const dt = meta->dt;
+          auto * ta = new QAction {tr ("Shift my time to %1's DT (%2 s)").arg (call)
+                                   .arg ((dt > 0 ? "+" : "") + QString::number (dt, 'f', 1)), menu.data ()};
+          connect (ta, &QAction::triggered, this, [this, call, dt] {emit timeShiftRequested (call, dt);});
+          menu->insertAction (first, ta);
+        }
       menu->insertSeparator (first);
     }
   menu->exec (e->globalPos ());
@@ -1066,6 +1078,8 @@ int DisplayText::displayDecodedText(DecodedText* decodedText, QString myCall, QS
     meta.dialFreq = dialFreq;
     meta.mode = checkMode.isEmpty () ? app_mode : checkMode;
     meta.grid = grid.trimmed ();
+    meta.hasDt = true;
+    meta.dt = decodedText->dt ();
     // A Wanted Call always shows (and beeps), as stock JTDX shows it
     // even when worked before.
     // "Bypass all text filters" (the Bypass button) bypasses stock JTDX's
