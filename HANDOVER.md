@@ -13,9 +13,9 @@ Last updated: 2026-12-16
   release v0.1.0–v0.7.0 is on GitHub with its files. Correspondence, QSO files and other people's
   recordings live in `~/projects/JTDX-records/` (outside this public repo, with a README), not in
   `~/Downloads`.
-- **Version:** `Versions.cmake` is **0.7.7-rc18** since 2026-12-15 (`jtdx-vu` has three
-  changes after it for 0.7.7, see What changed 2026-12-15), published
-  as GitHub pre-release `v0.7.7-rc18` (AutoSeq: a caller who sent his report
+- **Version:** **v0.7.7 released 2026-12-16** (tag on `7183667f`, latest;
+  see What changed 2026-12-16 "v0.7.7 released"). Before it, `v0.7.7-rc18`
+  was a GitHub pre-release (AutoSeq: a caller who sent his report
   first wins at equal score; his CQ ends a QSO whose report we never answered).
   rc17 (2026-12-15): (no Special Message with Single Shot QSO; no report after
   our RR73). rc16 (2026-12-13): (current Big CTY `cty.dat`, refreshed
@@ -316,6 +316,43 @@ Last updated: 2026-12-16
   `spctl -a -vv -t exec` → "Notarized Developer ID".
 
 ## What changed
+
+### 2026-12-16 — v0.7.7 released
+
+Manoj: "yes, cut and publish v0.7.7". Content: everything since v0.7.6
+(rc1-rc18) plus d044d957 DT in colour, f274f31e fade in a CQ run / SM full
+call, f9d92a35 SM DX logged and late answer. Notes:
+`docs/release-notes/v0.7.7.md` (body = everything after its comment),
+including "A fast enough computer" (Lag= over 0.4 s).
+- `Versions.cmake` 0.7.7 and README title / PSK Reporter lines (`7183667f`);
+  draft release first, then tag `v0.7.7` (CI attached to the draft).
+- CI on the tag: Windows 49700374091 and macOS 49700374128 (arm64 queued
+  ~15 min for a runner; Intel took ~16 min, the kegs cache from the
+  15-12-2026 manual run was warm). No Fortran changed since v0.7.6.
+- Pi .deb on meridianpi5 (rsync of `git ls-files` at the tag, `nice make
+  -j3`, `cpack -G DEB`): 0.7.7 arm64, Conflicts: jtdx, `apt-get install -s`
+  clean, 8 s offscreen `--test-mode` start OK, test shm removed.
+- Notarising: the **MSHV-NOTARY keychain profile was gone again** (as at
+  v0.7.6). Manoj re-stored it (`xcrun notarytool store-credentials
+  MSHV-NOTARY --apple-id <his Apple ID> --team-id CHVNJ85C9F`; the Apple ID
+  is in timesync mac's CLAUDE.md). arm64 900ba72d-5acb-4be7-b01f-97ac928009ac,
+  x86_64 9875dcfe-ab20-46a5-b27d-6e07a300e28c: Accepted, stapled.
+- Checks: Mac apps 0.7.7, right arch, "Notarized Developer ID", no
+  AppleDouble; every asset's GitHub digest equals its `.sha256` (the slow
+  link that morning: ~2 MB/min, so the Windows zip was checked by digest,
+  not re-downloaded). Published as latest; `releases/latest` = v0.7.7; all
+  eight URLs answer (the Windows `.sha256` 404 at first was a cached reply
+  to a check made while it was a draft). sha256:
+  - `JTDX-VU-0.7.7-macos-arm64.zip` `25e500c11c273295dee3b14246665fee53e92aa1eb35246cde0e8dd4a69ae06b`
+  - `JTDX-VU-0.7.7-macos-x86_64.zip` `2324304e7a9ed21793b6dfdff533628676d4b513b129499e3cd6118cf0917cb4`
+  - `JTDX-VU-0.7.7-windows-x64.zip` `214772ce0eff781d8899ba6665a7c49041cc79d804c8d0424f5b879e297c6406`
+  - `jtdx-vu-0.7.7-linux-arm64.deb` `62f3321b0508869c5c5f5041ad4ba4ab5faf7cc48cef8d8a9573a3ec91a1e337`
+- Website (vu2cpl.github.io `c378ef8`): card sentence, page paragraph,
+  downloads table on v0.7.7; live.
+- 0.7.7-priv built (jtdx-vu-private `49893b08`, bundle 449360); install
+  waits for Manoj to close JTDX-VU. Issue #9: close with the release
+  (comment drafted; needs Manoj's OK to post).
+- Next: 0.7.8-rc1 (SuperFox RX public + MA -priv), after on-air tests.
 
 ### 2026-12-16 — Intel build done; rc40-priv installed; v0.7.7 plan
 
