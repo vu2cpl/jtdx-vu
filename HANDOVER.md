@@ -1,6 +1,6 @@
 # HANDOVER — JTDX-VU
 
-Last updated: 2026-12-15
+Last updated: 2026-12-16
 
 ## Current state
 
@@ -317,6 +317,20 @@ Last updated: 2026-12-15
 
 ## What changed
 
+### 2026-12-16 — Intel build done; rc40-priv installed; v0.7.7 plan
+
+- **Intel build done:** run 49608714989's Intel job finished 15-12-2026
+  21:54 UTC (about 4 h: the Homebrew kegs were compiled, so the cache is
+  warm for the v0.7.7 release). Both zips, named 0.7.7-rc18, in
+  `~/Desktop/jdxvu/test` (x86_64 binary checked). Nothing sent to Ranjith.
+- **0.7.7-rc40-priv installed** (private; see jtdx-vu-private PRIVATE.md):
+  an rx-hub change only, no JTDX-VU code. rc39-priv kept on HUB_NVME.
+- **v0.7.7:** Manoj asked for the release plan (16-12-2026). Since rc18:
+  d044d957 DT in colour, f274f31e fade in a CQ run / Special Message full
+  call, f9d92a35 Special Message DX logged and late answer, 9e45ff5e
+  Windows CI fix (rc18's tag run failed before it; the branch run after it
+  passed). Release notes draft covers rc17 onward; rc1-rc16 still to add.
+
 ### 2026-12-15 (late) — Intel Mac build for VU2OY; macOS workflow run by hand
 
 - **VU2OY (Ranjith)** could not install rc18: it is Apple silicon only, his Mac
@@ -326,8 +340,8 @@ Last updated: 2026-12-15
   a manual run builds Intel too, and it refills the Intel keg cache for the
   v0.7.7 release (the day-ahead run the release checklist asks for). The zips
   say 0.7.7-rc18 (Versions.cmake unchanged) but hold everything for 0.7.7,
-  the Special Message fixes included. arm64 done; Intel was still building
-  at this entry. The Intel zip goes to `~/Desktop/jdxvu/test` for Ranjith;
+  the Special Message fixes included. arm64 done; Intel done 21:54 UTC
+  (see 2026-12-16). The Intel zip goes to `~/Desktop/jdxvu/test` for Ranjith;
   nothing is sent to him without Manoj's word.
 
 ### 2026-12-15 — Special Message: the DX is logged; a late answer is taken (for 0.7.7)
