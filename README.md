@@ -1,4 +1,4 @@
-# JTDX-VU for VUCG community — v0.7.6
+# JTDX-VU for VUCG community — v0.7.7
 
 VU2CPL's build of JTDX 2.2.159 for the VUCG community: macOS (Apple
 Silicon and Intel), Windows x64 and Raspberry Pi / Linux arm64. It runs
@@ -144,10 +144,10 @@ or Pi 5 is recommended.
   Hamlib 4.7 and gfortran 16. `macos-bundle.sh` produces an app that
   does not depend on Homebrew at run time.
 - **Its own identity.** The app, window titles, dialogs and PSK
-  Reporter ID all say JTDX-VU. PSK Reporter gets just "JTDX-VU v0.7.6"
+  Reporter ID all say JTDX-VU. PSK Reporter gets just "JTDX-VU v0.7.7"
   (no rig name, rc suffix or build id), so every copy is counted as
   one program. The title bar reads just "JTDX-VU for
-  VUCG V0.7.6"; the JTDX / WSJT-X base and credits are in Help >
+  VUCG V0.7.7"; the JTDX / WSJT-X base and credits are in Help >
   About. Settings are in
   `~/Library/Preferences/JTDX-VU.ini` and data in
   `~/Library/Application Support/JTDX-VU`.
