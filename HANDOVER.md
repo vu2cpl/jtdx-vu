@@ -350,8 +350,9 @@ including "A fast enough computer" (Lag= over 0.4 s).
 - Website (vu2cpl.github.io `c378ef8`): card sentence, page paragraph,
   downloads table on v0.7.7; live.
 - 0.7.7-priv built (jtdx-vu-private `49893b08`, bundle 449360); install
-  waits for Manoj to close JTDX-VU. Issue #9: close with the release
-  (comment drafted; needs Manoj's OK to post).
+  waits for Manoj to close JTDX-VU. Issue #9 closed with a release
+  comment (Intel zip, the two TCI fixes; reopen with ALL.TXT if 0.7.7 still
+  does not decode over SmartSDR's TCI).
 - Next: 0.7.8-rc1 (SuperFox RX public + MA -priv), after on-air tests.
 
 ### 2026-12-16 — Intel build done; rc40-priv installed; v0.7.7 plan
