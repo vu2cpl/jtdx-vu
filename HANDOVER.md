@@ -330,6 +330,11 @@ Last updated: 2026-12-16
   call, f9d92a35 Special Message DX logged and late answer, 9e45ff5e
   Windows CI fix (rc18's tag run failed before it; the branch run after it
   passed). Release notes draft covers rc17 onward; rc1-rc16 still to add.
+- **Time shift on air: works very well** (Manoj, 16-12-2026), on the
+  -priv builds since rc27, which carry d50e6f28 (reset only once the QSO is
+  complete). No separate fake-radio test needed before the release.
+- Release notes: "A fast enough computer" section added (Manoj's ask):
+  Lag= over 0.4 s means late answers; Decode menu settings to lower.
 
 ### 2026-12-15 (late) — Intel Mac build for VU2OY; macOS workflow run by hand
 
