@@ -276,7 +276,12 @@ or Pi 5 is recommended.
   To queue a station that way without calling him first, right-click
   his decode > **Queue CALL (call when free: CQ, RRR, RR73, 73)** (since
   v0.7.6; before 0.7.7 the item read "wait for his CQ", though it always
-  took his RR73/73 too).
+  took his RR73/73 too). Since 0.7.8, if a station called this way
+  answers someone else instead of you, Tx stops and he goes back on the
+  waiting queue (in an Auto CQ run, back to CQ) instead of being called
+  on top of his QSO; before, the wait held only for the first call.
+  A queued station picked while you were not calling CQ no longer sends
+  you "back to CQ" when he fades out: Tx stops and waits for him.
   **Waiting CALL when the DX fades out** (since 0.7.7, asked for by
   KK4CDK; on by default, switch it off with **AutoSeq > Halt and queue a
   faded-out DX** to keep calling him as stock JTDX does): while AutoSeq

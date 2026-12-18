@@ -1,6 +1,6 @@
 # HANDOVER — JTDX-VU
 
-Last updated: 2026-12-16
+Last updated: 2026-12-19
 
 ## Current state
 
@@ -316,6 +316,34 @@ Last updated: 2026-12-16
   `spctl -a -vv -t exec` → "Notarized Developer ID".
 
 ## What changed
+
+### 2026-12-19 — Call when free waits again; no stray CQ after a queue pick (for 0.7.8)
+
+Tester mail (four slices at once: Tx fine on all four). Manoj: "fix call when
+free and the queue CQ". Built (`build/`), **not yet tried in the app or on air**.
+- **Call when free held only for the first call.** A queue pick set
+  `m_dblClickCall`, and a double-click pick skips the "answered someone else"
+  halt, so once picked on his CQ/RR73 he was called on top of his next QSO.
+  Now `m_freePickCall` marks a pick made only because he was free (wait queue,
+  or "Halt TX if operator I called answered to other operator"); his decode to
+  another station sets `m_freeBusyCall` and `queueFreeBusyCheck()` at the end
+  of the decode halts Tx (Auto CQ: back to CQ), keeps his QSO progress
+  (`qsoResumeSave`) and puts him back on the wait queue. A double-click or
+  UDP Reply clears the mark (operator's pick, called whatever he does).
+- **Queue cleared with a call pending -> CQ sent.** Cause found by reading the
+  code (not seen in his ALL.TXT): every queue pick set `m_cqRunQso = true`, so
+  when he faded, `fadeCheck` took the "our run" branch: clearDX, Tx6, Enable Tx
+  left on -> CQ with blank DX fields. Now a queue pick joins the run only if a
+  run was going (`runMode()` before the pick, in `queuePickHeard` and
+  `process_Auto`); otherwise the fade halt stops Tx ("Waiting CALL").
+  If the tester still sees it, ask for ALL.TXT with debug lines ("Fade: ...
+  back to CQ" would confirm the cause).
+- **Open from the same mail (Manoj to decide):** "On Hold" after 2 unanswered
+  calls, tester wants 4: that is `kFadePeriods` = 2 (fade halt). Options: 4
+  everywhere, or 4 only while still on Tx1.
+- **Open, Marco I5MPN (mailed 19-12-2026):** a PSK Reporter item in the View
+  menu as in JTDX 2.2.160-rc10; asked him whether it opens the web map or a
+  window inside JTDX. Waiting for his answer.
 
 ### 2026-12-16 — v0.7.7 released
 

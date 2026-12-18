@@ -610,6 +610,8 @@ private:
   QString m_dblClickCall;       // JTDX-VU: DX call picked by double-click: keep calling it even while it works others
   QHash<QString, QString> m_queueHeard;   // JTDX-VU: queued base call -> his decode line, this decode
   QSet<QString> m_queueWait;     // JTDX-VU: base calls queued by Halt and queue: wait for his CQ, RRR, RR73 or 73
+  QString m_freePickCall;        // JTDX-VU: base call picked from the queue only because he was free (his CQ, RRR, RR73, 73)
+  QString m_freeBusyCall;        // JTDX-VU: that station seen working someone else in this decode
   bool m_haltKeepHistory {false}; // JTDX-VU: Halt and queue keeps his AutoSeq history (he may call back)
   // JTDX-VU auto queue (Manoj, 2026-12-10): in a CQ run, a station who calls
   // us 4 times unanswered is queued and called with his report after a decode
@@ -941,6 +943,7 @@ private:
   void queueSetupUi ();        // JTDX-VU: the AutoSeq queue list by the Rx pane
   void queueToggle (QString const& call);
   void queueWaitFor (QString const& call);
+  void queueFreeBusyCheck ();   // JTDX-VU: a call-when-free pick works someone else: wait for him again
   void haltAndQueue (QString const call);   // JTDX-VU: right-click Halt Tx > Halt and queue
   void setTimeOffset (float offset, QString const& why);   // JTDX-VU: JTDX's own time offset (Sync, decode menu)
   void updateSyncLabel ();                  // JTDX-VU: Sync button shows the offset while one is set

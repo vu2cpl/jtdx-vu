@@ -4219,6 +4219,7 @@ void MainWindow::queuePickHeard ()
     if (dxWant >= 3) return;   // nothing outranks a new DXCC
   }
   auto const queue = m_queue;   // m_queue may change below
+  bool const wasRun = runMode ();   // calling CQ or Auto CQ: a pick joins the run
   for (auto const& c : queue) {
     auto const base = Radio::base_callsign (c);
     if (!heard.contains (base)) continue;
@@ -4245,6 +4246,7 @@ void MainWindow::queuePickHeard ()
       m_dxMissed = 0;
       m_dxHeard = true;
       m_dblClickCall = m_hisCall;
+      m_freePickCall = (wait && !toUs) ? base : QString {};
       ui->enableTxButton->click ();
       showStatusMessage (tr ("%1 (queued) heard: Enable Tx switched on").arg (m_hisCall), 15000);
       if (m_config.write_decoded_debug ()) writeToALLTXT ("Queue: " + m_hisCall + " heard, still the DX call: Enable Tx on");
@@ -4268,7 +4270,12 @@ void MainWindow::queuePickHeard ()
     m_dxMissed = 0;
     m_dxHeard = true;
     m_dblClickCall = m_hisCall;
-    m_cqRunQso = true;            // a queued station counts as our own run (Auto CQ carries on)
+    // a queued station counts as our own run (Auto CQ carries on), but only when
+    // a run was going.  Picked with Tx off and no CQ, it was still a "run": when he
+    // faded, fadeCheck went back to CQ with Enable Tx on and the DX fields blank
+    // (tester 19-12-2026: queue cleared with a call pending -> CQ sent)
+    m_cqRunQso = wasRun;
+    m_freePickCall = ((m_config.halttxreplyother () || wait) && !toUs) ? base : QString {};
     if (!dx.isEmpty ()) {
       static char const * const kWant[] {"", "new mode", "new band", "new DXCC"};
       if (!m_queue.contains (dx)) m_queue << dx;
@@ -4778,6 +4785,44 @@ void MainWindow::queueWaitFor (QString const& call)
                                : tr ("%1 queued - switch AutoSeq on to have it called").arg (call), 10000);
 }
 
+// JTDX-VU (tester 19-12-2026): "Call when free" called the station on his CQ
+// or RR73, but when he then answered someone else, Tx kept calling him on top
+// of that QSO: the queue pick counted as a double-click pick, which is called
+// whatever he does.  Now a station picked from the queue only because he was
+// free (Queue CALL (call when free), Halt and queue, or Preferences > Sequencing
+// "Halt TX if operator I called answered to other operator") goes back on the
+// wait queue as soon as he is decoded sending to another station: Tx halts and
+// his QSO goes on from where it was when he is free again.  In an Auto CQ run
+// we go back to CQ instead of stopping.
+void MainWindow::queueFreeBusyCheck ()
+{
+  auto const call = m_freeBusyCall;
+  m_freeBusyCall.clear ();
+  if (call.isEmpty () || m_hisCall.isEmpty ()
+      || Radio::base_callsign (call) != Radio::base_callsign (m_hisCall)
+      || Radio::base_callsign (call) != m_freePickCall) return;
+  m_freePickCall.clear ();
+  auto const dx = m_hisCall;
+  qsoResumeSave (dx);
+  bool const run = nonstop_active ();
+  if (run) {
+    clearDX (" cleared, " + dx + " works another station, waiting for him (call when free)");
+    queueWaitFor (dx);
+    on_txb6_clicked ();
+    if (ui->tabWidget->currentIndex () == 1) { ui->genMsg->setText (ui->tx6->text ()); m_ntx = 7; }
+  } else {
+    m_haltKeepHistory = true;
+    haltTx ("halted, " + dx + " works another station, queued ");
+    m_haltKeepHistory = false;
+    clearDX (" cleared, " + dx + " works another station, waiting for him (call when free)");
+    queueWaitFor (dx);
+  }
+  showStatusMessage (tr ("%1 answered another station: waiting for his CQ, RRR, RR73 or 73%2")
+                     .arg (dx, run ? tr (", back to CQ") : QString {}), 30000);
+  if (m_config.write_decoded_debug ())
+    writeToALLTXT ("Queue: " + dx + " works another station, back on the wait queue" + (run ? ", back to CQ" : ", Tx halted"));
+}
+
 void MainWindow::ignoreToggle (QString const& call)
 {
   if (m_ignored.contains (call)) m_ignored.removeAll (call);
@@ -4858,6 +4903,7 @@ void MainWindow::process_Auto()
   int tx = ui->TxFreqSpinBox->value ();
   QStringList StrStatus = {"NONE","RFIN","RCQ","SCQ","RCALL","SCALL","RREPORT","SREPORT","RRREPORT","SRREPORT","RRR","SRR","RRR73","SRR73","R73","S73","FIN"};
   bool const singleshot = singleshot_now ();  // JTDX-VU: taken before the DX call is cleared
+  bool const wasRun = runMode ();   // JTDX-VU: before the DX call changes (a queued pick joins a run only if one was going)
   // JTDX-VU: a DX picked by double-click is called until the Tx watchdog,
   // as in WSJT-X and MSHV: the answer counters (tries, or "answered someone
   // else") drop only AutoSeq's own picks, and the drop sent CQ
@@ -5044,8 +5090,10 @@ void MainWindow::process_Auto()
       if (m_callToClipboard) clipboard->setText(hisCall);
       ui->dxCallEntry->setText(hisCall);
       // JTDX-VU: a caller answering our CQ, not a CQ we picked up
-      // (a queued station counts as our own run, so Auto CQ carries on after it)
-      m_cqRunQso = (m_status != QsoHistory::RCQ && m_status != QsoHistory::SCQ && m_status != QsoHistory::SCALL) || queued (hisCall);
+      // (a queued station counts as our own run, so Auto CQ carries on after it;
+      // only when a run was going: with Tx off or no CQ, a queued pick that fades
+      // went "back to CQ" and sent a CQ nobody asked for, 19-12-2026)
+      m_cqRunQso = (m_status != QsoHistory::RCQ && m_status != QsoHistory::SCQ && m_status != QsoHistory::SCALL) || (queued (hisCall) && wasRun);
       // JTDX-VU: a queued pick switches Enable Tx on. With Tx off both periods are
       // received, so first put our Tx period opposite the one it was heard in
       // JTDX-VU: so does a station calling us while a faded-out DX waits
@@ -5222,6 +5270,7 @@ void MainWindow::readFromStdout()                             //readFromStdout
       int indxncand=t.indexOf("<ncand>")+7; m_ncand=t.mid(indxncand,5).toInt();
       int indxdt=t.indexOf("<avexdt>")+8; QString avexdt = t.mid(indxdt,6).trimmed();
 //  printf("%s(%0.1f) Timing decode stop, %d candidates\n",m_jtdxtime->currentDateTimeUtc2().toString("hh:mm:ss.zzz").toStdString().c_str(),m_jtdxtime->GetOffset(),m_ncand);
+      if (!m_manualDecode) queueFreeBusyCheck ();   // JTDX-VU: a call-when-free pick works someone else -> wait again
       if (!m_manualDecode) fadeCheck ();        // JTDX-VU: DX faded out -> halt and queue him
       if (!m_manualDecode) {autoQCheck (); queuePickHeard ();}   // JTDX-VU: ahead of AutoSeq's own picks
       if (m_autoseq && !m_processAuto_done && !m_manualDecode) { m_processAuto_done = true; process_Auto(); }
@@ -5487,6 +5536,12 @@ void MainWindow::readFromStdout()                             //readFromStdout
          // JTDX-VU: a station picked by double-click is called whether or not he
          // is in a QSO, as in WSJT-X and MSHV (KK4CDK); the halt is for AutoSeq's picks
          bool const picked = !m_dblClickCall.isEmpty () && Radio::base_callsign (m_dblClickCall) == Radio::base_callsign (m_hisCall);
+         // JTDX-VU: picked from the queue as "call when free" (his CQ, RRR, RR73
+         // or 73), and now he answers someone else: wait for him again instead of
+         // calling on top of his QSO (tester 19-12-2026). Done at the end of the decode.
+         if ((m_enableTx || m_transmitting) && !m_houndMode && m_autoseq && !m_freePickCall.isEmpty ()
+             && m_freePickCall == Radio::base_callsign (m_hisCall))
+           m_freeBusyCall = m_hisCall;
          if (m_enableTx && !m_reply_me && !m_houndMode && !picked && (abs(m_used_freq - ui->TxFreqSpinBox->value ()) < m_nguardfreq || m_config.halttxreplyother ())) { 
            haltTx("readFromStdout, not owner of the frequency or reply to other ");/* if(m_skipTx1) m_qsoHistory.remove(m_hisCall); */
          }
@@ -6546,6 +6601,7 @@ void MainWindow::doubleClickOnCall(bool alt, bool ctrl)
   if(m_decodedText2) messages = ui->decodedTextBrowser->toPlainText();
   processMessage(messages, position, alt, ctrl);
   m_dblClickCall = m_hisCall;   // JTDX-VU: an operator's pick (see the "reply to other" halt)
+  m_freePickCall.clear ();      // JTDX-VU: called whatever he does, not only when free
 }
 
 void MainWindow::doubleClickOnCall2(bool alt, bool ctrl)
@@ -7756,6 +7812,7 @@ void MainWindow::acceptQSO2(QDateTime const& QSO_date_off, QString const& call, 
   ui->dxCallEntry->setStyleSheet(QString("QLineEdit {color: %1; background: %2}").arg(Radio::convert_dark("#000000",m_useDarkStyle),Radio::convert_dark("#7fff7f",m_useDarkStyle)));
   m_lastloggedcall=call;
   m_dblClickCall.clear ();
+  m_freePickCall.clear ();
   m_lastLoggedKey = Radio::base_callsign (call) + '|' + m_config.bands ()->find (log_freq) + '|' + m_modeTx;
   m_autoQ.remove (Radio::base_callsign (call));   // JTDX-VU: worked, off the auto queue
   if (queued (call)) {     // JTDX-VU: worked, off the queue
@@ -9534,6 +9591,7 @@ void MainWindow::replyToUDP (QTime time, qint32 snr, float delta_time, quint32 d
 //          processMessage (message, kbmod);
           processMessage (messages, position, false, false);
           m_dblClickCall = m_hisCall;   // JTDX-VU: a UDP Reply (JTAlert, GridTracker click) is an operator's pick, as a double-click
+          m_freePickCall.clear ();
           txwatchdog (false);
           if(m_windowPopup) QApplication::alert (this); // raise up task bar under window popup option, Logger32 compatibility
           m_decodedText2 = false;
