@@ -334,6 +334,12 @@ Miguel KK4CDK (his four-slice report on rc18: Tx fine on all four).
   installs (the `pacman -U` workaround steps are gone), prefix `/ucrt64`. The
   tag `v0.7.8-rc1` was moved to that commit before any release existed. The
   UCRT runtime is part of Windows 10/11; Windows 7/8.1 would need the UCRT update.
+- **Pre-release up 19-12-2026:** both CI runs green (Windows 50378653928, macOS
+  50378653862); arm64 33.2 MB, Windows 61.1 MB (0.7.7: 61.2 MB), checksums OK,
+  zips in `~/Desktop/jdxvu/test` (rc18 zips trashed). Windows zip carries
+  `libssl-4-x64.dll` / `libcrypto-4-x64.dll`, the OpenSSL Qt5Network asks for.
+  The UCRT64 Windows build has not been run on a Windows PC yet. Mailed to
+  Miguel KK4CDK (Manoj, reply in thread).
 
 ### 2026-12-19 — Call when free waits again; no stray CQ after a queue pick (for 0.7.8)
 
