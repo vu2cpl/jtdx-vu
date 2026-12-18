@@ -37,46 +37,35 @@ jobs:
           Set-ItemProperty -Path "$tl\win64" -Name '(default)' -Value $exe
           Get-ItemProperty "$tl\win64"
 
+      # UCRT64 since 19-12-2026: MSYS2 is retiring MINGW64 (news 15-03-2026,
+      # 24-10-2026). Its package list first lost libusb (Oct 2026) and the Qt5
+      # add-ons (Dec 2026, installed from the repo files here for a while), then
+      # qt5-base, fftw and boost too (v0.7.8-rc1 CI: "target not found").
+      # UCRT64 has them all. The UCRT runtime is part of Windows 10 and 11.
       - uses: msys2/setup-msys2@v2
         with:
-          msystem: MINGW64
+          msystem: UCRT64
           update: true
           install: >-
             zip
             make
-            mingw-w64-x86_64-pkgconf
-            mingw-w64-x86_64-gcc
-            mingw-w64-x86_64-gcc-fortran
-            mingw-w64-x86_64-cmake
-            mingw-w64-x86_64-ninja
-            mingw-w64-x86_64-qt5-base
-            mingw-w64-x86_64-fftw
-            mingw-w64-x86_64-boost
-            mingw-w64-x86_64-openssl
-
-      # MSYS2 dropped libusb from its mingw64 package list (Oct 2026; the
-      # environment is being retired in favour of UCRT64), but the package file
-      # is still on the repo. Install it directly (pacman checks its signature)
-      # so Hamlib keeps its USB rig backends, as in earlier builds.
-      - name: libusb
-        run: pacman -U --noconfirm https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-libusb-1.0.30-1-any.pkg.tar.zst
-
-      # Same for Qt5 (Dec 2026): the mingw64 package list kept qt5-base but
-      # dropped the Qt5 add-on modules. Install the last 5.15.19 files from the
-      # repo. qt5-base stays the current package: an older qt5-base build was
-      # pinned here too, and when MSYS2 moved ICU from 78 to 79 (14-12-2026) its
-      # Qt5Core lost its ICU DLL and dumpcpp died with 0xC0000135 (DLL not
-      # found; rc17). The add-ons are the same Qt 5.15.19, so they fit it.
-      - name: Qt5 modules
-        run: |
-          pacman -U --noconfirm --needed \
-            https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-qt5-multimedia-5.15.19-1-any.pkg.tar.zst \
-            https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-qt5-serialport-5.15.19-1-any.pkg.tar.zst \
-            https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-qt5-websockets-5.15.19%2Bkde%2Br2-1-any.pkg.tar.zst \
-            https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-qt5-tools-5.15.19-2-any.pkg.tar.zst \
-            https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-qt5-svg-5.15.19%2Bkde%2Br5-1-any.pkg.tar.zst \
-            https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-qt5-activeqt-5.15.19-1-any.pkg.tar.zst \
-            https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-qt5-translations-5.15.19-1-any.pkg.tar.zst
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-gcc-fortran
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-qt5-base
+            mingw-w64-ucrt-x86_64-qt5-multimedia
+            mingw-w64-ucrt-x86_64-qt5-serialport
+            mingw-w64-ucrt-x86_64-qt5-websockets
+            mingw-w64-ucrt-x86_64-qt5-tools
+            mingw-w64-ucrt-x86_64-qt5-svg
+            mingw-w64-ucrt-x86_64-qt5-activeqt
+            mingw-w64-ucrt-x86_64-qt5-translations
+            mingw-w64-ucrt-x86_64-fftw
+            mingw-w64-ucrt-x86_64-boost
+            mingw-w64-ucrt-x86_64-openssl
+            mingw-w64-ucrt-x86_64-libusb
 
       # MSYS2 does not package Hamlib; build the same release the macOS
       # build uses (Homebrew hamlib 4.7.2) into the MinGW prefix
@@ -89,7 +78,7 @@ jobs:
           # precise_time.c calls assert() without <assert.h>; MSYS2's newer
           # GCC makes an implicit declaration an error (2026-10-18). CFLAGS, not
           # CPPFLAGS: windres gets CPPFLAGS and rejects -include
-          CFLAGS="-g -O2 -include assert.h" ./configure --prefix=/mingw64 --disable-static --enable-shared --without-readline \
+          CFLAGS="-g -O2 -include assert.h" ./configure --prefix=/ucrt64 --disable-static --enable-shared --without-readline \
             --without-indi --without-cxx-binding --disable-winradio
           make -j 4
           make install
@@ -97,8 +86,8 @@ jobs:
       - name: Configure
         run: |
           # MSYS2's qt5-activeqt does not put dumpcpp on PATH
-          DUMPCPP="$(command -v dumpcpp || find /mingw64 -iname 'dumpcpp*.exe' | head -1)"
-          echo "dumpcpp: ${DUMPCPP:-MISSING}"; pacman -Ql mingw-w64-x86_64-qt5-activeqt | grep -i '\.exe$' || true
+          DUMPCPP="$(command -v dumpcpp || find /ucrt64 -iname 'dumpcpp*.exe' | head -1)"
+          echo "dumpcpp: ${DUMPCPP:-MISSING}"; pacman -Ql mingw-w64-ucrt-x86_64-qt5-activeqt | grep -i '\.exe$' || true
           test -n "$DUMPCPP"
           OMNIRIG="$(cygpath -m 'C:/Program Files (x86)/Afreet/OmniRig/OmniRig.exe')"
           ls -la "$OMNIRIG"
@@ -130,7 +119,7 @@ jobs:
           set -x
           for pass in 1 2 3; do
             find stage \( -name '*.exe' -o -name '*.dll' \) -print | while read -r f; do
-              ldd "$f" 2>/dev/null | awk '/\/mingw64\/bin\//{print $3}' || true
+              ldd "$f" 2>/dev/null | awk '/\/ucrt64\/bin\//{print $3}' || true
             done | sort -u | while read -r dll; do
               # not cp -n: coreutils >= 9.2 exits 1 when it skips a file
               [ -e "stage/bin/$(basename "$dll")" ] || cp "$dll" stage/bin/ || true
@@ -139,8 +128,8 @@ jobs:
           ls stage/bin | wc -l
           # Qt 5 does HTTPS (Club Log, Telegram) through OpenSSL, loaded at
           # run time, so no dependency scan sees it: bundle it explicitly
-          echo "QtNetwork wants:"; strings /mingw64/bin/Qt5Network.dll | grep -iE '^lib(ssl|crypto)[-_0-9a-z]*(\.dll)?$' | sort -u || true
-          for dll in /mingw64/bin/libssl-*.dll /mingw64/bin/libcrypto-*.dll; do
+          echo "QtNetwork wants:"; strings /ucrt64/bin/Qt5Network.dll | grep -iE '^lib(ssl|crypto)[-_0-9a-z]*(\.dll)?$' | sort -u || true
+          for dll in /ucrt64/bin/libssl-*.dll /ucrt64/bin/libcrypto-*.dll; do
             [ -e "$dll" ] && cp "$dll" stage/bin/
           done
           ls stage/bin | grep -iE 'libssl|libcrypto'

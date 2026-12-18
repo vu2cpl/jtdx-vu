@@ -326,6 +326,14 @@ call-when-free / stray-CQ fix (950b714b). Release notes started in
 `docs/release-notes/v0.7.8.md`. CI zips: macOS arm64 + Windows. Private
 counterpart: 0.7.8-rc1-priv (adds Multi Answer). The tester of 19-12-2026 is
 Miguel KK4CDK (his four-slice report on rc18: Tx fine on all four).
+- **Windows CI moved to UCRT64.** The first rc1 Windows run failed: MSYS2's
+  MINGW64 package list (being retired, news 15-03 and 24-10-2026) is down to
+  578 entries and lost qt5-base, fftw and boost ("target not found"; a re-run
+  failed the same way). `windows.yml` now uses `msystem: UCRT64` and the
+  `mingw-w64-ucrt-x86_64-*` packages, with the Qt5 add-ons and libusb as plain
+  installs (the `pacman -U` workaround steps are gone), prefix `/ucrt64`. The
+  tag `v0.7.8-rc1` was moved to that commit before any release existed. The
+  UCRT runtime is part of Windows 10/11; Windows 7/8.1 would need the UCRT update.
 
 ### 2026-12-19 — Call when free waits again; no stray CQ after a queue pick (for 0.7.8)
 
