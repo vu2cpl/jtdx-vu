@@ -13,7 +13,8 @@ Last updated: 2026-12-19
   release v0.1.0–v0.7.0 is on GitHub with its files. Correspondence, QSO files and other people's
   recordings live in `~/projects/JTDX-records/` (outside this public repo, with a README), not in
   `~/Downloads`.
-- **Version:** **v0.7.7 released 2026-12-16** (tag on `7183667f`, latest;
+- **Version:** **v0.7.8-rc1 pre-release 2026-12-19** (SuperFox receive, call
+  when free waits again). **v0.7.7 released 2026-12-16** (tag on `7183667f`, latest;
   see What changed 2026-12-16 "v0.7.7 released"). Before it, `v0.7.7-rc18`
   was a GitHub pre-release (AutoSeq: a caller who sent his report
   first wins at equal score; his CQ ends a QSO whose report we never answered).
@@ -316,6 +317,15 @@ Last updated: 2026-12-19
   `spctl -a -vv -t exec` → "Notarized Developer ID".
 
 ## What changed
+
+### 2026-12-19 — v0.7.8-rc1 pre-release
+
+Manoj: "also a 7.8 rc both public and priv". `superfox-rx` merged into
+`jtdx-vu` (6ffc7932, as planned for 0.7.8-rc1; HANDOVER conflict only) +
+call-when-free / stray-CQ fix (950b714b). Release notes started in
+`docs/release-notes/v0.7.8.md`. CI zips: macOS arm64 + Windows. Private
+counterpart: 0.7.8-rc1-priv (adds Multi Answer). The tester of 19-12-2026 is
+Miguel KK4CDK (his four-slice report on rc18: Tx fine on all four).
 
 ### 2026-12-19 — Call when free waits again; no stray CQ after a queue pick (for 0.7.8)
 
@@ -5814,8 +5824,8 @@ must carry it. Text entry, Send, F1–F8 templates. Then credits/README.
 ## Open items
 
 
-- [ ] **0.7.8-rc1 (after the 0.7.7 release):** merge `superfox-rx` into
-      `jtdx-vu`; Multi Answer goes into 0.7.8-rc1-priv only. Before that:
+- [x] **0.7.8-rc1 (19-12-2026):** `superfox-rx` merged into
+      `jtdx-vu`; Multi Answer in 0.7.8-rc1-priv only. Still open from this item: Before that:
       more on-air MA (FT4 slots at 100 Hz added in rc37-priv on
       15-12-2026, fake-radio tested, not on air yet; MA controls in the main
       window since rc38-priv, installed 15-12-2026; worked-before colours
