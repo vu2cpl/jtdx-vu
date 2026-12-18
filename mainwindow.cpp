@@ -1373,6 +1373,39 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
                                   "Not with Single Shot QSO: one QSO, then Tx stops."),
                               "JTDXVU/SpecialMsg", true);
   }
+  {
+    // JTDX-VU (Manoj, 15-12-2026): DXpedition menu > the Fox is a SuperFox.
+    // Receive only: his wide signal is decoded into ordinary Fox messages,
+    // and we answer as a normal Hound.
+    m_superFoxAction = new QAction {tr ("SuperFox: decode the Fox's wide signal (Hound mode)"), this};
+    m_superFoxAction->setCheckable (true);
+    m_superFoxAction->setToolTip (tr ("For a DXpedition that runs WSJT-X SuperFox. With Hound mode on, the Fox's\n"
+                                      "signal (1.5 kHz wide, from 750 Hz, in the 00 and 30 s periods) is decoded\n"
+                                      "and shown as normal Fox messages. Call him above his signal or anywhere\n"
+                                      "free; leave \"Use hound TX frequency control\" off. His signature is not\n"
+                                      "checked."));
+    m_superFoxAction->setChecked (m_settings->value ("JTDXVU/SuperFox", false).toBool ());
+    // The Hound button reads "SuperFox" while it is on; right-click the
+    // button to switch it (and Hound mode with it).
+    auto showSuperFox = [this] (bool on) {
+      m_settings->setValue ("JTDXVU/SuperFox", on);
+      ui->HoundButton->setText (on ? tr ("SuperFox") : tr ("Hound"));
+    };
+    connect (m_superFoxAction, &QAction::toggled, this, showSuperFox);
+    showSuperFox (m_superFoxAction->isChecked ());
+    ui->HoundButton->setToolTip (tr ("<html><head/><body><p>Enable FT8 DXpedition Hound mode. MSHV multianswering mode is supported in common FT8 bands, "
+                                     "WSJT-X DXpedition mode with frequency control is supported on the special DXpedition frequencies.</p>"
+                                     "<p><b>Right-click:</b> SuperFox on / off, for a Fox that sends the wide SuperFox signal. "
+                                     "The button then reads SuperFox.</p></body></html>"));
+    ui->HoundButton->setContextMenuPolicy (Qt::CustomContextMenu);
+    connect (ui->HoundButton, &QWidget::customContextMenuRequested, this, [this] (QPoint const&) {
+        if (!ui->HoundButton->isEnabled ()) return;
+        m_superFoxAction->toggle ();
+        if (m_superFoxAction->isChecked () && !m_houndMode) ui->actionEnable_hound_mode->setChecked (true);
+      });
+    ui->menuDXpedition->addAction (m_superFoxAction);
+    ui->menuDXpedition->setToolTipsVisible (true);
+  }
   ui->decodedTextBrowser->setNewOnly (m_switcher->new_only ());  // Band Activity only
   connect (m_switcher, &BandModeSwitcher::new_only_changed, ui->decodedTextBrowser, &DisplayText::setNewOnly);
   connect (m_switcher, &BandModeSwitcher::mode_clicked, this, [this] (QString const& mode) {
@@ -3889,6 +3922,7 @@ void MainWindow::decode()                                       //decode()
   dec_data.params.nlasttx=m_nlasttx;
   dec_data.params.lforcesync=ui->syncButton->isChecked() && m_mode=="FT8";
   dec_data.params.learlystart=m_FT8EarlyStart ? 1 : 0;
+  dec_data.params.lsuperfox=(m_houndMode && m_superFoxAction && m_superFoxAction->isChecked ()) ? 1 : 0;
 
   dec_data.params.nsecbandchanged=m_nsecBandChanged; m_nsecBandChanged=0;
   dec_data.params.nswl=m_swl ? 1 : 0;

@@ -511,6 +511,35 @@ Both from Manoj on air with rc29-priv, both in 0.7.7 (his call).
 - The "Tx on, nothing sent" he saw at 06:49 UTC was Hound mode switched on on
   12 m (log: "CQ message is not allowed in the Hound mode"); no code change.
 
+### 2026-12-15 — SuperFox receive (branch `superfox-rx`, for 0.7.8-rc1)
+
+Manoj: SuperFox RX first, then MA Standard (private); both tested, then
+0.7.8-rc1. **Not in 0.7.7.**
+
+- **Decoder:** WSJT-X's SuperFox receiver (GPLv3) copied to `lib/superfox/`
+  (`sfrx_sub` and what it calls; the Q-ary polar code of IV3NWV in
+  `lib/superfox/qpc/*.c`, `lookup3.c` for its CRC hash). WSJT-X's FT8 helpers
+  it uses to remove FT8 signals first are renamed `sf_*` so they stay apart
+  from JTDX's own (`sf_sync8`, `sf_subtractft8`, ...). Adapted: real*4 audio
+  (`dd8`) in, JTDX's `unpack28` / `unpack77` (thread argument), `unpackgrid`
+  from module `packjt`, decode lines in JTDX's FT8 format (`sfox_line`). No
+  `$VERIFY$` line: the Fox's signature is not checked yet.
+- **Call:** `lib/decoder.f90`, FT8, when `params%lhound` and the new
+  `params%lsuperfox` are set and the period starts at 00 or 30 s:
+  `sfrx_sub(nutc,750,100,dd8)` (sync tone 750 Hz, +/-100 Hz), then the normal
+  FT8 decode. `lsuperfox` is a new last member of the params struct
+  (`commons.h`, `lib/jt9com.f90`). **For -priv: rx-hub builds this struct
+  too; check its copy when this is merged.**
+- **GUI:** DXpedition menu > "SuperFox: decode the Fox's wide signal (Hound
+  mode)", setting `JTDXVU/SuperFox`. **Right-click the Hound button** switches
+  it (and Hound mode on with it); the button then reads **SuperFox**.
+- **Tested:** `tools/superfox_rx_test.f90` on WSJT-X `sfoxsim` wavs: 6 lines
+  at -10 dB (3 RR73, 2 reports, CQ), decodes at -17 dB, not at -19; 0.03 s.
+  In a throwaway `-r sfoxtest` instance on fake TCI (sfox wav in the even
+  periods): the Fox's lines show in Band Activity every 30 s. **Not tried on
+  air; a QSO with a real SuperFox is not tested** (Hound replies are plain
+  FT8 as before; leave "Use hound TX frequency control" off).
+
 ### 2026-12-15 — DT in colour on decode lines (public + private)
 
 Manoj: colour the DT on the decode list "to identify stations which are off

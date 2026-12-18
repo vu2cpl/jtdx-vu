@@ -621,6 +621,7 @@ private:
   QAction * m_autoQAction {nullptr};
   QAction * m_autoQLogAction {nullptr};
   QAction * m_specialMsgAction {nullptr};
+  QAction * m_superFoxAction {nullptr};   // JTDX-VU: Hound, the Fox is a SuperFox
   QString m_autoQCall;                   // base call of the auto-queued station being called
   qint64 m_autoQSince {0};
   bool m_autoQAnswered {false};
