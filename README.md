@@ -289,7 +289,9 @@ or Pi 5 is recommended.
   not been decoded in 2 of your Rx periods in a row (QSB, a fading
   DXpedition), and he is queued. While he waits, the Enable Tx button
   reads **Waiting CALL** on yellow (as in stock JTDX) and he is yellow in
-  the queue; click it to call again at once. When he is decoded again he
+  the queue. **Click it to end the hunt** (since 0.7.8, KK4CDK): he leaves
+  the queue, the DX call is cleared and Tx stays off; to call him at once
+  instead, double-click one of his decodes. When he is decoded again he
   is called at once, unless he is working someone else and
   **Preferences… > Sequencing > Halt TX if operator I called answered to
   other operator** is ticked (the default): then he waits for his CQ or
@@ -314,7 +316,8 @@ or Pi 5 is recommended.
   box, with the message you were sending and your Tx frequency, and Enable
   Tx reads **Waiting CALL**. On his next decode Enable Tx goes back on and
   the exchange carries on from there. After **Faded-out DX wait** Tx
-  stays off. Clicking Enable Tx, or another DX call, ends the wait.
+  stays off. Clicking Waiting CALL ends the wait with Tx off and the Fox's
+  call cleared; another DX call ends it too.
 - **160m crossband with India** (since v0.7.6): **Misc >
   Crossband 160m operation with India**, beside stock JTDX's Japan and
   Korea options. On FT8, a station outside India on dial **1.808**

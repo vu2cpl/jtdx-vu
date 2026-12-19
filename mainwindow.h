@@ -960,6 +960,7 @@ private:
   void fadeTimeoutStart (QString const& call);
   void houndFadeCheck ();
   void houndPauseEnd ();
+  void fadeWaitEndByHand ();
   void fadeTimeout ();
   void qsoResumeSave (QString const& call);
   void qsoResume (QString const& call);

@@ -320,6 +320,30 @@ Last updated: 2026-12-19
 
 ## What changed
 
+### 2026-12-19 — A click on Waiting CALL ends the hunt (for the next rc)
+
+Miguel KK4CDK (mail on rc2/rc3): "When calling a DX and fades out the ENABLE Tx
+turns yellow and shows WAITING XXXXX, if you decide to finish the hunt when you
+switch off the WAITING yellow light it turns red showing ENABLE TX, it should
+turn totally off". The click went through `on_enableTxButton_clicked(true)`
+("calling again"). Now `eventFilter` catches the operator's left mouse press
+on `enableTxButton` while `m_fadeWaitCall` is set and calls
+`fadeWaitEndByHand()`: Hound pause ended, waiting cleared, he leaves the queue
+(`m_queue`, `m_queueWait`, `m_fadeDeadline`, `m_fadeFromCq`), Enable Tx off
+(restyled), DX cleared if it is still his call; ALL.TXT debug "Fade: wait for
+CALL ended by hand, Tx off". The program's own `enableTxButton->click()` calls
+are untouched (that is why it is a mouse filter, not the click slot). Tooltip,
+README (two places) and release notes say so; calling him at once = double-click
+his decode. Built; not tried in the app (needs a fading DX).
+- **Open, Manoj to decide (same mail):** the DT colour (amber > 0.5 s, red >
+  1.0 s, d044d957). Miguel: "I would just bright it a little bit not changing
+  the color, since there's little you can do about, just a warning". Option:
+  keep the line colours, show an off DT in bold / brighter only.
+- Marco (same evening, not on radio): right-click on Sync "for WP4J" did
+  nothing. Right-click Sync only resets an active shift, so nothing happens
+  when none is on; suggests he had not shifted. Time-shift theory for his
+  -1.6 period is weaker; he will test more.
+
 ### 2026-12-19 — v0.7.8-rc3 pre-release
 
 Manoj: "cut rc3 with the fix". rc2 + 5219a64d (PSK Reporter map: the page's

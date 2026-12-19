@@ -3163,9 +3163,18 @@ bool MainWindow::eventFilter(QObject *object, QEvent *event)  //eventFilter()
       txwatchdog (false);
       break;
     case QEvent::KeyPress:
-      // fall through
-    case QEvent::MouseButtonPress:
       txwatchdog (false);
+      break;
+    case QEvent::MouseButtonPress:
+    case QEvent::MouseButtonDblClick:
+      txwatchdog (false);
+      // JTDX-VU (KK4CDK, 19-12-2026): a click on the yellow "Waiting CALL"
+      // ends the wait with Tx off; it used to switch Enable Tx on (red).
+      if (object == ui->enableTxButton && !m_fadeWaitCall.isEmpty ()
+          && static_cast<QMouseEvent *> (event)->button () == Qt::LeftButton) {
+        if (event->type () == QEvent::MouseButtonPress) fadeWaitEndByHand ();
+        return true;
+      }
       break;
 
     case QEvent::ChildAdded:
@@ -4677,6 +4686,30 @@ void MainWindow::houndFadeCheck ()
   if (m_config.write_decoded_debug ()) writeToALLTXT ("Fade: Hound mode, " + call + " not decoded, Tx paused");
 }
 
+// JTDX-VU (KK4CDK, 19-12-2026): "if you decide to finish the hunt when you
+// switch off the WAITING yellow light ... it should turn totally off".  A click
+// on "Waiting CALL" ends the hunt: he leaves the queue (no call when he comes
+// back), the DX fields are cleared and Enable Tx stays off.  Only the
+// operator's mouse click; the program's own Enable Tx clicks are not affected.
+void MainWindow::fadeWaitEndByHand ()
+{
+  auto const call = m_fadeWaitCall;
+  auto const base = Radio::base_callsign (call);
+  houndPauseEnd ();
+  setFadeWaiting ({});
+  m_queue.erase (std::remove_if (m_queue.begin (), m_queue.end (), [&] (QString const& c) {return Radio::base_callsign (c) == base;}), m_queue.end ());
+  m_queueWait.remove (base);
+  m_fadeDeadline.remove (call);
+  m_fadeDeadline.remove (base);
+  m_fadeFromCq.remove (base);
+  queueChanged ();
+  ui->enableTxButton->setChecked (false);
+  on_enableTxButton_clicked (false);   // restyles the button: grey, or the armed border
+  if (!m_hisCall.isEmpty () && Radio::base_callsign (m_hisCall) == base) clearDX (" cleared, wait for him ended by hand");
+  showStatusMessage (tr ("Stopped waiting for %1: Tx off").arg (call), 15000);
+  if (m_config.write_decoded_debug ()) writeToALLTXT ("Fade: wait for " + call + " ended by hand, Tx off");
+}
+
 void MainWindow::houndPauseEnd ()
 {
   if (m_houndPauseCall.isEmpty ()) return;
@@ -4800,7 +4833,8 @@ void MainWindow::setFadeWaiting (QString const& call)
     text = fm.elidedText (word + ' ' + call, Qt::ElideRight, w);
   b->setText (text);
   b->setToolTip (tr ("%1 faded out: Tx halted, he is called again as soon as he is decoded.\n"
-                     "Click to switch Enable Tx on now.").arg (call));
+                     "Click to stop waiting: he leaves the queue and Tx stays off.\n"
+                     "To call him now, double-click one of his decodes.").arg (call));
   b->setStyleSheet (QString ("QPushButton {color: %1;background: %2;border-style: solid;border-width: 1px;border-radius: 5px;border-color: %3;min-width: 63px;padding: 0px}")
                     .arg (Radio::convert_dark ("#000000", m_useDarkStyle), Radio::convert_dark ("#ffff76", m_useDarkStyle), Radio::convert_dark ("#000000", m_useDarkStyle)));
 }
