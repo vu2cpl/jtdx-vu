@@ -324,6 +324,9 @@ Last updated: 2026-12-19
 rc1 + View > PSK Reporter (e94352aa). Manoj tried it on 0.7.8-rc2-priv:
 "PSK Reporter works". CI zips: macOS arm64 + Windows. Private counterpart:
 0.7.8-rc2-priv (installed 19-12-2026).
+- Pre-release up: CI green (Windows 50489103287, macOS 50489103422), arm64
+  33.2 MB, Windows 61.1 MB, checksums OK; zips in `~/Desktop/jdxvu/test`
+  (rc1 zips trashed). Reply to Marco I5MPN drafted (Windows zip).
 
 ### 2026-12-19 — View > PSK Reporter (for 0.7.8-rc2)
 
