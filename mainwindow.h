@@ -943,6 +943,7 @@ private:
   int watchdog_minutes () const;  // JTDX-VU: the Auto CQ time limit while Non-stop, else Settings
   void queueSetupUi ();        // JTDX-VU: the AutoSeq queue list by the Rx pane
   void queueToggle (QString const& call);
+  void openPskReporterMap ();   // JTDX-VU: View > PSK Reporter
   void queueWaitFor (QString const& call);
   void queueFreeBusyCheck ();   // JTDX-VU: a call-when-free pick works someone else: wait for him again
   void haltAndQueue (QString const call);   // JTDX-VU: right-click Halt Tx > Halt and queue

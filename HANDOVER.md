@@ -318,6 +318,16 @@ Last updated: 2026-12-19
 
 ## What changed
 
+### 2026-12-19 — View > PSK Reporter (for 0.7.8-rc2)
+
+Marco I5MPN's photos: JTDX 2.2.160 View ("Visualizza") has Spettro and **PSK
+reporter**, which opens `pskreporter.info/pskmap.html?preset&callsign=<call>
+&what=callsign&mode=FT8&band=<lo>-<hi>` in the browser. Manoj: "yes" (for rc2).
+`openPskReporterMap()`: my call, `m_modeTx` (WSPR as WSPR, no mode in JTTY),
+the band's ADIF bounds from `Bands` for `qo100_uplink(m_freqNominal)`,
+`timerange=1800`; opened with `QDesktopServices`. Under View, above Band & Mode
+Buttons. Built; not yet clicked in the app.
+
 ### 2026-12-19 — v0.7.8-rc1 pre-release
 
 Manoj: "also a 7.8 rc both public and priv". `superfox-rx` merged into
@@ -365,9 +375,8 @@ free and the queue CQ". Built (`build/`), **not yet tried in the app or on air**
 - **Open from the same mail (Manoj to decide):** "On Hold" after 2 unanswered
   calls, tester wants 4: that is `kFadePeriods` = 2 (fade halt). Options: 4
   everywhere, or 4 only while still on Tx1.
-- **Open, Marco I5MPN (mailed 19-12-2026):** a PSK Reporter item in the View
-  menu as in JTDX 2.2.160-rc10; asked him whether it opens the web map or a
-  window inside JTDX. Waiting for his answer.
+- **Done (same day): Marco I5MPN's View > PSK Reporter** (he answered: it opens
+  the web map); see the entry above.
 
 ### 2026-12-16 — v0.7.7 released
 

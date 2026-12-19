@@ -1239,6 +1239,14 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
     connect (m_jttyAutoCqTimer, &QTimer::timeout, this, &MainWindow::jttyAutoCqFire);
     vbox->addWidget (central, 1);
     setCentralWidget (wrap);
+    // JTDX-VU (Marco I5MPN, 19-12-2026): View > PSK Reporter, as in JTDX
+    // 2.2.160: the pskreporter.info map in the browser for my call, mode and band
+    auto pskAction = new QAction {tr ("PSK Reporter"), this};
+    pskAction->setMenuRole (QAction::NoRole);
+    pskAction->setToolTip (tr ("Open the PSK Reporter map in your browser: who heard your call\n"
+                               "on this band and mode in the last 30 minutes"));
+    ui->menuView->addAction (pskAction);
+    connect (pskAction, &QAction::triggered, this, &MainWindow::openPskReporterMap);
     auto action = new QAction {tr ("Band && Mode Buttons..."), this};
     action->setMenuRole (QAction::NoRole);
     ui->menuView->addSeparator ();
@@ -4795,6 +4803,36 @@ void MainWindow::setFadeWaiting (QString const& call)
                      "Click to switch Enable Tx on now.").arg (call));
   b->setStyleSheet (QString ("QPushButton {color: %1;background: %2;border-style: solid;border-width: 1px;border-radius: 5px;border-color: %3;min-width: 63px;padding: 0px}")
                     .arg (Radio::convert_dark ("#000000", m_useDarkStyle), Radio::convert_dark ("#ffff76", m_useDarkStyle), Radio::convert_dark ("#000000", m_useDarkStyle)));
+}
+
+// JTDX-VU: View > PSK Reporter. The map for my call, the current mode and the
+// current band (QO-100: the 13cm uplink, the band we spot on), last 30 minutes.
+void MainWindow::openPskReporterMap ()
+{
+  auto const call = m_config.my_callsign ();
+  if (call.isEmpty ()) {
+    showStatusMessage (tr ("Set your callsign in Preferences first"), 10000);
+    return;
+  }
+  QUrlQuery q;
+  q.addQueryItem ("preset", QString {});
+  q.addQueryItem ("callsign", call);
+  q.addQueryItem ("what", "callsign");
+  QString mode;
+  if (m_mode.startsWith ("WSPR")) mode = "WSPR";
+  else if (m_mode != "JTTY") mode = m_modeTx.isEmpty () ? m_mode : m_modeTx;
+  if (!mode.isEmpty ()) q.addQueryItem ("mode", mode);
+  auto * bands = m_config.bands ();
+  int const row = bands->find (bands->find (Radio::qo100_uplink (m_freqNominal)));
+  if (row >= 0) {
+    auto const lo = bands->data (bands->index (row, 1), Qt::DisplayRole).toLongLong ();
+    auto const hi = bands->data (bands->index (row, 2), Qt::DisplayRole).toLongLong ();
+    if (lo > 0 && hi > lo) q.addQueryItem ("band", QString {"%1-%2"}.arg (lo).arg (hi));
+  }
+  q.addQueryItem ("timerange", "1800");
+  QUrl url {"https://pskreporter.info/pskmap.html"};
+  url.setQuery (q);
+  QDesktopServices::openUrl (url);
 }
 
 void MainWindow::queueToggle (QString const& call)

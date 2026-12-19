@@ -438,6 +438,10 @@ or Pi 5 is recommended.
   now shown at its saved level from the start. A new **RX** slider beside
   it raises or lowers the received audio going to the decoder and the
   level meter (-20 to +20 dB, 0 = as received), for any radio.
+- **PSK Reporter map** (since 0.7.8, asked for by Marco I5MPN, as in JTDX
+  2.2.160): **View > PSK Reporter** opens the pskreporter.info map in your
+  browser for your call, the mode and band you are on (QO-100: the 13cm
+  uplink) and the last 30 minutes: who heard you, and how well.
 - **Choose which wanted filters show** (since v0.6.0): View > Wanted
   filters (or right-click a filter's label) shows or hides Callsign,
   Prefix, Grid and Country one by one, to give the Rx window more room. A
