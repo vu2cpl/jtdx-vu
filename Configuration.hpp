@@ -284,6 +284,7 @@ public:
   QColor color_WorkedCall () const;
   bool pwrBandTxMemory () const;
   bool pwrBandTuneMemory () const;
+  bool pwrBandRxMemory () const;   // JTDX-VU
 
   // This method queries Port typ.
   TransceiverFactory::Capabilities::PortType current_port_type () const;

@@ -924,6 +924,7 @@ private:
   DataMode data_mode_;
   bool pwrBandTxMemory_;
   bool pwrBandTuneMemory_;
+  bool pwrBandRxMemory_;   // JTDX-VU: RX slider by band and mode
 
   QAudioDeviceInfo audio_input_device_;
   bool default_audio_input_device_selected_;
@@ -1185,6 +1186,7 @@ QDir Configuration::save_directory () const {return m_->save_directory_;}
 QString Configuration::rig_name () const {return m_->rig_params_.rig_name;}
 bool Configuration::pwrBandTxMemory () const {return m_->pwrBandTxMemory_;}
 bool Configuration::pwrBandTuneMemory () const {return m_->pwrBandTuneMemory_;}
+bool Configuration::pwrBandRxMemory () const {return m_->pwrBandRxMemory_;}
 
 TransceiverFactory::Capabilities::PortType Configuration::current_port_type () const
 {
@@ -2290,6 +2292,7 @@ Radio::convert_dark("#fafbfe",useDarkStyle_),Radio::convert_dark("#dcdef1",useDa
   ui_->CAT_handshake_button_group->button (rig_params_.handshake)->setChecked (true);
   ui_->checkBoxPwrBandTxMemory->setChecked(pwrBandTxMemory_);
   ui_->checkBoxPwrBandTuneMemory->setChecked(pwrBandTuneMemory_);  
+  ui_->checkBoxPwrBandRxMemory->setChecked(pwrBandRxMemory_);
   if (rig_params_.force_dtr)
     {
       ui_->force_DTR_combo_box->setCurrentIndex (rig_params_.dtr_high ? 1 : 2);
@@ -2805,6 +2808,7 @@ void Configuration::impl::read_settings ()
   if(settings_->value ("pwrBandTuneMemory").toString()=="false" || settings_->value ("pwrBandTuneMemory").toString()=="true")
     pwrBandTuneMemory_ = settings_->value("pwrBandTuneMemory").toBool ();
   else pwrBandTuneMemory_ = false;
+  pwrBandRxMemory_ = settings_->value ("pwrBandRxMemory", false).toBool ();
 }
 
 void Configuration::add_callsign_hideFilter (QString basecall)
@@ -3071,6 +3075,7 @@ void Configuration::impl::write_settings ()
   settings_->setValue ("QO100RigMHz", qo100_rig_mhz_);
   settings_->setValue ("pwrBandTxMemory", pwrBandTxMemory_);
   settings_->setValue ("pwrBandTuneMemory", pwrBandTuneMemory_);
+  settings_->setValue ("pwrBandRxMemory", pwrBandRxMemory_);
   settings_->setValue ("Region", QVariant::fromValue (region_));  
 }
 
@@ -3785,6 +3790,7 @@ void Configuration::impl::accept ()
   qo100_rig_mhz_ = ui_->qo100_rig_spin_box->value ();
   pwrBandTxMemory_ = ui_->checkBoxPwrBandTxMemory->isChecked ();
   pwrBandTuneMemory_ = ui_->checkBoxPwrBandTuneMemory->isChecked ();  
+  pwrBandRxMemory_ = ui_->checkBoxPwrBandRxMemory->isChecked ();
 
   auto new_server = ui_->udp_server_line_edit->text ();
   if (new_server != udp_server_name_)

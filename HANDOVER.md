@@ -320,6 +320,31 @@ Last updated: 2026-12-19
 
 ## What changed
 
+### 2026-12-19 — TCI TX slider = audio level (as MSHV); RX slider per band (for the next rc)
+
+Manoj: "i want both rx and tx levels to be controllable from jtdx vu just like
+mshv", "each of these settings to be band specific". His picks (asked first):
+TX slider with TCI = Tx audio level as MSHV; per-band via Preferences tick
+boxes; public JTDX-VU.
+- MSHV (checked in MSHV-Mac): `MsCore::SetInLevel` scales Rx samples +-20 dB;
+  `GenMessage::setvolume_all` scales the generated Tx samples, TCI included;
+  drive only set to 25 when it reads 0. JTDX-VU's RX slider was already the
+  same (`g_vuRxGain`, TCI via `vu_rx_sample`).
+- TX: `on_outAttenuation_valueChanged` stores `g_vuTciTxGain` (10^(-dB/20),
+  AudioDevice.cpp) always; `TCITransceiver` multiplies each TxChrono block by
+  it before sending. No more `transceiver_txvolume` (drive) from the slider, and
+  `handle_transceiver_update` no longer moves the slider with the SDR's drive
+  (d68c27e0 behaviour reverted). The saved slider level is applied at start
+  with TCI too. TCI Tune is the SDR's own tune (tune_drive): unaffected.
+- RX per band: `checkBoxPwrBandRxMemory` ("Receive") in Preferences > Audio >
+  Remember power settings by band and mode; `pwrBandRxMemory` in the .ini;
+  `m_rxBandMemory` (band+mode -> dB, saved as `rxBandMemory`), stored when the
+  RX slider moves, recalled by `rxBandRecall()` at the two band-change points
+  where the TX memory is recalled. Key = `bands()->find(m_freqNominal)+m_mode`.
+- Test: `tools/tci_tx_level_test.sh` (fake TCI): A=250 (-20 dB) -> TX peak
+  0.0999, A=450 -> 0.9990, 0 drive commands. RX per-band memory: built, not
+  tried in the app.
+
 ### 2026-12-19 — A click on Waiting CALL ends the hunt (for the next rc)
 
 Miguel KK4CDK (mail on rc2/rc3): "When calling a DX and fades out the ENABLE Tx

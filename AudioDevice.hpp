@@ -10,6 +10,9 @@ class QDataStream;
 // JTDX-VU: receive gain from the main window's RX slider (linear factor),
 // applied to every received sample - sound card (Detector) and TCI audio
 extern std::atomic<float> g_vuRxGain;
+// JTDX-VU (Manoj, 19-12-2026): TCI transmit audio level from the TX slider
+// (linear factor, as MSHV: the samples are scaled, the SDR's drive is left alone)
+extern std::atomic<float> g_vuTciTxGain;
 inline qint16 vu_rx_sample (float v)
 {
   float const g = v * g_vuRxGain.load (std::memory_order_relaxed);

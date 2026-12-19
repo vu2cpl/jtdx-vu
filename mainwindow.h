@@ -884,6 +884,9 @@ private:
   DisplayManual m_manual;
   QHash<QString, QVariant> m_pwrBandTxMemory; // Remembers power level by band
   QHash<QString, QVariant> m_pwrBandTuneMemory; // Remembers power level by band for tuning
+  QHash<QString, QVariant> m_rxBandMemory;   // JTDX-VU: RX slider (dB) by band+mode
+  bool m_rxBandRecalling {false};
+  void rxBandRecall (QString const& key);
   QByteArray m_geometry;
   qint32 m_ft8Freq[15] = {1810,1840,1908,3573,5357,7074,10136,14074,18100,21074,24915,28074,40680,50313,70154};
 

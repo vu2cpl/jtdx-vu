@@ -436,13 +436,18 @@ or Pi 5 is recommended.
   with a secondary UDP server set (e.g. a RUMlog bridge) a QO-100 QSO is sent
   only as ADIF there.
 - **TX and RX sliders** (since v0.6.0). The Pwr slider is now labelled
-  **TX**. With TCI audio it shows the SDR program's own drive setting and
-  moves with it, so nothing changes the radio's power until you move it
-  (it used to show 0 after a start, and moving it set the SDR program's RF
-  power). With sound card audio it is the transmit audio level as before,
-  now shown at its saved level from the start. A new **RX** slider beside
-  it raises or lowers the received audio going to the decoder and the
-  level meter (-20 to +20 dB, 0 = as received), for any radio.
+  **TX**: the transmit audio level, shown at its saved level from the
+  start. **Since 0.7.8 this holds for TCI too**, as in MSHV: the slider
+  scales the audio JTDX-VU sends over TCI and leaves the SDR program's
+  drive (RF power) alone; set the drive in the SDR program. (0.6.0 to
+  0.7.7 made it follow and set the SDR program's drive instead.) A new
+  **RX** slider beside it raises or lowers the received audio going to the
+  decoder and the level meter (-20 to +20 dB, 0 = as received), for any
+  radio, TCI included.
+  **Per band:** JTDX-VU > Preferences… > Audio > *Remember power settings
+  by band and mode*: **Transmit** and **Tune** (stock JTDX) remember the TX
+  slider per band and mode; **Receive** (since 0.7.8) does the same for the
+  RX slider.
 - **PSK Reporter map** (since 0.7.8, asked for by Marco I5MPN, as in JTDX
   2.2.160): **View > PSK Reporter** opens the pskreporter.info map in your
   browser for your call, the mode and band you are on (QO-100: the 13cm

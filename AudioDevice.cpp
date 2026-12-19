@@ -1,6 +1,7 @@
 #include "AudioDevice.hpp"
 
 std::atomic<float> g_vuRxGain {1.f};   // JTDX-VU: RX slider
+std::atomic<float> g_vuTciTxGain {1.f};   // JTDX-VU: TX slider with TCI audio
 
 bool AudioDevice::initialize (OpenMode mode, Channel channel)
 {

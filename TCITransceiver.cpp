@@ -1074,6 +1074,10 @@ qDebug() << "Audio" << data.size() << pStream->length;
 //        else if (tehtud == 0) {
 //          for (size_t i = 0; i < pStream->length; i++) pOStream1->data[i] = 0;
         }
+        {   // JTDX-VU: the TX slider's level (g_vuTciTxGain), as with a sound card
+          float const g = g_vuTciTxGain.load (std::memory_order_relaxed);
+          if (g != 1.f) for (quint32 i = 0; i < pOStream1->length; ++i) pOStream1->data[i] *= g;
+        }
 #if JTDX_DEBUG_TO_FILE
         if (wavptr_ != NULL) {
           static constexpr float K = 0x7FFF;

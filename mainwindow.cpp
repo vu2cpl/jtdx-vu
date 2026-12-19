@@ -1035,7 +1035,11 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
       };
     connect (m_rxGainSlider, &QSlider::valueChanged, this, [this, showGain] (int dB) {
         showGain (dB);
+        if (m_rxBandRecalling) return;
         QToolTip::showText (QCursor::pos (), m_rxGainSlider->toolTip (), m_rxGainSlider);
+        // JTDX-VU (Manoj, 19-12-2026): Preferences > Audio > Remember ... > Receive
+        if (m_config.pwrBandRxMemory ())
+          m_rxBandMemory[m_config.bands ()->find (m_freqNominal) + m_mode] = dB;
       });
     int const saved = qBound (-20, m_settings->value ("Common/VURxGainDb", 0).toInt (), 20);
     m_rxGainSlider->setValue (saved);
@@ -1696,6 +1700,7 @@ void MainWindow::writeSettings()
   m_settings->setValue("BandHopping",ui->band_hopping_group_box->isChecked ());
   m_settings->setValue("pwrBandTxMemory",m_pwrBandTxMemory);
   m_settings->setValue("pwrBandTuneMemory",m_pwrBandTuneMemory);
+  m_settings->setValue("rxBandMemory",m_rxBandMemory);   // JTDX-VU
   m_settings->setValue("SWLMode",m_swl);
   m_settings->setValue("Filter",m_filter);
   m_settings->setValue("AGCcompensation",m_agcc);
@@ -1962,14 +1967,11 @@ void MainWindow::readSettings()
   if(m_settings->value("OutAttenuation").toInt()>=0 && m_settings->value("OutAttenuation").toInt()<=450)
     m_outAttenuation = m_settings->value ("OutAttenuation", 225).toInt ();
   // JTDX-VU: the TX slider used to keep its .ui value (1, the bottom) until the
-  // first band change from JTDX.  Sound card audio: show the saved level from
-  // the start.  TCI audio: the slider follows the SDR program's drive instead
-  // (handle_transceiver_update), so nothing is pushed to the radio at start.
-  if (!m_tci) {
-    m_block_pwr_tooltip = true;
-    ui->outAttenuation->setValue (m_outAttenuation);
-    m_block_pwr_tooltip = false;
-  }
+  // first band change from JTDX: show the saved level from the start.  Since
+  // 19-12-2026 it is the transmit audio level with TCI too (no drive sent).
+  m_block_pwr_tooltip = true;
+  ui->outAttenuation->setValue (m_outAttenuation);
+  m_block_pwr_tooltip = false;
   m_outAttenuation = 1;
 
   int n=m_settings->value("GUItab",0).toInt(); if(!(n>=0 && n<=1)) n=0; ui->tabWidget->setCurrentIndex(n);
@@ -1988,6 +1990,7 @@ void MainWindow::readSettings()
   ui->band_hopping_group_box->setChecked (m_settings->value ("BandHopping", false).toBool());
   m_pwrBandTxMemory=m_settings->value("pwrBandTxMemory").toHash();
   m_pwrBandTuneMemory=m_settings->value("pwrBandTuneMemory").toHash();
+  m_rxBandMemory=m_settings->value("rxBandMemory").toHash();   // JTDX-VU
 
   m_swl=m_settings->value("SWLMode",false).toBool();
   ui->swlButton->setChecked(m_swl);
@@ -3036,6 +3039,7 @@ void MainWindow::displayDialFrequency ()
           if (m_pwrBandTxMemory.contains(curBand)) { m_PwrBandSetOK = false; ui->outAttenuation->setValue(m_pwrBandTxMemory[curBand].toInt()); m_PwrBandSetOK = true;/* printf("set power from freq %s %s %d\n",m_lastBand.toStdString().c_str(),curBand.toStdString().c_str(),m_pwrBandTxMemory[curBand].toInt());*/}
           else { m_pwrBandTxMemory[curBand] = ui->outAttenuation->value(); }
       }
+      rxBandRecall (band_name + m_mode);   // JTDX-VU
       band_change_reset ();   // JTDX-VU: band changed on the rig side
       startup=false;
     }
@@ -8525,6 +8529,7 @@ void MainWindow::band_changed (Frequency f)
             if (m_pwrBandTxMemory.contains(curBand)) { m_PwrBandSetOK = false; ui->outAttenuation->setValue(m_pwrBandTxMemory[curBand].toInt()); m_PwrBandSetOK = true;/* printf("set power from bandchange % lld %lld %s %d\n",m_lastDisplayFreq,m_freqNominal,curBand.toStdString().c_str(),m_pwrBandTxMemory[curBand].toInt());*/}
             else { m_pwrBandTxMemory[curBand] = ui->outAttenuation->value(); }
         }
+        rxBandRecall (m_config.bands ()->find (m_freqNominal) + m_mode);   // JTDX-VU
         ui->bandComboBox->setCurrentText (m_config.bands ()->find (m_freqNominal));
         m_wideGraph->setRxBand (m_config.bands ()->find (m_freqNominal));
     }
@@ -9131,16 +9136,6 @@ void MainWindow::on_skipGrid_clicked(bool checked)
 
 void MainWindow::handle_transceiver_update (Transceiver::TransceiverState const& s)
 {
-  // JTDX-VU: TCI audio - the TX slider shows the SDR program's drive (0-100 %
-  // = slider 0-450, the inverse of TCITransceiver::do_txvolume); set quietly so
-  // nothing is sent back
-  if (m_tci && s.drive () >= 0 && !m_tune) {
-    int const a = qBound (0, qRound (4.5 * s.drive ()), 450);
-    if (qAbs (ui->outAttenuation->value () - a) > 2 && !ui->outAttenuation->isSliderDown ()) {
-      QSignalBlocker block {ui->outAttenuation};
-      ui->outAttenuation->setValue (a);
-    }
-  }
   // JTDX-VU: a Flex copy with DAX audio but no TX stream (a station's one
   // stream gone, KK4CDK) keys the radio with no audio - say so when it is
   // found, and again at every key-up
@@ -9458,8 +9453,23 @@ void MainWindow::on_outAttenuation_valueChanged (int a)
       qDebug () << "Tune=" << QString::number(a);
   }
   // Updating attenuation for tuning is done in stop_tuning
-  if (m_tci) Q_EMIT m_config.transceiver_txvolume(dBAttn);
-  else Q_EMIT outAttenuationChanged (dBAttn);
+  // JTDX-VU (Manoj, 19-12-2026): with TCI the TX slider is the transmit audio
+  // level, as with a sound card and as in MSHV; the SDR's drive is not touched
+  g_vuTciTxGain.store (float (qPow (10.0, -dBAttn / 20.0)));   // read by TCITransceiver only
+  if (!m_tci) Q_EMIT outAttenuationChanged (dBAttn);
+}
+
+// JTDX-VU (Manoj, 19-12-2026): the RX slider by band and mode, as the TX
+// slider's stock memory.  A band+mode seen for the first time keeps the
+// current RX level and remembers it.
+void MainWindow::rxBandRecall (QString const& key)
+{
+  if (!m_config.pwrBandRxMemory () || !m_rxGainSlider || key.isEmpty ()) return;
+  if (m_rxBandMemory.contains (key)) {
+    m_rxBandRecalling = true;
+    m_rxGainSlider->setValue (qBound (-20, m_rxBandMemory[key].toInt (), 20));
+    m_rxBandRecalling = false;
+  } else m_rxBandMemory[key] = m_rxGainSlider->value ();
 }
 
 void MainWindow::on_actionShort_list_of_add_on_prefixes_and_suffixes_triggered()
