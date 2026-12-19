@@ -346,6 +346,17 @@ Marco's "DT sometimes wrong": in his photo the whole 13:45:00 period reads DT
 near 0.0. One period off for everyone = his PC's timing for that period (Windows
 clock step or late audio start), not the DT figure. To ask Marco: does he see the
 same in JTDX 2.2.160, and how is his clock synced? (asked in that mail)
+**Marco's answer (19-12-2026): the correct-DT photo (13:46:45) is stock JTDX
+2.2.160 rc10; the -1.6 photo (13:45:00, red DT) is JTDX-VU, same PC, his clock
+synced by a time-sync program.** So a JTDX-VU period was off for every
+station. Suspect (unconfirmed): the time shift. Its auto-reset
+(`checkOffsetReset`, once a second, after the QSO is over and Tx stopped)
+can fire in the middle of a receive period; changing JTDX time mid-period
+moves that whole period's DT by the offset. His last Tx was "WP4J I5MPN 73",
+so a reset just after it would hit the 13:45:00 period. Asked: did he use
+right-click > "Shift my time to ..'s DT" or the Sync button, and ALL.TXT with
+debug lines around 13:44-13:46 UTC ("JTDX time offset ... reset after the QSO
+with WP4J" would confirm). If so, fix: apply the reset at a period boundary.
 
 ### 2026-12-19 — v0.7.8-rc2 pre-release
 
