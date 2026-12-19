@@ -13,7 +13,8 @@ Last updated: 2026-12-19
   release v0.1.0–v0.7.0 is on GitHub with its files. Correspondence, QSO files and other people's
   recordings live in `~/projects/JTDX-records/` (outside this public repo, with a README), not in
   `~/Downloads`.
-- **Version:** **v0.7.8-rc2 pre-release 2026-12-19** (rc1 + View > PSK
+- **Version:** **v0.7.8-rc3 pre-release 2026-12-19** (rc2 + PSK Reporter
+  band menu fix); **v0.7.8-rc2** the same day (rc1 + View > PSK
   Reporter); **v0.7.8-rc1** the same day (SuperFox receive, call when free
   waits again). **v0.7.7 released 2026-12-16** (tag on `7183667f`, latest;
   see What changed 2026-12-16 "v0.7.7 released"). Before it, `v0.7.7-rc18`
@@ -318,6 +319,13 @@ Last updated: 2026-12-19
   `spctl -a -vv -t exec` → "Notarized Developer ID".
 
 ## What changed
+
+### 2026-12-19 — v0.7.8-rc3 pre-release
+
+Manoj: "cut rc3 with the fix". rc2 + 5219a64d (PSK Reporter map: the page's
+own band range, checked by Manoj on QO-100: 2.4Ghz). CI zips: macOS arm64 +
+Windows. Private counterpart: 0.7.8-rc2-priv rebuilt with the same fix
+(installed 19:35 IST), not relabelled rc3-priv.
 
 ### 2026-12-19 — PSK Reporter map: band menu shows the band (for the next rc)
 
