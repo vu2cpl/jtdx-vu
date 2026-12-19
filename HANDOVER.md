@@ -354,6 +354,9 @@ boxes; public JTDX-VU.
   vol_win = (4.615583-ln(101-v))/4.615583. JTDX-VU top = 0.999. Equivalents:
   MSHV 100 = -0.5 dB, 98 = -2.9, 95 = -4.8 (slider 402), 90 = -6.9, 80 = -9.9,
   70 = -12.3, 60 = -14.7, 50 = -17.1 dB. No code change needed.
+- **Deferred (Manoj, 19-12-2026: "we will see this later"):** option to give
+  the TX slider MSHV's 0-100 log curve so the same number means the same level
+  in both (would change the slider for sound card users too).
 
 ### 2026-12-19 — A click on Waiting CALL ends the hunt (for the next rc)
 
