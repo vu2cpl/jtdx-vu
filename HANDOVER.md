@@ -348,6 +348,20 @@ his decode. Built; not tried in the app (needs a fading DX).
   nothing. Right-click Sync only resets an active shift, so nothing happens
   when none is on; suggests he had not shifted. Time-shift theory for his
   -1.6 period is weaker; he will test more.
+- **Marco's ALL.TXT on rc3 (19-12-2026):** period 15:57:45 UTC, every DT
+  -1.1 to -1.4; his Tx was in 15:57:30 and 15:58:00 (line "JTDX-VU
+  v0.7.8-rc3ebd299 Transmitting 18.1 MHz"). No "JTDX time offset" line, so not
+  the time shift. Both bad periods (13:45:00, 15:57:45) are the Rx period right
+  after one of his Tx periods. Mechanism that fits: `Detector::writeData`
+  restarts its buffer (kin = 0) on its first write after the period boundary;
+  if no audio arrives for ~1.3 s after the boundary, index 0 is 1.3 s late and
+  every DT reads -1.3. SoundOutput/Modulator share `m_audioThread` with the
+  Detector, so a slow Tx-audio stop could do it. Not seen here: Manoj's
+  202612 ALL.TXT (TCI FLEX HF, Mac) has 1 such period in 17202, none of 4067
+  Rx-after-Tx periods. Windows + sound card only so far; the Windows zip moved
+  MINGW64 -> UCRT64 at 0.7.8-rc1 (first UCRT64 build run on a PC). Next: ask
+  Marco whether v0.7.7 (MINGW64 build) does it, how often (whole ALL.TXT), and
+  his audio device. No code change yet.
 
 ### 2026-12-19 — v0.7.8-rc3 pre-release
 
