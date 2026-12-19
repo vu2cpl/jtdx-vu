@@ -4822,12 +4822,26 @@ void MainWindow::openPskReporterMap ()
   if (m_mode.startsWith ("WSPR")) mode = "WSPR";
   else if (m_mode != "JTTY") mode = m_modeTx.isEmpty () ? m_mode : m_modeTx;
   if (!mode.isEmpty ()) q.addQueryItem ("mode", mode);
-  auto * bands = m_config.bands ();
-  int const row = bands->find (bands->find (Radio::qo100_uplink (m_freqNominal)));
-  if (row >= 0) {
-    auto const lo = bands->data (bands->index (row, 1), Qt::DisplayRole).toLongLong ();
-    auto const hi = bands->data (bands->index (row, 2), Qt::DisplayRole).toLongLong ();
-    if (lo > 0 && hi > lo) q.addQueryItem ("band", QString {"%1-%2"}.arg (lo).arg (hi));
+  // The map's band menu only takes its own ranges (the upper edges of its
+  // _raw_bandmap, 19-12-2026): "16000000-19000000" shows as 17m. Band-plan
+  // edges filter the map but leave the menu blank (Marco I5MPN).
+  static qint64 const pskEdges[] = {
+    4000, 10000, 80000, 200000, 600000, 3000000, 5000000, 6000000, 8000000,
+    12000000, 16000000, 19000000, 22000000, 26000000, 27999999, 31000000,
+    45000000, 55000000, 63000000, 75000000, 160000000, 300000000, 480000000,
+    1000000000, 1400000000, 3000000000LL, 4000000000LL, 7000000000LL,
+    12000000000LL, 30000000000LL, 50000000000LL, 100000000000LL};
+  qint64 const f = Radio::qo100_uplink (m_freqNominal);
+  if (f >= 40000000 && f < 41000000) q.addQueryItem ("band", "40000000-41000000");  // 8m
+  else if (m_config.bands ()->find (m_config.bands ()->find (f)) >= 0) {
+    qint64 lower = 0;
+    for (auto const edge : pskEdges) {
+      if (f < edge) {
+        if (lower > 0) q.addQueryItem ("band", QString {"%1-%2"}.arg (lower).arg (edge));
+        break;
+      }
+      lower = edge;
+    }
   }
   q.addQueryItem ("timerange", "1800");
   QUrl url {"https://pskreporter.info/pskmap.html"};

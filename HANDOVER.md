@@ -319,6 +319,23 @@ Last updated: 2026-12-19
 
 ## What changed
 
+### 2026-12-19 — PSK Reporter map: band menu shows the band (for the next rc)
+
+Marco I5MPN tried rc2 (photos): the map opens, but the page's "On" band menu was
+blank where JTDX 2.2.160 shows "17m" (he: "not a problem"). Cause: pskmap.html's
+band menu takes only its own ranges, from the upper edges in its
+`_raw_bandmap` (17m = `16000000-19000000`, 8m the explicit `40000000-41000000`);
+we sent the ADIF band edges, which filter the map but match no menu entry.
+`openPskReporterMap()` now sends the page's range for the dial (QO-100 uplink)
+frequency, from a copy of those edges (taken 19-12-2026; if pskreporter changes
+them the menu goes blank again, the map still filters). Built, not yet tried.
+
+Marco's "DT sometimes wrong": in his photo the whole 13:45:00 period reads DT
+-1.5 to -1.6 for every station (red, by d044d957), with 13:44:30 and 13:46:45
+near 0.0. One period off for everyone = his PC's timing for that period (Windows
+clock step or late audio start), not the DT figure. To ask Marco: does he see the
+same in JTDX 2.2.160, and how is his clock synced?
+
 ### 2026-12-19 — v0.7.8-rc2 pre-release
 
 rc1 + View > PSK Reporter (e94352aa). Manoj tried it on 0.7.8-rc2-priv:
