@@ -346,6 +346,14 @@ boxes; public JTDX-VU.
   tried in the app.
 - In 0.7.8-rc2-priv (third rebuild, installed 19-12-2026 21:58 IST; same test
   passed on it). Not in rc3.
+- Manoj on air: "ALC and power reducing" when lowering the slider: his saved
+  OutAttenuation was 32 (the old 7 % drive) = -41.8 dB audio, far below ALC.
+  Goal (Manoj): AetherSDR TCI in at 50 %, JTDX-VU and MSHV both with minimal
+  ALC at the required power. MSHV's FT8 TCI level (from MSHV-Mac source): wave
+  at full scale (8380000/8380000), HvRawFilter all_gain 48 = -0.5 dB, times
+  vol_win = (4.615583-ln(101-v))/4.615583. JTDX-VU top = 0.999. Equivalents:
+  MSHV 100 = -0.5 dB, 98 = -2.9, 95 = -4.8 (slider 402), 90 = -6.9, 80 = -9.9,
+  70 = -12.3, 60 = -14.7, 50 = -17.1 dB. No code change needed.
 
 ### 2026-12-19 — A click on Waiting CALL ends the hunt (for the next rc)
 
