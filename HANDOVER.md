@@ -326,6 +326,9 @@ Manoj: "cut rc3 with the fix". rc2 + 5219a64d (PSK Reporter map: the page's
 own band range, checked by Manoj on QO-100: 2.4Ghz). CI zips: macOS arm64 +
 Windows. Private counterpart: 0.7.8-rc2-priv rebuilt with the same fix
 (installed 19:35 IST), not relabelled rc3-priv.
+- Pre-release up: CI green (Windows 50496942195, macOS 50496942208), arm64
+  33.2 MB, Windows 61.1 MB, checksums OK, version 0.7.8-rc3 in Info.plist;
+  zips in `~/Desktop/jdxvu/test` (rc2 zips trashed). Not mailed yet.
 
 ### 2026-12-19 — PSK Reporter map: band menu shows the band (for the next rc)
 
