@@ -362,6 +362,17 @@ his decode. Built; not tried in the app (needs a fading DX).
   MINGW64 -> UCRT64 at 0.7.8-rc1 (first UCRT64 build run on a PC). Next: ask
   Marco whether v0.7.7 (MINGW64 build) does it, how often (whole ALL.TXT), and
   his audio device. No code change yet.
+  **Correction (Marco's photo of the same minute):** 15:57:30 was an Rx period
+  with normal DT (-0.1 to -0.5), so 15:57:45 is NOT after a Tx; it is the
+  period just BEFORE his Tx at 15:58:00 (calling NL7D). And not every decode
+  in it is off: the last one, MI0JZZ K0IEA, reads -0.1 (K0IEA ~0.0 in
+  15:58:15), so the late-buffer-start theory (which shifts the whole period)
+  does not fit either. ALL.TXT has the -1.3 lines of 15:57:45 written after
+  the 15:58:00 "Transmitting" line. Photo 3 (13:45:00) may fit the same: "Ultimo
+  Tx: WP4J I5MPN 73" under the bad block (Tx at 13:45:15?). New suspect:
+  decoding that overlaps the start of Tx gives later decodes ~-1.3 s on his
+  Windows/sound-card setup. Unconfirmed; v0.7.7 comparison and whole ALL.TXT
+  still the next step.
 
 ### 2026-12-19 — v0.7.8-rc3 pre-release
 
