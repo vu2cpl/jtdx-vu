@@ -13,8 +13,9 @@ Last updated: 2026-12-19
   release v0.1.0–v0.7.0 is on GitHub with its files. Correspondence, QSO files and other people's
   recordings live in `~/projects/JTDX-records/` (outside this public repo, with a README), not in
   `~/Downloads`.
-- **Version:** **v0.7.8-rc1 pre-release 2026-12-19** (SuperFox receive, call
-  when free waits again). **v0.7.7 released 2026-12-16** (tag on `7183667f`, latest;
+- **Version:** **v0.7.8-rc2 pre-release 2026-12-19** (rc1 + View > PSK
+  Reporter); **v0.7.8-rc1** the same day (SuperFox receive, call when free
+  waits again). **v0.7.7 released 2026-12-16** (tag on `7183667f`, latest;
   see What changed 2026-12-16 "v0.7.7 released"). Before it, `v0.7.7-rc18`
   was a GitHub pre-release (AutoSeq: a caller who sent his report
   first wins at equal score; his CQ ends a QSO whose report we never answered).
@@ -318,6 +319,12 @@ Last updated: 2026-12-19
 
 ## What changed
 
+### 2026-12-19 — v0.7.8-rc2 pre-release
+
+rc1 + View > PSK Reporter (e94352aa). Manoj tried it on 0.7.8-rc2-priv:
+"PSK Reporter works". CI zips: macOS arm64 + Windows. Private counterpart:
+0.7.8-rc2-priv (installed 19-12-2026).
+
 ### 2026-12-19 — View > PSK Reporter (for 0.7.8-rc2)
 
 Marco I5MPN's photos: JTDX 2.2.160 View ("Visualizza") has Spettro and **PSK
@@ -326,7 +333,7 @@ reporter**, which opens `pskreporter.info/pskmap.html?preset&callsign=<call>
 `openPskReporterMap()`: my call, `m_modeTx` (WSPR as WSPR, no mode in JTTY),
 the band's ADIF bounds from `Bands` for `qo100_uplink(m_freqNominal)`,
 `timerange=1800`; opened with `QDesktopServices`. Under View, above Band & Mode
-Buttons. Built; not yet clicked in the app.
+Buttons. Built; works in the app (Manoj, on rc2-priv).
 
 ### 2026-12-19 — v0.7.8-rc1 pre-release
 
