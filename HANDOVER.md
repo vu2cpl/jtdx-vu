@@ -330,7 +330,8 @@ we sent the ADIF band edges, which filter the map but match no menu entry.
 frequency, from a copy of those edges (taken 19-12-2026; if pskreporter changes
 them the menu goes blank again, the map still filters). In 0.7.8-rc2-priv
 (rebuilt, same label, installed 19-12-2026 19:35 IST; old one on HUB_NVME as
-`prev-JTDX-VU-0.7.8-rc2-priv.app`), not clicked yet. Reply mailed to Marco.
+`prev-JTDX-VU-0.7.8-rc2-priv.app`). Manoj checked it on QO-100: the menu shows
+2.4Ghz (the 13cm uplink), correct. Reply mailed to Marco.
 
 Marco's "DT sometimes wrong": in his photo the whole 13:45:00 period reads DT
 -1.5 to -1.6 for every station (red, by d044d957), with 13:44:30 and 13:46:45
