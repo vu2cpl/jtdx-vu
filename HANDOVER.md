@@ -342,6 +342,7 @@ his decode. Built; not tried in the app (needs a fading DX).
   (`m_dtColourAction`, checkable, on by default, `Common/DtColour` in the
   .ini; sets `DisplayText::dtColour_` on both panes; new lines only). Built,
   not tried in the app. Manoj also kept the hunt-ending click (his choice A).
+  Both in 0.7.8-rc2-priv, rebuilt and installed 19-12-2026 21:15 IST; not in rc3.
   Lesson: Manoj wants the options first before any change a tester asks for.
 - Marco (same evening, not on radio): right-click on Sync "for WP4J" did
   nothing. Right-click Sync only resets an active shift, so nothing happens
