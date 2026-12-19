@@ -301,7 +301,7 @@ void DisplayText::appendText(QString const& text, QString const& bg_in, QString 
         // clock (or ours) is off shows at a glance; right-click > shift my
         // time to his DT then puts it right.
         static QRegularExpression const dtRe {R"(^\d{4,6}\s+[-+]?\d+\s+(-?\d+\.\d+))"};
-        auto const dm = pendingMeta_ ? dtRe.match (text.left(ft)) : QRegularExpressionMatch {};
+        auto const dm = pendingMeta_ && dtColour_ ? dtRe.match (text.left(ft)) : QRegularExpressionMatch {};
         if (dm.hasMatch ()) {
             float const dt = std::fabs (dm.captured (1).toFloat ());
             QString const dtColor = dt > 1.0f ? (useDarkStyle_ ? "#ff5050" : "#d00000")

@@ -961,6 +961,7 @@ private:
   void houndFadeCheck ();
   void houndPauseEnd ();
   void fadeWaitEndByHand ();
+  QAction * m_dtColourAction {nullptr};   // JTDX-VU: View > Colour off-time DT
   void fadeTimeout ();
   void qsoResumeSave (QString const& call);
   void qsoResume (QString const& call);

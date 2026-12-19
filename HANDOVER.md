@@ -335,10 +335,14 @@ CALL ended by hand, Tx off". The program's own `enableTxButton->click()` calls
 are untouched (that is why it is a mouse filter, not the click slot). Tooltip,
 README (two places) and release notes say so; calling him at once = double-click
 his decode. Built; not tried in the app (needs a fading DX).
-- **Open, Manoj to decide (same mail):** the DT colour (amber > 0.5 s, red >
-  1.0 s, d044d957). Miguel: "I would just bright it a little bit not changing
-  the color, since there's little you can do about, just a warning". Option:
-  keep the line colours, show an off DT in bold / brighter only.
+- **DT colour (same mail):** Miguel: "I would just bright it a little bit not
+  changing the color, since there's little you can do about, just a warning".
+  Manoj (options A bold only / B softer / C a setting / D no change): "c for
+  dt. I WANT THAT FEATURE." So **View > Colour off-time DT**
+  (`m_dtColourAction`, checkable, on by default, `Common/DtColour` in the
+  .ini; sets `DisplayText::dtColour_` on both panes; new lines only). Built,
+  not tried in the app. Manoj also kept the hunt-ending click (his choice A).
+  Lesson: Manoj wants the options first before any change a tester asks for.
 - Marco (same evening, not on radio): right-click on Sync "for WP4J" did
   nothing. Right-click Sync only resets an active shift, so nothing happens
   when none is on; suggests he had not shifted. Time-shift theory for his

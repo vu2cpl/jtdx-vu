@@ -1247,6 +1247,20 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
                                "on this band and mode in the last 30 minutes"));
     ui->menuView->addAction (pskAction);
     connect (pskAction, &QAction::triggered, this, &MainWindow::openPskReporterMap);
+    // JTDX-VU (Manoj, 19-12-2026): the DT colour of d044d957 can be switched
+    // off (Miguel KK4CDK found amber/red too loud); on by default.
+    m_dtColourAction = new QAction {tr ("Colour off-time DT"), this};
+    m_dtColourAction->setMenuRole (QAction::NoRole);
+    m_dtColourAction->setCheckable (true);
+    m_dtColourAction->setChecked (m_settings->value ("Common/DtColour", true).toBool ());
+    m_dtColourAction->setToolTip (tr ("Show a decode's DT in amber beyond 0.5 s and red beyond 1.0 s,\n"
+                                      "so a station whose clock (or yours) is off shows at a glance.\n"
+                                      "Applies to new decode lines."));
+    ui->menuView->addAction (m_dtColourAction);
+    ui->decodedTextBrowser->dtColour_ = ui->decodedTextBrowser2->dtColour_ = m_dtColourAction->isChecked ();
+    connect (m_dtColourAction, &QAction::toggled, this, [this] (bool on) {
+        ui->decodedTextBrowser->dtColour_ = ui->decodedTextBrowser2->dtColour_ = on;
+      });
     auto action = new QAction {tr ("Band && Mode Buttons..."), this};
     action->setMenuRole (QAction::NoRole);
     ui->menuView->addSeparator ();
@@ -1639,6 +1653,7 @@ void MainWindow::writeSettings()
   m_settings->setValue("CallHigherNewCall",ui->actionCallHigherNewCall->isChecked());
   m_settings->setValue("SingleShotQSO",ui->actionSingleShot->isChecked());
   m_settings->setValue("FadeHaltQueue",ui->actionFadeHaltQueue->isChecked());   // JTDX-VU
+  if (m_dtColourAction) m_settings->setValue("DtColour",m_dtColourAction->isChecked());   // JTDX-VU
   m_settings->setValue("FadeWaitMinutes",m_fadeWaitMin);   // JTDX-VU
   m_settings->setValue("AutoFilter",ui->actionAutoFilter->isChecked());
   m_settings->setValue("EnableHoundMode",ui->actionEnable_hound_mode->isChecked());  

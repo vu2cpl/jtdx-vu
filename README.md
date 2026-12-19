@@ -372,12 +372,14 @@ or Pi 5 is recommended.
   decoded and shown as normal Fox messages, and you answer as a normal Hound.
   The Fox's digital signature is not checked. The decoder is WSJT-X's
   (K1JT, K9AN, IV3NWV and the WSJT-X team), GPLv3.
-- **DT in colour on decode lines** (next release). In Band Activity and Rx
+- **DT in colour on decode lines** (since v0.7.7). In Band Activity and Rx
   Frequency the DT figure turns **amber** beyond ±0.5 s and **red** beyond
   ±1.0 s, so a station whose clock is off (or, when every line is coloured,
   your own clock) shows at a glance. With Background highlight on it gets
   a cell of its own (black on amber, white on red) so it reads on any line
   colour. Shift your time to that station's DT (above) to work him.
+  Switch it off with **View > Colour off-time DT** (since 0.7.8, on by
+  default; it applies to new decode lines).
 - **No repeat logging** (since v0.7.6). A caller who missed your
   RR73 keeps sending R+report, and each RR73 sent back used to log the QSO
   again. Automatic logging now skips the same call, band and mode within

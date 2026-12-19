@@ -58,6 +58,7 @@ public:
     QStringList const * queue_ = nullptr;   // JTDX-VU: the AutoSeq queue; null = no queue (JTTY)
     QStringList const * ignored_ = nullptr; // JTDX-VU: calls AutoSeq never answers; null = none (JTTY)
     bool timeShift_ = false;                // JTDX-VU: offer "Shift my time to his DT" (FT8, as the Sync button)
+    bool dtColour_ = true;                  // JTDX-VU: View > Colour off-time DT (amber > 0.5 s, red > 1.0 s)
 private:
     // JTDX-VU: per-line data kept on each decode's text block
     struct LineMeta : QTextBlockUserData
