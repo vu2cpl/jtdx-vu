@@ -344,6 +344,8 @@ boxes; public JTDX-VU.
 - Test: `tools/tci_tx_level_test.sh` (fake TCI): A=250 (-20 dB) -> TX peak
   0.0999, A=450 -> 0.9990, 0 drive commands. RX per-band memory: built, not
   tried in the app.
+- In 0.7.8-rc2-priv (third rebuild, installed 19-12-2026 21:58 IST; same test
+  passed on it). Not in rc3.
 
 ### 2026-12-19 — A click on Waiting CALL ends the hunt (for the next rc)
 
