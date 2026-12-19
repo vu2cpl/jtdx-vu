@@ -371,8 +371,9 @@ his decode. Built; not tried in the app (needs a fading DX).
   the 15:58:00 "Transmitting" line. Photo 3 (13:45:00) may fit the same: "Ultimo
   Tx: WP4J I5MPN 73" under the bad block (Tx at 13:45:15?). New suspect:
   decoding that overlaps the start of Tx gives later decodes ~-1.3 s on his
-  Windows/sound-card setup. Unconfirmed; v0.7.7 comparison and whole ALL.TXT
-  still the next step.
+  Windows/sound-card setup. Unconfirmed. Mailed to Marco 19-12-2026: try
+  v0.7.7 (Windows zip, separate folder), send the whole ALL.TXT, which audio
+  device and what PC configuration.
 
 ### 2026-12-19 — v0.7.8-rc3 pre-release
 
