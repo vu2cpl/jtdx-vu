@@ -412,6 +412,20 @@ his decode. Built; not tried in the app (needs a fading DX).
   Windows/sound-card setup. Unconfirmed. Mailed to Marco 19-12-2026: try
   v0.7.7 (Windows zip, separate folder), send the whole ALL.TXT, which audio
   device and what PC configuration.
+  **His whole 202612 ALL.TXT (55207 lines, 03-12 to 19-12) settles the cause:
+  his PC loses receive audio.** No "time offset" line anywhere (not the time
+  shift). Bad periods (>=5 decodes, median DT < -0.9): 3 in early-December
+  builds, 19 of 2345 in v0.7.7-rc14, 1 of 81 in rc2, 1 of 102 in rc3 - so not
+  new in 0.7.8, not the UCRT64 build. Some come in runs of minutes (11-12
+  19:00:30-19:02:00, 12-12 08:54:30-08:55:30, no Tx around). "partial loss of
+  data" (decoder got a short period) in every version: 11 early Dec, 51 rc14, 5
+  rc2, 2 rc3. With debug on (rc2/rc3, ~1.5 h): "Lost audio blocks" (stock JTDX
+  counter in `dataSink`: 52 - half-symbol blocks received, 1 block ~0.29 s) in
+  28 periods, mostly 1, sometimes 4-6. At 15:57:45: "Lost audio blocks: 4"
+  (~1.15 s) = the -1.3 DT. Audio lost at a period start makes the Detector's
+  buffer start late, so every DT of that period reads early. Open: does stock
+  JTDX 2.2.160 lose audio on his PC too (its ALL.TXT, same days)? Not a JTDX-VU
+  code change unless JTDX-VU turns out to load his PC more than stock.
 
 ### 2026-12-19 — v0.7.8-rc3 pre-release
 
