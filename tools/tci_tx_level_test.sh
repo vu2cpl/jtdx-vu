@@ -5,7 +5,7 @@
 # at OutAttenuation=${A:-250} (= -(450-A)/10 dB, 250 -> -20 dB), calls CQ for one
 # over and prints the over's TX audio peak and any drive command sent.
 # Expected at -20 dB: peak about 0.0999 (full scale 0.999) and no "< drive".
-# usage: [BIN=.../jtdx] [A=250] [S=scratch dir] tools/tci_tx_level_test.sh
+# usage: [BIN=.../jtdx] [A=250] [SCALE=jtdx|mshv (A in MSHV's 0...100)] [S=scratch dir] tools/tci_tx_level_test.sh
 set -u
 S=${S:-$(mktemp -d /tmp/jtdxvu-test.XXXXXX)}; mkdir -p "$S"; J="$(cd "$(dirname "$0")/.." && pwd)"
 BIN=${BIN:-$J/build/bundle/JTDX-VU.app/Contents/MacOS/jtdx}
@@ -20,6 +20,7 @@ cat > "$INI" <<INI
 [Common]
 Mode=FT8
 OutAttenuation=${A:-250}
+OutAttenuationScale=${SCALE:-jtdx}
 [Configuration]
 MyCall=VU2CPL
 MyGrid=MK83te

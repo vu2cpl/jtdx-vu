@@ -871,6 +871,8 @@ private:
   bool m_tune;
   bool m_txwatchdog;
   bool m_block_pwr_tooltip;
+  bool m_txMshvScale {false};   // JTDX-VU: TX slider on MSHV's 0...100 scale (TCI)
+  void setTxSliderScale (bool mshv);
   bool m_PwrBandSetOK;
   bool m_okToPost;
   Frequency m_lastMonitoredFrequency;

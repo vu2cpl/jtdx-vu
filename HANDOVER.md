@@ -320,6 +320,27 @@ Last updated: 2026-12-19
 
 ## What changed
 
+### 2026-12-20 — TCI TX slider on MSHV's 0-100 scale (for the next rc)
+
+Manoj: TX slider "like MSHV". Checked MSHV's source first: its TCI audio is
+float = sample/8380000 times `vol_win = (ln 101 - ln(101-v))/ln 101`
+(`GenMessage::setvolume_all`), FT8 filter ~-0.5 dB; its slider sends no
+`drive` (it only sets 25 once if the radio says 0). So MSHV and JTDX-VU send
+the same level at the top; only the scale differed (MSHV 90 = -6.4 dB,
+50 = -16.6; JTDX 0-450 = -45..0 dB, 0.1 dB a step). Manoj chose "MSHV scale".
+- `setTxSliderScale(bool)`: with TCI (`m_tci`) the slider is 0-100 on MSHV's
+  curve (0 = silent), tick every 10; without TCI the stock 0-450. Switching
+  converts the slider and every `m_pwrBandTxMemory` / `m_pwrBandTuneMemory`
+  value by dB. The ini gets `OutAttenuationScale=mshv|jtdx` so saved values
+  are read in their own scale. Called after the band memories load in
+  readSettings and after the Settings dialog sets `m_tci`. Tooltip: "Transmit
+  digital gain 85: -8.0dB" (stock strings, no new translations).
+- `tools/tci_tx_level_test.sh` takes `SCALE=jtdx|mshv`. Fake-TCI peaks: old
+  450 -> shows 100, 0.999; old 250 (-20 dB) -> 37, 0.0988; MSHV 90 -> 0.480;
+  MSHV 50 -> 0.148 (MSHV's own vol_win values); 0 drive commands. Not tried
+  with a sound card or a live switch of TCI on/off.
+- Not in rc3.
+
 ### 2026-12-19 — TCI TX slider = audio level (as MSHV); RX slider per band (for the next rc)
 
 Manoj: "i want both rx and tx levels to be controllable from jtdx vu just like
@@ -354,9 +375,7 @@ boxes; public JTDX-VU.
   vol_win = (4.615583-ln(101-v))/4.615583. JTDX-VU top = 0.999. Equivalents:
   MSHV 100 = -0.5 dB, 98 = -2.9, 95 = -4.8 (slider 402), 90 = -6.9, 80 = -9.9,
   70 = -12.3, 60 = -14.7, 50 = -17.1 dB. No code change needed.
-- **Deferred (Manoj, 19-12-2026: "we will see this later"):** option to give
-  the TX slider MSHV's 0-100 log curve so the same number means the same level
-  in both (would change the slider for sound card users too).
+- ~~Deferred: MSHV's 0-100 curve~~ done 20-12-2026, TCI only (entry above).
 
 ### 2026-12-19 — A click on Waiting CALL ends the hunt (for the next rc)
 

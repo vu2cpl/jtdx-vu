@@ -1690,6 +1690,7 @@ void MainWindow::writeSettings()
   m_settings->setValue("WSPRfreq",ui->WSPRfreqSpinBox->value());
   m_settings->setValue("DialFreq",QVariant::fromValue(m_lastMonitoredFrequency));
   m_settings->setValue("OutAttenuation",ui->outAttenuation->value ());
+  m_settings->setValue("OutAttenuationScale", m_txMshvScale ? "mshv" : "jtdx");   // JTDX-VU
   if (m_rxGainSlider) m_settings->setValue ("VURxGainDb", m_rxGainSlider->value ());
   m_settings->setValue("GUItab",ui->tabWidget->currentIndex());
   m_settings->setValue("LockTxFreq",m_lockTxFreq);
@@ -1964,8 +1965,16 @@ void MainWindow::readSettings()
   m_lastMonitoredFrequency = m_settings->value ("DialFreq",
      QVariant::fromValue<Frequency> (default_frequency)).value<Frequency> ();
   // setup initial value of tx attenuator, range 0...450 (0...45dB attenuation)
-  if(m_settings->value("OutAttenuation").toInt()>=0 && m_settings->value("OutAttenuation").toInt()<=450)
-    m_outAttenuation = m_settings->value ("OutAttenuation", 225).toInt ();
+  // JTDX-VU (Manoj, 20-12-2026): with TCI the slider uses MSHV's 0...100 scale;
+  // the ini says which scale the saved values are in (converted further down)
+  m_txMshvScale = m_settings->value ("OutAttenuationScale", "jtdx").toString () == "mshv";
+  {
+    QSignalBlocker b (ui->outAttenuation);
+    ui->outAttenuation->setRange (0, m_txMshvScale ? 100 : 450);
+    ui->outAttenuation->setTickInterval (m_txMshvScale ? 10 : 50);
+  }
+  if(m_settings->value("OutAttenuation").toInt()>=0 && m_settings->value("OutAttenuation").toInt()<=ui->outAttenuation->maximum ())
+    m_outAttenuation = m_settings->value ("OutAttenuation", m_txMshvScale ? 90 : 225).toInt ();
   // JTDX-VU: the TX slider used to keep its .ui value (1, the bottom) until the
   // first band change from JTDX: show the saved level from the start.  Since
   // 19-12-2026 it is the transmit audio level with TCI too (no drive sent).
@@ -1990,6 +1999,7 @@ void MainWindow::readSettings()
   ui->band_hopping_group_box->setChecked (m_settings->value ("BandHopping", false).toBool());
   m_pwrBandTxMemory=m_settings->value("pwrBandTxMemory").toHash();
   m_pwrBandTuneMemory=m_settings->value("pwrBandTuneMemory").toHash();
+  setTxSliderScale (m_tci);   // JTDX-VU: MSHV scale with TCI, stock 0...450 otherwise
   m_rxBandMemory=m_settings->value("rxBandMemory").toHash();   // JTDX-VU
 
   m_swl=m_settings->value("SWLMode",false).toBool();
@@ -2564,6 +2574,7 @@ void MainWindow::on_actionSettings_triggered()               //Setup Dialog
         m_tci = m_config.tci_audio() && m_config.is_tci();
         on_monitorButton_clicked (true);
       } else m_tci = m_config.tci_audio() && m_config.is_tci();
+      setTxSliderScale (m_tci);   // JTDX-VU: TCI switched on/off -> slider scale
  
       displayDialFrequency ();
 
@@ -9433,14 +9444,60 @@ void MainWindow::transmit (double snr)
   if(m_nlasttx==0 && !m_tune) m_nlasttx=m_ntx;
 }
 
+// JTDX-VU (Manoj, 20-12-2026): MSHV's TX slider curve (GenMessage::setvolume_all),
+// amplitude = (ln 101 - ln(101-v)) / ln 101 for v = 0...100, so the same number
+// gives the same TCI level as in MSHV.  Stock JTDX: 0...450 = -45...0 dB.
+static double vuMshvTxDb (int v)
+{
+  if (v <= 0) return -100.;
+  return 20. * std::log10 ((4.615583 - std::log (101. - v)) / 4.615583);
+}
+static int vuMshvTxFromDb (double dB)
+{
+  double const amp = qPow (10., dB / 20.);
+  return qBound (0, qRound (101. - std::exp (4.615583 * (1. - amp))), 100);
+}
+static double vuJtdxTxDb (int a) { return -(450 - a) / 10.; }
+static int vuJtdxTxFromDb (double dB) { return qBound (0, 450 + qRound (dB * 10.), 450); }
+
+// Switch the TX slider between the stock scale and MSHV's, keeping the level
+// (in dB) of the slider and of the per-band Tx/Tune memories
+void MainWindow::setTxSliderScale (bool mshv)
+{
+  auto * s = ui->outAttenuation;
+  if (mshv == m_txMshvScale && s->maximum () == (mshv ? 100 : 450)) return;
+  bool const from = m_txMshvScale;
+  auto conv = [from, mshv] (int v) {
+    if (from == mshv) return v;
+    return mshv ? vuMshvTxFromDb (vuJtdxTxDb (v)) : vuJtdxTxFromDb (vuMshvTxDb (v));
+  };
+  for (auto * h : {&m_pwrBandTxMemory, &m_pwrBandTuneMemory})
+    for (auto it = h->begin (); it != h->end (); ++it) it.value () = conv (it.value ().toInt ());
+  int const v = conv (s->value ());
+  m_txMshvScale = mshv;
+  bool const bandOk = m_PwrBandSetOK;
+  m_PwrBandSetOK = false; m_block_pwr_tooltip = true;
+  {
+    QSignalBlocker b (s);
+    s->setRange (0, mshv ? 100 : 450);
+    s->setTickInterval (mshv ? 10 : 50);
+    s->setValue (v);
+  }
+  on_outAttenuation_valueChanged (s->value ());
+  m_block_pwr_tooltip = false; m_PwrBandSetOK = bandOk;
+}
+
 void MainWindow::on_outAttenuation_valueChanged (int a)
 {
-  QString tt_str; int areversed=450-a;
-  qreal dBAttn {areversed / 10.};       // slider interpreted as dB / 100
+  QString tt_str;
+  qreal dBAttn = m_txMshvScale ? -vuMshvTxDb (a) : -vuJtdxTxDb (a);   // attenuation, dB
   QString curBand;
   if (m_tune && m_config.pwrBandTuneMemory()) { tt_str = tr ("Tune digital gain"); }
   else { tt_str = tr ("Transmit digital gain"); }
-  tt_str += (areversed ? QString::number (-dBAttn, 'f', 1) : " 0") + "dB";
+  if (m_txMshvScale)   // JTDX-VU: "Transmit digital gain 85: -8.0dB", as MSHV's number
+    tt_str += QString (" %1: ").arg (a) + (a > 0 ? QString::number (-dBAttn, 'f', 1) + "dB" : QString ("off"));
+  else
+    tt_str += (450 - a ? QString::number (-dBAttn, 'f', 1) : " 0") + "dB";
   if (!m_block_pwr_tooltip) QToolTip::showText (QCursor::pos (), tt_str, ui->outAttenuation);
   if (m_mode == "JT9+JT65" && m_modeTx == "JT65") { curBand = ui->bandComboBox->currentText()+m_modeTx; }
   else { curBand = ui->bandComboBox->currentText()+m_mode; }
@@ -9455,7 +9512,7 @@ void MainWindow::on_outAttenuation_valueChanged (int a)
   // Updating attenuation for tuning is done in stop_tuning
   // JTDX-VU (Manoj, 19-12-2026): with TCI the TX slider is the transmit audio
   // level, as with a sound card and as in MSHV; the SDR's drive is not touched
-  g_vuTciTxGain.store (float (qPow (10.0, -dBAttn / 20.0)));   // read by TCITransceiver only
+  g_vuTciTxGain.store (m_txMshvScale && a <= 0 ? 0.f : float (qPow (10.0, -dBAttn / 20.0)));   // read by TCITransceiver only
   if (!m_tci) Q_EMIT outAttenuationChanged (dBAttn);
 }
 

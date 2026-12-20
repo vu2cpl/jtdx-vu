@@ -440,7 +440,12 @@ or Pi 5 is recommended.
   start. **Since 0.7.8 this holds for TCI too**, as in MSHV: the slider
   scales the audio JTDX-VU sends over TCI and leaves the SDR program's
   drive (RF power) alone; set the drive in the SDR program. (0.6.0 to
-  0.7.7 made it follow and set the SDR program's drive instead.) A new
+  0.7.7 made it follow and set the SDR program's drive instead.) With TCI
+  the slider also uses **MSHV's 0 to 100 scale and curve**, so the same
+  number gives the same level as MSHV (100 = 0 dB, 90 = -6.4, 80 = -9.4,
+  50 = -16.6 dB; the tooltip shows the number and the dB). With a sound
+  card it keeps the stock 0 to 450 scale (-45 to 0 dB). Switching TCI on or
+  off keeps the level in dB, the per-band memories included. A new
   **RX** slider beside it raises or lowers the received audio going to the
   decoder and the level meter (-20 to +20 dB, 0 = as received), for any
   radio, TCI included.
