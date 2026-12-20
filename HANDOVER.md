@@ -426,6 +426,13 @@ his decode. Built; not tried in the app (needs a fading DX).
   buffer start late, so every DT of that period reads early. Open: does stock
   JTDX 2.2.160 lose audio on his PC too (its ALL.TXT, same days)? Not a JTDX-VU
   code change unless JTDX-VU turns out to load his PC more than stock.
+  **Second file (to 19-12 17:52, he ran v0.7.7 16:40-16:59, then rc3 again):
+  v0.7.7 shows it too.** v0.7.7 bad periods 16:50:00, 16:54:00, 16:58:00 with
+  "Lost audio blocks" 49 (16:50:01) and 47 (16:58:01) in mid-run, plus 3-13
+  blocks in other periods. rc3 after restart: 17:45:45-17:46:30 four bad
+  periods (-1.2/-1.3). (43-45 lost blocks at each program start is normal.)
+  His Device Manager: Realtek HD Audio, Intel display audio, "USB Audio CODEC"
+  (the radio's own codec). Same fault in both versions = his PC/USB audio.
 
 ### 2026-12-19 — v0.7.8-rc3 pre-release
 
