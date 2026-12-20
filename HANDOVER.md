@@ -433,6 +433,17 @@ his decode. Built; not tried in the app (needs a fading DX).
   periods (-1.2/-1.3). (43-45 lost blocks at each program start is normal.)
   His Device Manager: Realtek HD Audio, Intel display audio, "USB Audio CODEC"
   (the radio's own codec). Same fault in both versions = his PC/USB audio.
+  **Correction 20-12-2026: it is his PC clock being stepped, not lost audio.**
+  Marco: after switching the PC on, the first periods had bad DT; after a
+  time sync (BktTimeSync, syncs every 2 min, showed 0.0047 s afterwards) DT
+  was good. The log fits clock steps: the 16:50:01 / 16:58:01 "Lost audio
+  blocks" 49/47 come ~1 s after a period boundary = the clock stepped back
+  ~1.3 s and crossed the boundary again; that period then reads DT -1.x (clock
+  slow); the next correction steps it forward and the period ends short
+  ("Lost audio blocks" 3-5, = the DT offset: 15:57:45 4 blocks/-1.3,
+  17:46:30 5 blocks/-1.4). Runs last at most ~2 min (his sync interval).
+  Something steps his clock back between BktTimeSync's syncs, most likely
+  Windows' own time sync running as well. Advice: one time program only.
 
 ### 2026-12-19 — v0.7.8-rc3 pre-release
 
