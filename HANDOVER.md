@@ -463,6 +463,10 @@ his decode. Built; not tried in the app (needs a fading DX).
   17:46:30 5 blocks/-1.4). Runs last at most ~2 min (his sync interval).
   Something steps his clock back between BktTimeSync's syncs, most likely
   Windows' own time sync running as well. Advice: one time program only.
+  21-12-2026: Marco syncs by hand in Windows before BktTimeSync starts, so
+  Windows' automatic time is probably still on. Mailed: switch it off, and
+  send Event Viewer > System, event ID 1 (Kernel-General) around 17:50,
+  17:58 and 18:45 Italian time on 19-12 (shows who set the clock). Waiting.
 
 ### 2026-12-19 — v0.7.8-rc3 pre-release
 
