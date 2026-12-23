@@ -320,6 +320,30 @@ Last updated: 2026-12-19
 
 ## What changed
 
+### 2026-12-23 — On hold: separate TCI receive / transmit audio (VU24DX's QO-100)
+
+Manoj asked why TCI receive and transmit audio can't be chosen apart: needed
+for QO-100 setups with separate chains (VU24DX: RX on an RTL-SDR through a
+sound-card input, TX on a Flex into an upconverter and amp). **On hold**
+(Manoj, 23-12-2026: "i cant test this"). No code changed. Notes for later:
+- Today one switch, Preferences > Audio > "Use TCI / VITA-49 Audio" (`TCIAudio`,
+  `tci__audio` bit in poll_interval). When on, `loadAudioDevices` offers only
+  "TCI audio" for both Input and Output, and MainWindow's `m_tci` switches
+  receive and transmit together (~40 uses).
+- Plan: tick boxes Receive / Transmit under the switch; MainWindow `m_tciRx`
+  (monitor/resume input, blocksize, `m_tciNoAudio`, local detector period) and
+  `m_tciTx` (transmit(), startTx2/stopTx/stopTx2 timing, tune, trfrequency,
+  XIT rounding, TX slider scale, outAttenuationChanged); `m_tci` = either, for
+  `transceiver_period`. Device list per direction.
+- TCITransceiver: audio_start for either; RxAudioStream written only with
+  receive on (startup `do_audio(true)` would otherwise feed the TCI decoder
+  buffer alongside the sound card); no-audio watchdog receive only; answer
+  TxChrono only with transmit on. Free poll_interval bits above 0x400000.
+- FlexTransceiver (VITA-49) uses the same flag: dax_rx / dax_tx stream
+  creation, relay lookup, station-stream borrowing, watchdog, status line; a
+  split there is more work. Not known yet whether VU24DX uses TCI or VITA-49.
+- PTT stays with the rig (Flex), frequency too; JTDX-VU does not tune the RTL.
+
 ### 2026-12-20 — TCI TX slider on MSHV's 0-100 scale (for the next rc)
 
 Manoj: TX slider "like MSHV". Checked MSHV's source first: its TCI audio is
