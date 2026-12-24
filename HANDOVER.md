@@ -1,6 +1,6 @@
 # HANDOVER — JTDX-VU
 
-Last updated: 2026-12-19
+Last updated: 2026-12-24
 
 ## Current state
 
@@ -319,6 +319,36 @@ Last updated: 2026-12-19
   `spctl -a -vv -t exec` → "Notarized Developer ID".
 
 ## What changed
+
+### 2026-12-24 — TCI TX level checked on air: same as MSHV; no code change
+
+Manoj: "ALC goes up when I increase the level, unlike MSHV". Checked on 40 m
+through AetherSDR (Flex-6600, TCI on 127.0.0.1:50001) with the 0.7.8-rc2-priv
+MSHV-scale slider. No code change.
+- **Where to measure:** AetherSDR logs every TCI transmission as `TCI TX
+  summary reason=stop ... gain= peak= rms= clips= layout=` in
+  `~/Library/Preferences/AetherSDR/logs/aethersdr.log` (a symlink to the
+  current log). `peak`/`rms` are after AetherSDR's own TCI TX gain, i.e. what
+  the radio gets. The same file names each client (`process="jtdx"` /
+  `process="MSHV"`). The live TCI TX gain is the `gain=` field. `TciTxGain` in
+  the saved settings can be stale (it said 1.00 while the live value was 0.65).
+- **Result, both at slider 100, AetherSDR gain 0.75:** MSHV peak 0.707 into
+  the radio (sends 0.94: full scale less its ~0.5 dB TX filter), JTDX-VU 0.749
+  (sends 1.00). Both clean tones (rms/peak about 0.68, clips=0, 48 kHz). Manoj
+  saw the same ALC with both. JTDX-VU is 0.5 dB hotter at the top. Could be
+  trimmed to match, but it was not asked for.
+- **AetherSDR's ALC gauge is not an overload flag.** It is the post-ALC level
+  in dBFS (MeterModel `swAlc`, the same value as the trailing `alc_dbfs` field
+  of TCI `tx_sensors`), so it rises with any level. At 06:20 barefoot: peak
+  0.127 (-18 dBFS) into the radio gave 2.8 W at RF Power 100 % with the gauge
+  at -18.8, close to no deflection. Keeping it at no deflection keeps the
+  output near zero. Set the level so the gauge sits just under 0 (out of the
+  red) and let RF Power set the output.
+- MSHV's only earlier TCI transmissions in AetherSDR's logs (19-12) were on
+  QO-100 (2400 MHz uplink, peak 0.063). That chain is not comparable with HF.
+- A read-only TCI listener that logs `tx_sensors` (mic dBFS, watts, SWR,
+  ALC) was used once from HUB_NVME scratch and then deleted. AetherSDR keeps
+  `tx_sensors_enable` per client, so a second client does not disturb JTDX-VU.
 
 ### 2026-12-23 — On hold: separate TCI receive / transmit audio (VU24DX's QO-100)
 
