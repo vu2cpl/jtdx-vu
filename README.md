@@ -306,7 +306,8 @@ or Pi 5 is recommended.
   If someone calls you later, while he waits, Enable Tx goes back on and
   AutoSeq answers the caller; the queue calls him when that QSO is over.
   He waits at most **AutoSeq > Faded-out DX wait** (1, 2, 3, 5 or 10
-  minutes, or No limit; default 2 minutes). Then he leaves the queue and
+  minutes, or No limit; default 2 minutes; the submenu sits under the
+  halt switch and is greyed out while the halt is off). Then he leaves the queue and
   the DX call is cleared: if his QSO answered your CQ, CQ goes out again
   (Enable Tx on); if you had replied to him, Tx stays off. If Tx is on for
   someone else by then, he only leaves the queue.

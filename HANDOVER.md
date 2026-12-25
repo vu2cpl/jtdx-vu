@@ -1,6 +1,6 @@
 # HANDOVER — JTDX-VU
 
-Last updated: 2026-12-24
+Last updated: 2026-12-25
 
 ## Current state
 
@@ -319,6 +319,23 @@ Last updated: 2026-12-24
   `spctl -a -vv -t exec` → "Notarized Developer ID".
 
 ## What changed
+
+### 2026-12-25 — AutoSeq menu regrouped; dependent items greyed out (for the next rc)
+
+Manoj: "if fade out is not active, why have the menu for wait period?"
+**Faded-out DX wait** sat after the Special Message line, away from the
+switch it belongs to. Now (`queueSetupUi`, `mainwindow.ui`):
+
+- the tail of AutoSeq is grouped with separators: Single shot QSO |
+  Halt and queue a faded-out DX + Faded-out DX wait | Auto queue, Log
+  auto-queued QSOs, Special Message | Auto RX frequency Filter | Auto CQ;
+- **Faded-out DX wait** is greyed out while **Halt and queue a faded-out
+  DX** is off, and **Log auto-queued QSOs without RR73 / 73** while
+  **Auto queue stations calling 4 times** is off (greyed, not hidden, so
+  nothing moves).
+
+Same change in jtdx-vu-private (where Hunt joins the auto-queue group).
+Builds clean on both trees. No behaviour change.
 
 ### 2026-12-24 — TCI TX level checked on air: same as MSHV; no code change
 

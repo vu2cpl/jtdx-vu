@@ -1372,8 +1372,8 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
   {
     // JTDX-VU (Manoj, 2026-12-10): AutoSeq menu switches for the auto queue,
     // its logging rule and the Special Message, after "Halt and queue a
-    // faded-out DX"
-    auto * before = ui->menuAutoSeq->actions ().value (ui->menuAutoSeq->actions ().indexOf (ui->actionFadeHaltQueue) + 1);
+    // faded-out DX" and its wait submenu, in a group of their own
+    auto * before = ui->menuAuto_RX_frequency_Filter->menuAction ();
     auto add = [this, before] (QString const& text, QString const& tip, QString const& key, bool def) {
       auto * a = new QAction {text, this};
       a->setCheckable (true);
@@ -1393,11 +1393,15 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
                             tr ("An auto-queued station's QSO is logged and Tx goes back to CQ when your RR73\n"
                                 "gets no reply, or your R-report gets no RR73, in his next period."),
                             "JTDXVU/AutoQueueLog", true);
+    // only used by the auto queue: greyed out while it is off
+    m_autoQLogAction->setEnabled (m_autoQAction->isChecked ());
+    connect (m_autoQAction, &QAction::toggled, m_autoQLogAction, &QAction::setEnabled);
     m_specialMsgAction = add (tr ("Special Message: RR73 and the next caller's report in one (CQ run)"),
                               tr ("As MSHV's SM: instead of plain RR73, send \"DX RR73; NEXT <MYCALL> -06\" when\n"
                                   "another station called you in the same decode. FT8 and FT4, standard calls only.\n"
                                   "Not with Single Shot QSO: one QSO, then Tx stops."),
                               "JTDXVU/SpecialMsg", true);
+    ui->menuAutoSeq->insertSeparator (before);   // then Auto RX frequency Filter
   }
   {
     // JTDX-VU (Manoj, 15-12-2026): DXpedition menu > the Fox is a SuperFox.
@@ -4150,7 +4154,12 @@ void MainWindow::queueSetupUi ()
           for (auto & d : m_fadeDeadline) d = QDateTime::currentMSecsSinceEpoch () + qint64 (min) * 60000;
         });
     }
-    ui->menuAutoSeq->insertMenu (ui->menuAuto_RX_frequency_Filter->menuAction (), menu);
+    // directly under "Halt and queue a faded-out DX", greyed out while that is off
+    // (Manoj, 25-12-2026: no wait period without the halt)
+    auto * afterHalt = ui->menuAutoSeq->actions ().value (ui->menuAutoSeq->actions ().indexOf (ui->actionFadeHaltQueue) + 1);
+    ui->menuAutoSeq->insertMenu (afterHalt, menu);
+    menu->menuAction ()->setEnabled (ui->actionFadeHaltQueue->isChecked ());
+    connect (ui->actionFadeHaltQueue, &QAction::toggled, menu->menuAction (), &QAction::setEnabled);
     m_fadeTimeoutTimer.setInterval (5000);
     connect (&m_fadeTimeoutTimer, &QTimer::timeout, this, &MainWindow::fadeTimeout);
   }
