@@ -167,6 +167,7 @@ void DisplayText::contextMenuEvent (QContextMenuEvent * e)
   if (queue_ && meta && !meta->call.isEmpty ())
     {
       QString const call = meta->call;
+      menu->setToolTipsVisible (true);
       bool const in = queue_->contains (call);
       auto * first = menu->actions ().value (0);
       auto * act = new QAction {in ? tr ("Remove %1 from queue").arg (call) : tr ("Call %1 now").arg (call), menu.data ()};
@@ -174,14 +175,16 @@ void DisplayText::contextMenuEvent (QContextMenuEvent * e)
       menu->insertAction (first, act);
       if (!in)
         {
-          auto * wa = new QAction {tr ("Queue %1 (call when free: CQ, RRR, RR73, 73)").arg (call), menu.data ()};
+          auto * wa = new QAction {tr ("Queue %1").arg (call), menu.data ()};
+          wa->setToolTip (tr ("Call him when he is free: after his CQ, RRR, RR73 or 73."));
           connect (wa, &QAction::triggered, this, [this, call] {emit queueWaitRequested (call);});
           menu->insertAction (first, wa);
         }
       if (ignored_)
         {
           bool const ign = ignored_->contains (call);
-          auto * ia = new QAction {ign ? tr ("Stop ignoring %1").arg (call) : tr ("Ignore %1 (never answer)").arg (call), menu.data ()};
+          auto * ia = new QAction {ign ? tr ("Stop ignoring %1").arg (call) : tr ("Ignore %1").arg (call), menu.data ()};
+          if (!ign) ia->setToolTip (tr ("Never answer him."));
           connect (ia, &QAction::triggered, this, [this, call] {emit ignoreToggled (call);});
           menu->insertAction (first, ia);
         }

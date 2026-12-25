@@ -274,7 +274,7 @@ or Pi 5 is recommended.
   asked for by KK4CDK; for a station whose Tx stopped after your report,
   by the fade halt or by Halt and queue, while he is still queued).
   To queue a station that way without calling him first, right-click
-  his decode > **Queue CALL (call when free: CQ, RRR, RR73, 73)** (since
+  his decode > **Queue CALL** (called when he is free: after his CQ, RRR, RR73 or 73) (since
   v0.7.6; before 0.7.7 the item read "wait for his CQ", though it always
   took his RR73/73 too). Since 0.7.8, if a station called this way
   answers someone else instead of you, Tx stops and he goes back on the
@@ -346,7 +346,7 @@ or Pi 5 is recommended.
   frequency). Right-click his decode > Call CALL now does not wait: it
   calls him as soon as he is decoded; Queue CALL (call when free) does.
 - **Ignore a station** (since v0.7.6). Right-click a decode >
-  **Ignore CALL (never answer)**: AutoSeq never answers or calls it, for
+  **Ignore CALL**: AutoSeq never answers or calls it, for
   a caller who keeps calling after the QSO is logged. Ignoring the station
   being worked halts Tx and clears the DX call. The list shows under the
   queue, is kept per profile, and right-click there (or the decode again)
@@ -367,7 +367,7 @@ or Pi 5 is recommended.
   the button to have keyboard focus first.
 - **SuperFox receive** (after 0.7.7, Hound mode). For a DXpedition that runs
   WSJT-X **SuperFox**: right-click the **Hound** button (it then reads
-  **SuperFox**), or DXpedition menu > *SuperFox: decode the Fox's wide signal*.
+  **SuperFox**), or DXpedition menu > *SuperFox*.
   The Fox's 1.5 kHz wide signal (from 750 Hz, in the 00 and 30 s periods) is
   decoded and shown as normal Fox messages, and you answer as a normal Hound.
   The Fox's digital signature is not checked. The decoder is WSJT-X's
@@ -627,14 +627,14 @@ or Pi 5 is recommended.
   off but something can switch it on by itself - **Auto CQ**, or a station
   in the AutoSeq queue - the button gets an orange border. Its tooltip
   lists the reasons. Needs AutoSeq.
-- **AutoSeq > Auto queue stations calling 4 times (CQ run)** (since 0.7.7,
-  on by default). While you call CQ, a station that calls you 4 times
+- **AutoSeq > Auto queue** (since 0.7.7, on by default; the label was
+  "Auto queue stations calling 4 times (CQ run)" until 25-12-2026). While you call CQ, a station that calls you 4 times
   without an answer is queued. After a decode in which nobody else called,
   JTDX-VU calls him with his report. He gets one try: with no answer after
   2 of your Tx, CQ starts again. He stays queued for 10 minutes at most.
   Not when you answered someone else's CQ.
-- **AutoSeq > Log auto-queued QSOs without RR73 / 73** (since 0.7.7, on by
-  default). An auto-queued station's QSO is logged, and Tx goes back to CQ,
+- **AutoSeq > Log auto-queued QSOs** (since 0.7.7, on by default; greyed
+  out while Auto queue is off). Logged without RR73 / 73: an auto-queued station's QSO is logged, and Tx goes back to CQ,
   when your RR73 gets no reply, or your R-report gets no RR73, in his next
   period.
 - **AutoSeq > Special Message** (since 0.7.7, on by default; FT8 and FT4,

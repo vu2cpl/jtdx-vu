@@ -1319,7 +1319,7 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
   {
     // JTDX-VU Non-stop toggle: AutoSeq menu + the "Auto CQ" button
     m_nonstop = m_settings->value ("JTDXVU/NonStop", false).toBool ();
-    auto action = new QAction {tr ("Auto CQ (Tx watchdog = Auto CQ time limit, 5 min)"), this};
+    auto action = new QAction {tr ("Auto CQ"), this};
     action->setCheckable (true);
     action->setChecked (m_nonstop);
     action->setToolTip (tr ("Auto CQ: after each logged QSO go straight back to CQ / the next caller "
@@ -1370,6 +1370,7 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
     updateCnsButton ();
   }
   {
+    ui->menuAutoSeq->setToolTipsVisible (true);   // short labels, the details are in tooltips (Manoj 25-12-2026)
     // JTDX-VU (Manoj, 2026-12-10): AutoSeq menu switches for the auto queue,
     // its logging rule and the Special Message, after "Faded-out DX
     // wait", in a group of their own
@@ -1383,21 +1384,21 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
       ui->menuAutoSeq->insertAction (before, a);
       return a;
     };
-    m_autoQAction = add (tr ("Auto queue stations calling 4 times (CQ run)"),
-                         tr ("While you call CQ, a station that calls you 4 times without an answer is queued.\n"
+    m_autoQAction = add (tr ("Auto queue"),
+                         tr ("CQ run: a station that calls you 4 times without an answer is queued.\n"
                              "After a decode in which nobody called, he is called with his report (1 try:\n"
                              "dropped after 2 of your Tx with no answer). Queued for 10 minutes at most.\n"
                              "Not when you answered someone else's CQ."),
                          "JTDXVU/AutoQueue", true);
-    m_autoQLogAction = add (tr ("Log auto-queued QSOs without RR73 / 73"),
-                            tr ("An auto-queued station's QSO is logged and Tx goes back to CQ when your RR73\n"
+    m_autoQLogAction = add (tr ("Log auto-queued QSOs"),
+                            tr ("Logged without RR73 / 73: an auto-queued station's QSO is logged and Tx goes back to CQ when your RR73\n"
                                 "gets no reply, or your R-report gets no RR73, in his next period."),
                             "JTDXVU/AutoQueueLog", true);
     // only used by the auto queue: greyed out while it is off
     m_autoQLogAction->setEnabled (m_autoQAction->isChecked ());
     connect (m_autoQAction, &QAction::toggled, m_autoQLogAction, &QAction::setEnabled);
-    m_specialMsgAction = add (tr ("Special Message: RR73 and the next caller's report in one (CQ run)"),
-                              tr ("As MSHV's SM: instead of plain RR73, send \"DX RR73; NEXT <MYCALL> -06\" when\n"
+    m_specialMsgAction = add (tr ("Special Message"),
+                              tr ("CQ run, as MSHV's SM: instead of plain RR73, send \"DX RR73; NEXT <MYCALL> -06\" when\n"
                                   "another station called you in the same decode. FT8 and FT4, standard calls only.\n"
                                   "Not with Single Shot QSO: one QSO, then Tx stops."),
                               "JTDXVU/SpecialMsg", true);
@@ -1407,7 +1408,7 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
     // JTDX-VU (Manoj, 15-12-2026): DXpedition menu > the Fox is a SuperFox.
     // Receive only: his wide signal is decoded into ordinary Fox messages,
     // and we answer as a normal Hound.
-    m_superFoxAction = new QAction {tr ("SuperFox: decode the Fox's wide signal (Hound mode)"), this};
+    m_superFoxAction = new QAction {tr ("SuperFox"), this};
     m_superFoxAction->setCheckable (true);
     m_superFoxAction->setToolTip (tr ("For a DXpedition that runs WSJT-X SuperFox. With Hound mode on, the Fox's\n"
                                       "signal (1.5 kHz wide, from 750 Hz, in the 00 and 30 s periods) is decoded\n"
@@ -4145,7 +4146,7 @@ void MainWindow::queueSetupUi ()
     menu->setToolTipsVisible (true);
     auto * group = new QActionGroup (menu);
     bool const haltOn = ui->actionFadeHaltQueue->isChecked ();
-    auto * off = menu->addAction (tr ("Off: keep calling him (as stock JTDX)"));
+    auto * off = menu->addAction (tr ("Off"));
     off->setCheckable (true);
     off->setChecked (!haltOn);
     off->setToolTip (tr ("A DX who is not decoded for 2 of your Rx periods in a row is called on, as stock JTDX does."));

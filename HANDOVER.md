@@ -320,13 +320,33 @@ Last updated: 2026-12-25
 
 ## What changed
 
+### 2026-12-25 — JTDX-VU menu labels short, details in tooltips (for the next rc)
+
+Manoj: "why do u need this narration? ... it should be a tool tip", "do the
+same for all menus". Only items JTDX-VU added; stock JTDX labels unchanged.
+
+| Was | Now |
+|---|---|
+| Auto CQ (Tx watchdog = Auto CQ time limit, 5 min) | Auto CQ |
+| Auto queue stations calling 4 times (CQ run) | Auto queue |
+| Log auto-queued QSOs without RR73 / 73 | Log auto-queued QSOs |
+| Special Message: RR73 and the next caller's report in one (CQ run) | Special Message |
+| SuperFox: decode the Fox's wide signal (Hound mode) | SuperFox |
+| Off: keep calling him (as stock JTDX) | Off |
+| decode right-click: Queue CALL (call when free: CQ, RRR, RR73, 73) | Queue CALL |
+| decode right-click: Ignore CALL (never answer) | Ignore CALL |
+
+The dropped words went into each tooltip. `menuAutoSeq` and the decode
+right-click menu now show tooltips (`setToolTipsVisible`); before, the
+AutoSeq tooltips were never shown. Private: Hunt new DXCC / band / mode
+(call after 2 decodes) -> Hunt mode.
+
 ### 2026-12-25 — AutoSeq: one "Faded-out DX wait" item with Off; menu grouped (for the next rc)
 
 Manoj: "if fade out is not active, why have the menu for wait period?" and
 "faded out dx wait itself should be selectable? why need 2 items?"
 **Halt and queue a faded-out DX** (switch) and **Faded-out DX wait**
-(submenu) are now one submenu, **AutoSeq > Faded-out DX wait**: **Off: keep
-calling him (as stock JTDX)** | 1, 2, 3, 5, 10 minutes, No limit. Off unticks
+(submenu) are now one submenu, **AutoSeq > Faded-out DX wait**: **Off** (tooltip: keeps calling him, as stock JTDX) | 1, 2, 3, 5, 10 minutes, No limit. Off unticks
 `actionFadeHaltQueue`, which stays in the .ui but is no longer in any menu,
 so the `FadeHaltQueue` / `FadeWaitMinutes` ini keys and all code using them
 are unchanged; old settings show as Off or as the saved minutes.
