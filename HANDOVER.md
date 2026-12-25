@@ -329,7 +329,16 @@ slider on MSHV's scale / RX slider per band of 19-20-12. Notes in
 `docs/release-notes/v0.7.8.md`. Private counterpart 0.7.8-rc4-priv (local
 build, installed; private never released). Menu check of all menus: the
 rest is stock JTDX (Misc's "Show tooltips in main window" / "Color Tx
-message buttons" would fit View, left as stock).
+message buttons" would fit View; moved there right after the tag at
+Manoj's word, so they are in the next rc, not rc4).
+
+### 2026-12-25 — Show tooltips / Color Tx message buttons: Misc -> View (for the next rc)
+
+Manoj: "move the tooltip and colour items from Misc to View". Stock JTDX
+items, moved by Manoj's choice: View now ends Colour off-time DT, Color Tx
+message buttons, Show tooltips in main window, Wanted filters (code adds
+them after the window openers; removed from Misc in the .ui). Settings
+unchanged. Same in jtdx-vu-private (installed as rc4-priv rebuild 07:47).
 
 ### 2026-12-25 — JTDX-VU menu labels short, details in tooltips (for the next rc)
 

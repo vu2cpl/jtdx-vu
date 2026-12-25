@@ -4808,8 +4808,6 @@ list. The list can be maintained in Settings (F2).</string>
     <addaction name="menuAccept_UDP_Reply_messages"/>
     <addaction name="actionDisableTx73"/>
     <addaction name="separator"/>
-    <addaction name="actionShow_tooltips_main_window"/>
-    <addaction name="actionColor_Tx_message_buttons"/>
     <addaction name="actionCallsign_to_clipboard"/>
     <addaction name="separator"/>
     <addaction name="actionCrossband_160m_JA"/>

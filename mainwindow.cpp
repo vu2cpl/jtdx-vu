@@ -1286,6 +1286,9 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
     // (Manoj 25-12-2026: Colour off-time DT sat among the windows)
     ui->menuView->addSeparator ();
     ui->menuView->addAction (m_dtColourAction);
+    // stock JTDX display options, moved here from Misc (Manoj 25-12-2026)
+    ui->menuView->addAction (ui->actionColor_Tx_message_buttons);
+    ui->menuView->addAction (ui->actionShow_tooltips_main_window);
     auto * menu = ui->menuView->addMenu (tr ("Wanted filters"));
     QStringList const names {tr ("Callsign"), tr ("Prefix"), tr ("Grid"), tr ("Country")};
     for (int i = 0; i < names.size (); ++i)
