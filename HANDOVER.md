@@ -320,6 +320,27 @@ Last updated: 2026-12-25
 
 ## What changed
 
+### 2026-12-25 — Qt 6 port on branch `qt6-port` (not merged, not released)
+
+Homebrew disables `qt@5` on 19-05-2027, so the port to Qt 6 has started on
+the local branch `qt6-port`. Plan and progress: `docs/QT6-PLAN.md` (section 7).
+Manoj decided: the official Qt via aqtinstall, not Homebrew's Qt 6; Apple
+Silicon builds use Qt 6.12, Intel builds Qt 6.8 LTS so the Intel zip still
+runs on macOS 12 Monterey.
+
+- One tree builds with Qt 5.15 (still the default) or Qt 6 (`-DJTDXVU_QT_MAJOR=6`).
+- Settings stay readable both ways (checked on all 7 shack profiles with
+  `tools/settings_compat_test.cpp`).
+- `macos-bundle.sh` takes the Qt from the build's CMake cache, `BUILD_DIR=`
+  picks another build folder, and it writes `LSMinimumSystemVersion` from the
+  highest minimum inside the bundle (`MIN_MACOS=` makes that a hard check).
+- Intel at macOS 12: `tools/macos-deps.sh` builds libusb, fftw and Hamlib for
+  an older macOS; `-DJTDXVU_STATIC_FORTRAN_RUNTIME=ON` links the gfortran
+  runtime statically (Homebrew's is built for the runner's macOS).
+- CI on the branch: `macos.yml` installs Qt with aqtinstall (cached);
+  `windows.yml` uses MSYS2's qt6 packages; the .deb/.rpm dependencies follow
+  the Qt version. Not run on GitHub yet (the branch is not pushed).
+
 ### 2026-12-25 — v0.7.8-rc5 pre-release
 
 Manoj: "make rc5 with this too". rc4 + Show tooltips in main window / Color

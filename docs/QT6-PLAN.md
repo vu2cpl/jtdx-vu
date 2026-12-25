@@ -428,8 +428,8 @@ stays unpatched. Use it only as the insurance in step 1, not as the plan.
 - Pi: stay on Bookworm (Qt 6.4 minimum) or move meridianpi5 to Trixie (Qt 6.8).
 - ~~Homebrew Qt 6 or the official Qt~~ Decided 25-12-2026: the official Qt
   through aqtinstall.
-- Intel: ship the Qt 6.8 LTS build for older Macs (macOS 12+), or require
-  macOS 14.4 with Qt 6.12 for everyone (section 7.3).
+- ~~Intel Qt version~~ Decided 25-12-2026: Qt 6.8 LTS for Intel (macOS 12+),
+  Qt 6.12 for Apple Silicon.
 - The OK to install BlackHole for the loopback tests.
 
 ## 7. Progress on branch `qt6-port` (25-12-2026)
@@ -480,13 +480,34 @@ later: free orphans at start-up, or shrink `dec_data`.
   libusb and the gfortran runtime for the macOS it runs on (here macOS 26).
   The Intel CI job must build them with `MACOSX_DEPLOYMENT_TARGET=12.0`
   (or from source in the job) for the Qt 6.8 zip to start on macOS 12.
-- Suggested: Apple Silicon zip with Qt 6.12, Intel zip with Qt 6.8 LTS and
-  a macOS 12 minimum. Manoj decides.
+- **Decided (Manoj, 25-12-2026): Apple Silicon zip with Qt 6.12, Intel zip
+  with Qt 6.8 LTS and a macOS 12 minimum.** Done on the branch:
+  - `tools/macos-deps.sh` builds libusb 1.0.30, fftw 3.3.11 (single, threads,
+    with its Fortran wrappers) and Hamlib 4.7.2 for a given
+    `MACOSX_DEPLOYMENT_TARGET` and checks every result against it.
+  - `-DJTDXVU_STATIC_FORTRAN_RUNTIME=ON` links libgfortran, libquadmath and
+    libgomp statically, so no Homebrew gcc dylib is bundled. The linker warns
+    that those archives were built for a newer macOS; they are plain C
+    runtime code, but a run on a real macOS 12 Intel Mac must confirm it.
+  - Qt 6.8 links the AGL framework, which macOS 26 SDKs lack; CMake drops it
+    when the SDK has none.
+  - `macos-bundle.sh` writes `LSMinimumSystemVersion` from the highest
+    minimum in the bundle; `MIN_MACOS=12.0` fails the bundle (and lists the
+    files) if anything needs more.
+  - Rehearsed here on arm64 (Qt 6.8.3, macOS 12 target): the bundle reports
+    minimum macOS 12.0 and passes the fake-TCI run (4 decodes, TX keyed).
 
 ### 7.4 Still to do
 
-1. CI: `macos.yml` with aqtinstall (arm64 Qt 6.12; Intel Qt 6.8 LTS with a
-   macOS 12 target); `windows.yml` Qt 6 packages; Pi/CPack Qt 6 packages.
+1. ~~CI~~ Written 25-12-2026, not yet run on GitHub (the branch is local):
+   `macos.yml` installs Qt with aqtinstall 3.3.0 (cached): arm64 Qt 6.12.1,
+   Intel Qt 6.8.3 with `tools/macos-deps.sh` (cached) and the static
+   gfortran runtime. Homebrew now installs only gcc, boost (and hamlib, fftw,
+   libusb on arm64), so the Intel job no longer compiles qt@5.
+   `windows.yml` uses MSYS2's `qt6-*` packages and checks that a `tls/` backend
+   is deployed. The .deb depends on `libqt6multimedia6` and `qt6-qpa-plugins`
+   with Qt 6 (names checked on meridianpi5, Bookworm, Qt 6.4.2).
+   First run: push the branch and start both workflows by hand (Manoj's OK).
 2. Private tree: `rxhub-jt9d` links QtCore with a fixed `Versions/5` path;
    Qt 6 frameworks use `Versions/A`. Not committed there yet.
 3. On-air tests from section 5: real soundcard RX/TX, Flex, Hamlib rigs,

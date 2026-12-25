@@ -778,6 +778,9 @@ or Pi 5 is recommended.
   runtime, `Darwin/JTDX-VU.entitlements`), notarizes and staples them, and
   rewrites the zip and its `.sha256` in place for
   `gh release upload <tag> JTDX-VU-*-macos-*.zip* --clobber`.
+- **Raspberry Pi / Debian 12, Qt 6 (branch `qt6-port`):**
+  `sudo apt install qt6-base-dev qt6-multimedia-dev qt6-serialport-dev qt6-websockets-dev qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools libhamlib-dev libhamlib-utils libfftw3-dev gfortran cmake`,
+  then the same `cmake` line with `-DJTDXVU_QT_MAJOR=6` (Bookworm has Qt 6.4.2).
 - **Raspberry Pi / Debian 12:**
   `sudo apt install qtbase5-dev qtmultimedia5-dev libqt5websockets5-dev libqt5serialport5-dev libhamlib-dev libhamlib-utils libfftw3-dev gfortran qttools5-dev-tools qttools5-dev libqt5svg5-dev cmake`,
   then
@@ -799,6 +802,30 @@ cd .. && ./macos-bundle.sh      # -> build/bundle/JTDX-VU.app
 
 Install with `ditto build/bundle/JTDX-VU.app /Applications/JTDX-VU.app`
 after quitting the running copy.
+
+**Qt 6 (branch `qt6-port`, in progress).** The same tree builds with the
+official Qt 6 from [aqtinstall](https://github.com/miurahr/aqtinstall)
+(Homebrew's `qt@5` is disabled on 19-05-2027). Leave `qt@5` out of the
+`brew install` line, then:
+
+```bash
+python3 -m venv ~/aqt && ~/aqt/bin/pip install aqtinstall
+~/aqt/bin/aqt install-qt mac desktop 6.12.1 clang_64 -m qtmultimedia qtserialport qtwebsockets -O ~/Qt
+cmake -S . -B build6 -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+  -DJTDXVU_QT_MAJOR=6 -DCMAKE_PREFIX_PATH="$HOME/Qt/6.12.1/macos;/opt/homebrew" \
+  -DCMAKE_Fortran_COMPILER=/opt/homebrew/bin/gfortran \
+  -DWSJT_GENERATE_DOCS=OFF -DWSJT_SKIP_MANPAGES=ON -DCMAKE_INSTALL_PREFIX=$PWD/build6/dist
+cmake --build build6 -j12
+BUILD_DIR=$PWD/build6 ./macos-bundle.sh   # -> build6/bundle/JTDX-VU.app
+```
+
+For an Intel Mac build that runs on macOS 12, use Qt 6.8.3 and build the
+libraries first:
+`MACOSX_DEPLOYMENT_TARGET=12.0 tools/macos-deps.sh ~/deps`, then add
+`~/deps` to the front of `CMAKE_PREFIX_PATH`, plus
+`-DCMAKE_OSX_DEPLOYMENT_TARGET=12.0 -DJTDXVU_STATIC_FORTRAN_RUNTIME=ON`,
+and bundle with `MIN_MACOS=12.0`. CI does exactly this
+(`.github/workflows/macos.yml`).
 
 **Shared-memory limit (one-time).** The decoder needs a SysV
 shared-memory segment. Without it, JTDX-VU fails with "Unable to create

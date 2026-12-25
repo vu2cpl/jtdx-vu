@@ -1,4 +1,4 @@
-# JTDX-VU Windows x64 build (MSYS2 / MinGW-w64, Qt 5).
+# JTDX-VU Windows x64 build (MSYS2 UCRT64, Qt 6).
 # Runs on demand or on a v* tag; on a tag the zip is attached to that
 # tag's GitHub release (created if missing).
 name: windows
@@ -54,14 +54,14 @@ jobs:
             mingw-w64-ucrt-x86_64-gcc-fortran
             mingw-w64-ucrt-x86_64-cmake
             mingw-w64-ucrt-x86_64-ninja
-            mingw-w64-ucrt-x86_64-qt5-base
-            mingw-w64-ucrt-x86_64-qt5-multimedia
-            mingw-w64-ucrt-x86_64-qt5-serialport
-            mingw-w64-ucrt-x86_64-qt5-websockets
-            mingw-w64-ucrt-x86_64-qt5-tools
-            mingw-w64-ucrt-x86_64-qt5-svg
-            mingw-w64-ucrt-x86_64-qt5-activeqt
-            mingw-w64-ucrt-x86_64-qt5-translations
+            mingw-w64-ucrt-x86_64-qt6-base
+            mingw-w64-ucrt-x86_64-qt6-multimedia
+            mingw-w64-ucrt-x86_64-qt6-serialport
+            mingw-w64-ucrt-x86_64-qt6-websockets
+            mingw-w64-ucrt-x86_64-qt6-tools
+            mingw-w64-ucrt-x86_64-qt6-svg
+            mingw-w64-ucrt-x86_64-qt6-activeqt
+            mingw-w64-ucrt-x86_64-qt6-translations
             mingw-w64-ucrt-x86_64-fftw
             mingw-w64-ucrt-x86_64-boost
             mingw-w64-ucrt-x86_64-openssl
@@ -85,15 +85,16 @@ jobs:
 
       - name: Configure
         run: |
-          # MSYS2's qt5-activeqt does not put dumpcpp on PATH
-          DUMPCPP="$(command -v dumpcpp || find /ucrt64 -iname 'dumpcpp*.exe' | head -1)"
-          echo "dumpcpp: ${DUMPCPP:-MISSING}"; pacman -Ql mingw-w64-ucrt-x86_64-qt5-activeqt | grep -i '\.exe$' || true
+          # MSYS2's qt6-activeqt does not put dumpcpp on PATH
+          DUMPCPP="$(command -v dumpcpp-qt6 || command -v dumpcpp6 || find /ucrt64 -iname 'dumpcpp*.exe' | head -1)"
+          echo "dumpcpp: ${DUMPCPP:-MISSING}"; pacman -Ql mingw-w64-ucrt-x86_64-qt6-activeqt | grep -i '\.exe$' || true
           test -n "$DUMPCPP"
           OMNIRIG="$(cygpath -m 'C:/Program Files (x86)/Afreet/OmniRig/OmniRig.exe')"
           ls -la "$OMNIRIG"
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
             -DDUMPCPP="$DUMPCPP" -DOMNIRIG_TYPELIB="$OMNIRIG" \
             -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+            -DJTDXVU_QT_MAJOR=6 \
             -DWSJT_GENERATE_DOCS=OFF -DWSJT_SKIP_MANPAGES=ON \
             -DCMAKE_INSTALL_PREFIX="$PWD/stage"
 
@@ -109,8 +110,9 @@ jobs:
           VER=$(sed -n 's/^set (JTDXVU_VERSION \(.*\))/\1/p' Versions.cmake)
           echo "VER=$VER" >> $GITHUB_ENV
           # CMake's fixup_bundle already copies DLLs + platform plugin; add
-          # the rest of the Qt plugins (MSYS2 names the tool windeployqt-qt5)
-          WDQ="$(command -v windeployqt-qt5 || command -v windeployqt || true)"
+          # the rest of the Qt plugins (multimedia/, tls/, styles/ ...)
+          WDQ="$(command -v windeployqt6 || command -v windeployqt-qt6 || find /ucrt64 -iname 'windeployqt*.exe' | head -1 || true)"
+          echo "windeployqt: ${WDQ:-MISSING}"
           # MSYS2's Qt has no ANGLE (libGLESv2.dll) - skip it, and don't let a
           # windeployqt complaint fail the build: fixup_bundle already verified
           if [ -n "$WDQ" ]; then "$WDQ" --release --no-compiler-runtime --no-angle --no-opengl-sw --dir stage/bin stage/bin/jtdx.exe || echo "windeployqt rc=$? (continuing)"; fi
@@ -126,9 +128,12 @@ jobs:
             done
           done
           ls stage/bin | wc -l
-          # Qt 5 does HTTPS (Club Log, Telegram) through OpenSSL, loaded at
-          # run time, so no dependency scan sees it: bundle it explicitly
-          echo "QtNetwork wants:"; strings /ucrt64/bin/Qt5Network.dll | grep -iE '^lib(ssl|crypto)[-_0-9a-z]*(\.dll)?$' | sort -u || true
+          # Qt 6 does HTTPS (Club Log, LoTW, update check) through its TLS
+          # plugin, which loads OpenSSL at run time, so no dependency scan sees
+          # it: bundle it explicitly, and check that a TLS backend is deployed
+          ls stage/bin/tls/
+          test -n "$(ls stage/bin/tls | grep -iE 'openssl|schannel')"
+          ls stage/bin/multimedia/
           for dll in /ucrt64/bin/libssl-*.dll /ucrt64/bin/libcrypto-*.dll; do
             [ -e "$dll" ] && cp "$dll" stage/bin/
           done

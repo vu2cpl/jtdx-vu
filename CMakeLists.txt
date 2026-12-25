@@ -25,6 +25,30 @@ endif (APPLE)
 project (jtdx C CXX Fortran)
 
 #
+# macOS: link the gfortran runtime (libgfortran, libquadmath, libgomp)
+# statically.  Homebrew's gcc builds those libraries for the macOS it runs
+# on, so bundling the dylibs would raise the bundle's minimum macOS to the
+# build machine's.  The Intel CI job uses this with
+# CMAKE_OSX_DEPLOYMENT_TARGET=12.0 (Qt 6.8 LTS).
+#
+option (JTDXVU_STATIC_FORTRAN_RUNTIME "macOS: link the gfortran runtime statically" OFF)
+if (APPLE AND JTDXVU_STATIC_FORTRAN_RUNTIME)
+  foreach (_lib gfortran quadmath gomp)
+    execute_process (COMMAND ${CMAKE_Fortran_COMPILER} -print-file-name=lib${_lib}.a
+      OUTPUT_VARIABLE _a OUTPUT_STRIP_TRAILING_WHITESPACE)
+    if (NOT IS_ABSOLUTE "${_a}" OR NOT EXISTS "${_a}")
+      message (FATAL_ERROR "JTDXVU_STATIC_FORTRAN_RUNTIME: no lib${_lib}.a from ${CMAKE_Fortran_COMPILER}")
+    endif ()
+    set (JTDXVU_STATIC_${_lib} "${_a}")
+  endforeach ()
+  # the implicit libraries CMake adds when C++ links Fortran objects
+  list (TRANSFORM CMAKE_Fortran_IMPLICIT_LINK_LIBRARIES REPLACE "^gfortran$" "${JTDXVU_STATIC_gfortran}")
+  list (TRANSFORM CMAKE_Fortran_IMPLICIT_LINK_LIBRARIES REPLACE "^quadmath$" "${JTDXVU_STATIC_quadmath}")
+  list (REMOVE_ITEM CMAKE_Fortran_IMPLICIT_LINK_LIBRARIES gcc_s gcc_s.1 gcc_s.1.1)
+  message (STATUS "gfortran runtime linked statically: ${CMAKE_Fortran_IMPLICIT_LINK_LIBRARIES}")
+endif ()
+
+#
 # CMake policies
 #
 if (POLICY CMP0020)
@@ -760,7 +784,7 @@ set_property (SOURCE ${all_C_and_CXXSRCS} APPEND PROPERTY OBJECT_DEPENDS wsjtx_c
 
 if (WIN32)
   # generate the OmniRig COM interface source
-  find_program (DUMPCPP NAMES dumpcpp dumpcpp-qt5)  # JTDX-VU: MSYS2 names it dumpcpp-qt5
+  find_program (DUMPCPP NAMES dumpcpp dumpcpp-qt6 dumpcpp6 dumpcpp-qt5)  # JTDX-VU: MSYS2 adds a -qt5 / -qt6 suffix
   if (NOT DUMPCPP)
     message (FATAL_ERROR "dumpcpp tool not found")
   endif ()
@@ -866,6 +890,23 @@ endif ()
 
 # Widgets finds its own dependencies.
 find_package (Qt${QT_VERSION_MAJOR} COMPONENTS Widgets SerialPort Multimedia LinguistTools WebSockets Network REQUIRED)
+
+# Qt 6.8 links the AGL framework, which macOS 26 SDKs no longer have
+# ("ld: framework 'AGL' not found"); nothing here uses it
+if (APPLE AND TARGET WrapOpenGL::WrapOpenGL)
+  # look in the SDK, not the running system (which may still have it)
+  set (_sdk "${CMAKE_OSX_SYSROOT}")
+  if (NOT IS_DIRECTORY "${_sdk}")
+    execute_process (COMMAND xcrun --show-sdk-path OUTPUT_VARIABLE _sdk OUTPUT_STRIP_TRAILING_WHITESPACE)
+  endif ()
+  if (NOT EXISTS "${_sdk}/System/Library/Frameworks/AGL.framework")
+    get_target_property (_gl_libs WrapOpenGL::WrapOpenGL INTERFACE_LINK_LIBRARIES)
+    if (_gl_libs)
+      list (FILTER _gl_libs EXCLUDE REGEX "AGL")
+      set_target_properties (WrapOpenGL::WrapOpenGL PROPERTIES INTERFACE_LINK_LIBRARIES "${_gl_libs}")
+    endif ()
+  endif ()
+endif ()
 
 if (WIN32)
   add_definitions (-DQT_NEEDS_QTMAIN)
@@ -1293,6 +1334,9 @@ if (${OPENMP_FOUND} OR APPLE)
       Fortran_MODULE_DIRECTORY ${CMAKE_BINARY_DIR}/fortran_modules_omp
       LINK_LIBRARIES "gomp;gcc_s.1" # assume GNU libgcc OpenMP
       )
+    if (JTDXVU_STATIC_FORTRAN_RUNTIME)
+      set_target_properties (jtdxjt9 PROPERTIES LINK_LIBRARIES "${JTDXVU_STATIC_gomp}")
+    endif ()
       target_compile_options (jtdxjt9
 	PRIVATE
      	$<$<COMPILE_LANGUAGE:Fortran>:-fopenmp>   # assumes GNU style Fortran compiler
@@ -1759,11 +1803,21 @@ set (CPACK_DEBIAN_PACKAGE_CONFLICTS "jtdx")
 # do not have, which makes the .deb uninstallable; take the library
 # dependencies from SHLIBDEPS and add only what it cannot see (the Qt
 # multimedia plugins are loaded at run time)
-set (CPACK_DEBIAN_PACKAGE_DEPENDS "libqt5multimedia5-plugins (>= 5.7)")
+if (QT_VERSION_MAJOR EQUAL 6)
+  # Qt 6 (Pi OS Bookworm / Debian 12: 6.4): the multimedia plugins are in
+  # libqt6multimedia6; the xcb platform plugin is a separate package
+  set (CPACK_DEBIAN_PACKAGE_DEPENDS "libqt6multimedia6 (>= 6.4), qt6-qpa-plugins (>= 6.4)")
+else ()
+  set (CPACK_DEBIAN_PACKAGE_DEPENDS "libqt5multimedia5-plugins (>= 5.7)")
+endif ()
 set (CPACK_DEBIAN_PACKAGE_MAINTAINER "VU2CPL <vu2cpl@users.noreply.github.com>")
 
 set (CPACK_RPM_PACKAGE_ARCHITECTURE ${CMAKE_SYSTEM_PROCESSOR})
-set (CPACK_RPM_PACKAGE_REQUIRES "qt5-qtbase >= 5.9, qt5-qtserialport >= 5.9, qt5-qtmultimedia >= 5.9, qt5-qtwebsockets >= 5.9, qt5-qtsvg >= 5.9, libusbx >= 1.0.22, libgfortran >= 7, libgomp >= 7, fftw-libs-single >= 3.3, hamlib >= 4.5~git-1")
+if (QT_VERSION_MAJOR EQUAL 6)
+  set (CPACK_RPM_PACKAGE_REQUIRES "qt6-qtbase >= 6.4, qt6-qtserialport >= 6.4, qt6-qtmultimedia >= 6.4, qt6-qtwebsockets >= 6.4, libusbx >= 1.0.22, libgfortran >= 7, libgomp >= 7, fftw-libs-single >= 3.3, hamlib >= 4.5~git-1")
+else ()
+  set (CPACK_RPM_PACKAGE_REQUIRES "qt5-qtbase >= 5.9, qt5-qtserialport >= 5.9, qt5-qtmultimedia >= 5.9, qt5-qtwebsockets >= 5.9, qt5-qtsvg >= 5.9, libusbx >= 1.0.22, libgfortran >= 7, libgomp >= 7, fftw-libs-single >= 3.3, hamlib >= 4.5~git-1")
+endif ()
 set (CPACK_RPM_EXCLUDE_FROM_AUTO_FILELIST_ADDITION /usr/share/pixmaps /usr/share/applications /usr/share/man /usr/share/man1)
 
 configure_file ("${PROJECT_SOURCE_DIR}/CMakeCPackOptions.cmake.in"

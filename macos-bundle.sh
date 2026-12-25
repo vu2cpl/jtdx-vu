@@ -43,34 +43,42 @@ cp -R "$SRC" "$APP"
 M="$APP/Contents/MacOS"
 FW="$APP/Contents/Frameworks"
 
-# rigctl*-jtdx are symlinks into the Homebrew hamlib Cellar: make them real files
+# rigctl*-jtdx are symlinks into the hamlib install (Homebrew Cellar, or the
+# tools/macos-deps.sh prefix): make them real files
+RIGCTL="$(sed -n 's/^RIGCTL_EXE:FILEPATH=//p' "$CACHE")"
+HAMLIB_BIN="$(dirname "${RIGCTL:-$BREW/opt/hamlib/bin/rigctl}")"
 for t in rigctl rigctld rigctlcom; do
   rm -f "${M:?}/$t-jtdx"
-  cp "$BREW/opt/hamlib/bin/$t" "$M/$t-jtdx"
+  cp "$HAMLIB_BIN/$t" "$M/$t-jtdx"
   chmod u+w "$M/$t-jtdx"
 done
+STATIC_FORTRAN="$(sed -n 's/^JTDXVU_STATIC_FORTRAN_RUNTIME:BOOL=//p' "$CACHE")"
 
 "$MACDEPLOYQT" "$APP" -always-overwrite \
   $(for e in jtdxjt9 udp_daemon_jtdx wsprd_jtdx rigctl-jtdx rigctld-jtdx rigctlcom-jtdx; do
       echo "-executable=$M/$e"; done) > "$OUT_DIR/deploy.log" 2>&1
 
 # macdeployqt misses libraries only reachable through @rpath
-cp -L "$BREW/opt/gcc/lib/gcc/current/libgcc_s.1.1.dylib" "$FW/"
-# jtdxjt9 (OpenMP) wants libgomp through @loader_path; the CMake fixup_bundle
-# stage only sometimes copied it before it errored (2026-10-06: a bundle shipped
-# without it and jtdxjt9 died at launch, "Library missing")
-cp -L "$BREW/opt/gcc/lib/gcc/current/libgomp.1.dylib" "$FW/"
-cp -L "$BREW/opt/webp/lib/libsharpyuv.0.dylib" "$FW/"
+# (not needed when the gfortran runtime is linked statically)
+case "$STATIC_FORTRAN" in ON|on|TRUE|true|1) ;; *)
+  cp -L "$BREW/opt/gcc/lib/gcc/current/libgcc_s.1.1.dylib" "$FW/"
+  # jtdxjt9 (OpenMP) wants libgomp through @loader_path; the CMake fixup_bundle
+  # stage only sometimes copied it before it errored (2026-10-06: a bundle shipped
+  # without it and jtdxjt9 died at launch, "Library missing")
+  cp -L "$BREW/opt/gcc/lib/gcc/current/libgomp.1.dylib" "$FW/"
+esac
+ls "$FW"/libwebp*.dylib > /dev/null 2>&1 && cp -L "$BREW/opt/webp/lib/libsharpyuv.0.dylib" "$FW/"
 chmod u+w "$FW"/*.dylib
 for f in "$FW"/libwebp*.dylib; do
   [ -e "$f" ] || continue   # Qt 6 (official) bundles no Homebrew libwebp
   install_name_tool -change @rpath/libsharpyuv.0.dylib @loader_path/libsharpyuv.0.dylib "$f" 2>/dev/null
 done
 
-# any remaining absolute Homebrew refs → bundled copy
+# any remaining absolute refs outside macOS itself (Homebrew, or the
+# tools/macos-deps.sh prefix) → bundled copy
 while IFS= read -r f; do
   file "$f" | grep -q Mach-O || continue
-  otool -L "$f" | tail -n +2 | awk '{print $1}' | { grep "^$BREW" || true; } | while read -r l; do
+  otool -L "$f" | tail -n +2 | awk '{print $1}' | { grep '^/' | grep -Ev '^(/System/|/usr/lib/)' || true; } | while read -r l; do
     b="$(basename "$l")"
     [ -f "$FW/$b" ] || cp -L "$l" "$FW/"
     install_name_tool -change "$l" "@executable_path/../Frameworks/$b" "$f" 2>/dev/null
@@ -121,6 +129,15 @@ left="$(find "$APP" -type f | while IFS= read -r f; do
         done)"
 [ -z "$left" ] || { echo "references to $QT_PREFIX remain:" >&2; echo "$left" >&2; exit 1; }
 
+# check: no library loaded from any absolute path outside macOS itself
+left="$(find "$APP" -type f | while IFS= read -r f; do
+          t="$(file -b "$f")"
+          echo "$t" | grep -q Mach-O || continue
+          n=1; echo "$t" | grep -qE 'shared library|bundle' && n=2   # 2: skip the id line of a dylib
+          otool -L "$f" | grep -v ':$' | tail -n +$n | awk '{print $1}' | { grep '^/' | grep -Ev '^(/System/|/usr/lib/)' || true; } | sed "s#^#$f: #"
+        done)"
+[ -z "$left" ] || { echo "libraries outside the bundle remain:" >&2; echo "$left" >&2; exit 1; }
+
 # check (Qt 6): the audio backend and the TLS plugin are in the bundle;
 # without tls/ every HTTPS request (Club Log, LoTW, update check) fails
 if [ "$QT_MAJOR" = 6 ]; then
@@ -130,6 +147,28 @@ if [ "$QT_MAJOR" = 6 ]; then
 fi
 
 P="$APP/Contents/Info.plist"
+# minimum macOS = the highest minimum of anything in the bundle (Qt, the
+# Homebrew or tools/macos-deps.sh libraries, our own binaries); Finder then
+# says "needs macOS X" on an older Mac instead of the app failing to start
+minos="$(find "$APP" -type f | while IFS= read -r f; do
+           file -b "$f" | grep -q Mach-O || continue
+           otool -l "$f" | awk '/LC_BUILD_VERSION/{b=1} b&&/minos/{print $2; b=0}
+                               /LC_VERSION_MIN_MACOSX/{v=1} v&&/version/{print $2; v=0}'
+         done | sort -V | tail -1)"
+if [ -n "$minos" ]; then
+  /usr/libexec/PlistBuddy -c "Delete :LSMinimumSystemVersion" "$P" 2>/dev/null || true
+  /usr/libexec/PlistBuddy -c "Add :LSMinimumSystemVersion string $minos" "$P"
+  echo "minimum macOS: $minos"
+  if [ -n "${MIN_MACOS:-}" ] && [ "$(printf '%s\n%s\n' "$minos" "$MIN_MACOS" | sort -V | tail -1)" != "$MIN_MACOS" ]; then
+    echo "bundle needs macOS $minos, more than MIN_MACOS=$MIN_MACOS; these raise it:" >&2
+    find "$APP" -type f | while IFS= read -r f; do
+      file -b "$f" | grep -q Mach-O || continue
+      m="$(otool -l "$f" | awk '/LC_BUILD_VERSION/{b=1} b&&/minos/{print $2; exit}')"
+      [ -n "$m" ] && [ "$(printf '%s\n%s\n' "$m" "$MIN_MACOS" | sort -V | tail -1)" != "$MIN_MACOS" ] && echo "  $m  $f" >&2
+    done
+    exit 1
+  fi
+fi
 /usr/libexec/PlistBuddy -c "Set :CFBundleName JTDX-VU" "$P"
 /usr/libexec/PlistBuddy -c "Delete :CFBundleDisplayName" "$P" 2>/dev/null || true
 /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string JTDX-VU" "$P"

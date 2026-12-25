@@ -5,7 +5,7 @@
 if (WIN32)
   include (CMakeParseArguments)
 
-  find_program (DUMPCPP_Executable NAMES dumpcpp.exe dumpcpp-qt5.exe dumpcpp)  # JTDX-VU: MSYS2 names it dumpcpp-qt5
+  find_program (DUMPCPP_Executable NAMES dumpcpp.exe dumpcpp-qt6.exe dumpcpp6.exe dumpcpp-qt5.exe dumpcpp)  # JTDX-VU: MSYS2 adds a -qt5 / -qt6 suffix
 
   # wrap_ax_server (outfiles inputfile ...)
 
