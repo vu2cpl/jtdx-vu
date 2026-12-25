@@ -101,7 +101,13 @@ void register_types ()
   register_stream_operators<TransceiverFactory::SplitMode> ("TransceiverFactory::SplitMode");
 
   // Waterfall palette
+#if QT_VERSION >= QT_VERSION_CHECK (6, 0, 0)
+  // Qt 6 saves a value under the name registered here. The ini (and Qt 5,
+  // where the "Colours" name never took effect) uses WFPalette::Colours.
+  register_stream_operators<WFPalette::Colours> ("WFPalette::Colours");
+#else
   register_stream_operators<WFPalette::Colours> ("Colours");
+#endif
 
  // IARURegions
   register_stream_operators<IARURegions::Region> ("IARURegions::Region");
