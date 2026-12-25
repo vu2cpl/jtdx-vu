@@ -323,7 +323,7 @@ Last updated: 2026-12-25
 ### 2026-12-25 — Qt 6 port on branch `qt6-port` (not merged, not released)
 
 Homebrew disables `qt@5` on 19-05-2027, so the port to Qt 6 has started on
-the local branch `qt6-port`. Plan and progress: `docs/QT6-PLAN.md` (section 7).
+the branch `qt6-port` (pushed, not merged). Plan and progress: `docs/QT6-PLAN.md` (section 7).
 Manoj decided: the official Qt via aqtinstall, not Homebrew's Qt 6, and
 **Qt 6.12 for both Apple Silicon and Intel** (25-12-2026; a Qt 6.8 / macOS 12
 Intel path was built and rehearsed first, then dropped from CI: today's Intel
@@ -342,7 +342,10 @@ the testing).
 - CI on the branch: `macos.yml` installs Qt 6.12.1 with aqtinstall (cached)
   for both jobs, Homebrew libraries as before, `MIN_MACOS=15.0` check;
   `windows.yml` uses MSYS2's qt6 packages; the .deb/.rpm dependencies follow
-  the Qt version. Not run on GitHub yet (the branch is not pushed).
+  the Qt version. Pushed and green 25-12-2026 (macOS 51776693174 arm64 +
+  Intel, Windows 51785939227) after Qt 6 fixes for Intel (deployment target
+  12.0) and Windows (ActiveQt/dumpcpp, UNICODE, windows.h, windeployqt6);
+  details in QT6-PLAN 7.4. No tag, no release; `jtdx-vu` untouched.
 
 ### 2026-12-25 — v0.7.8-rc5 pre-release
 

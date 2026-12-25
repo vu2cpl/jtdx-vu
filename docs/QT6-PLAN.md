@@ -507,15 +507,27 @@ later: free orphans at start-up, or shrink `dec_data`.
 
 ### 7.4 Still to do
 
-1. ~~CI~~ Written 25-12-2026, not yet run on GitHub (the branch is local):
+1. ~~CI~~ Green on GitHub 25-12-2026 (branch `qt6-port` pushed): macOS run
+   51776693174 (arm64 56 MB and Intel 58 MB zips), Windows run 51785939227
+   (108 MB zip, tls/ has the OpenSSL and Schannel backends).
    `macos.yml` installs Qt 6.12.1 with aqtinstall 3.3.0 (cached) for both
-   jobs; Homebrew installs hamlib, fftw, gcc, boost and libusb as before, but
-   no longer qt@5, so the Intel job no longer compiles Qt from source.
+   jobs; Homebrew installs hamlib, fftw, gcc, boost and libusb, not qt@5.
    `MIN_MACOS=15.0` fails the bundle if anything needs a newer macOS.
-   `windows.yml` uses MSYS2's `qt6-*` packages and checks that a `tls/` backend
-   is deployed. The .deb depends on `libqt6multimedia6` and `qt6-qpa-plugins`
-   with Qt 6 (names checked on meridianpi5, Bookworm, Qt 6.4.2).
-   First run: push the branch and start both workflows by hand (Manoj's OK).
+   `windows.yml` uses MSYS2's `qt6-*` packages. The .deb depends on
+   `libqt6multimedia6` and `qt6-qpa-plugins` with Qt 6 (names checked on
+   meridianpi5, Bookworm, Qt 6.4.2). Fixes the first runs needed:
+   - Intel: the default deployment target was 10.12; Qt 6 headers need
+     10.15+ (`std::filesystem`), so Qt 6 builds now default to 12.0 (arm64
+     hid it: clang raises 10.12 to 11.0 there).
+   - Windows: no `Qt::AxBase` in Qt 6 (only AxBasePrivate, via AxContainer);
+     Qt 6 `dumpcpp` runs `moc.exe` from PATH, so `QtAxMacros.cmake` puts the
+     Qt6::moc dir on PATH; it declares OmniRig `Mode()` as int (cast added);
+     Qt 6 targets define `UNICODE` (CreateFileA for PTT, killbyname.cpp
+     undefines it); `main.cpp` includes `windows.h`, Vista check Qt 5 only;
+     `windeployqt6` has no `--no-angle`. `QT_FORCE_STDERR_LOGGING=1` keeps
+     Qt tool errors in the CI log.
+   - An arm64 job twice got no GitHub runner ("not acquired by Runner of
+     type hosted"): capacity, not the build; re-run it.
 2. Private tree: `rxhub-jt9d` links QtCore with a fixed `Versions/5` path;
    Qt 6 frameworks use `Versions/A`. Not committed there yet.
 3. On-air tests from section 5: real soundcard RX/TX, Flex, Hamlib rigs,
