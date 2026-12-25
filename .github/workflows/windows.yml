@@ -119,9 +119,10 @@ jobs:
           # the rest of the Qt plugins (multimedia/, tls/, styles/ ...)
           WDQ="$(command -v windeployqt6 || command -v windeployqt-qt6 || find /ucrt64 -iname 'windeployqt*.exe' | head -1 || true)"
           echo "windeployqt: ${WDQ:-MISSING}"
-          # MSYS2's Qt has no ANGLE (libGLESv2.dll) - skip it, and don't let a
-          # windeployqt complaint fail the build: fixup_bundle already verified
-          if [ -n "$WDQ" ]; then "$WDQ" --release --no-compiler-runtime --no-angle --no-opengl-sw --dir stage/bin stage/bin/jtdx.exe || echo "windeployqt rc=$? (continuing)"; fi
+          # Qt 6 has no ANGLE, and its windeployqt rejects --no-angle (Qt 5
+          # option). Don't let a windeployqt complaint fail the build; the tls/
+          # check below catches a deploy that did nothing.
+          if [ -n "$WDQ" ]; then "$WDQ" --release --no-compiler-runtime --no-opengl-sw --dir stage/bin stage/bin/jtdx.exe || echo "windeployqt rc=$? (continuing)"; fi
           # every MinGW DLL the executables and Qt plugins pull in; a
           # best-effort sweep, so an ldd failure on one file must not stop it
           set -x
