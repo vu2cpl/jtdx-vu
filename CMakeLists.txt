@@ -1261,7 +1261,12 @@ target_compile_definitions (wsjt_qt PUBLIC UDP_STATIC_DEFINE)
 target_link_libraries (wsjt_qt Hamlib::Hamlib Qt::Widgets Qt::Network Qt::WebSockets)
 #target_include_directories (wsjt_qt BEFORE PRIVATE ${hamlib_INCLUDE_DIRS})
 if (WIN32)
-  target_link_libraries (wsjt_qt Qt::AxContainer Qt::AxBase)
+  # Qt 6 has no public AxBase module (only AxBasePrivate, which AxContainer
+  # already links); Qt 5 needs it named.
+  target_link_libraries (wsjt_qt Qt::AxContainer)
+  if (QT_VERSION_MAJOR EQUAL 5)
+    target_link_libraries (wsjt_qt Qt::AxBase)
+  endif ()
 endif (WIN32)
 
 add_library (wsjt_qtmm STATIC ${wsjt_qtmm_CXXSRCS} ${wsjt_qtmm_GENUISRCS})
