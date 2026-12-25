@@ -320,6 +320,17 @@ Last updated: 2026-12-25
 
 ## What changed
 
+### 2026-12-25 — v0.7.8-rc4 pre-release
+
+Manoj: "release as new rc both public and priv". rc3 + the menu work of
+25-12 (one Faded-out DX wait item with Off, short labels with details in
+tooltips, AutoSeq tooltips shown, View windows first) and the TCI TX
+slider on MSHV's scale / RX slider per band of 19-20-12. Notes in
+`docs/release-notes/v0.7.8.md`. Private counterpart 0.7.8-rc4-priv (local
+build, installed; private never released). Menu check of all menus: the
+rest is stock JTDX (Misc's "Show tooltips in main window" / "Color Tx
+message buttons" would fit View, left as stock).
+
 ### 2026-12-25 — JTDX-VU menu labels short, details in tooltips (for the next rc)
 
 Manoj: "why do u need this narration? ... it should be a tool tip", "do the
