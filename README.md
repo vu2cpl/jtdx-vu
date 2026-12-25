@@ -819,13 +819,18 @@ cmake --build build6 -j12
 BUILD_DIR=$PWD/build6 ./macos-bundle.sh   # -> build6/bundle/JTDX-VU.app
 ```
 
-For an Intel Mac build that runs on macOS 12, use Qt 6.8.3 and build the
-libraries first:
-`MACOSX_DEPLOYMENT_TARGET=12.0 tools/macos-deps.sh ~/deps`, then add
-`~/deps` to the front of `CMAKE_PREFIX_PATH`, plus
+CI builds both Apple Silicon and Intel this way with Qt 6.12
+(`.github/workflows/macos.yml`); the zips need macOS 15, as now, because the
+Homebrew libraries are built for the runner's macOS. `macos-bundle.sh`
+writes that floor into the app (`LSMinimumSystemVersion`); `MIN_MACOS=15.0`
+makes it a hard check.
+
+Not used by CI, kept for an older Intel Mac if one is ever needed: Qt 6.8.3
+runs on macOS 12. Build the libraries first with
+`MACOSX_DEPLOYMENT_TARGET=12.0 tools/macos-deps.sh ~/deps`, put `~/deps`
+at the front of `CMAKE_PREFIX_PATH`, add
 `-DCMAKE_OSX_DEPLOYMENT_TARGET=12.0 -DJTDXVU_STATIC_FORTRAN_RUNTIME=ON`,
-and bundle with `MIN_MACOS=12.0`. CI does exactly this
-(`.github/workflows/macos.yml`).
+and bundle with `MIN_MACOS=12.0` (rehearsed on arm64 25-12-2026).
 
 **Shared-memory limit (one-time).** The decoder needs a SysV
 shared-memory segment. Without it, JTDX-VU fails with "Unable to create

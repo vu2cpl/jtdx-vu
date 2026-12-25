@@ -428,8 +428,8 @@ stays unpatched. Use it only as the insurance in step 1, not as the plan.
 - Pi: stay on Bookworm (Qt 6.4 minimum) or move meridianpi5 to Trixie (Qt 6.8).
 - ~~Homebrew Qt 6 or the official Qt~~ Decided 25-12-2026: the official Qt
   through aqtinstall.
-- ~~Intel Qt version~~ Decided 25-12-2026: Qt 6.8 LTS for Intel (macOS 12+),
-  Qt 6.12 for Apple Silicon.
+- ~~Intel Qt version~~ Decided 25-12-2026: **Qt 6.12 for both** Apple Silicon
+  and Intel (section 7.3).
 - The OK to install BlackHole for the loopback tests.
 
 ## 7. Progress on branch `qt6-port` (25-12-2026)
@@ -480,8 +480,16 @@ later: free orphans at start-up, or shrink `dec_data`.
   libusb and the gfortran runtime for the macOS it runs on (here macOS 26).
   The Intel CI job must build them with `MACOSX_DEPLOYMENT_TARGET=12.0`
   (or from source in the job) for the Qt 6.8 zip to start on macOS 12.
-- **Decided (Manoj, 25-12-2026): Apple Silicon zip with Qt 6.12, Intel zip
-  with Qt 6.8 LTS and a macOS 12 minimum.** Done on the branch:
+- **Decided (Manoj, 25-12-2026, final): Qt 6.12 for both Apple Silicon and
+  Intel.** Reasons: today's public Intel zip already needs macOS 15 (its
+  Homebrew gcc runtime and libraries have minos 15.0), so Qt 6.12's 14.4
+  floor loses no current Intel user; macOS 12 support needs our own library
+  builds and a second Qt version to test; Intel is going away (Homebrew
+  dropped Intel bottles 09-2026, GitHub's Intel runners go in 2027). Both
+  zips need macOS 15, as today.
+- An earlier decision the same day (Intel on Qt 6.8 LTS, macOS 12+) was built
+  and rehearsed first. That work stays in the tree, unused by CI, so it can
+  come back if a Monterey/Ventura Intel tester appears:
   - `tools/macos-deps.sh` builds libusb 1.0.30, fftw 3.3.11 (single, threads,
     with its Fortran wrappers) and Hamlib 4.7.2 for a given
     `MACOSX_DEPLOYMENT_TARGET` and checks every result against it.
@@ -500,10 +508,10 @@ later: free orphans at start-up, or shrink `dec_data`.
 ### 7.4 Still to do
 
 1. ~~CI~~ Written 25-12-2026, not yet run on GitHub (the branch is local):
-   `macos.yml` installs Qt with aqtinstall 3.3.0 (cached): arm64 Qt 6.12.1,
-   Intel Qt 6.8.3 with `tools/macos-deps.sh` (cached) and the static
-   gfortran runtime. Homebrew now installs only gcc, boost (and hamlib, fftw,
-   libusb on arm64), so the Intel job no longer compiles qt@5.
+   `macos.yml` installs Qt 6.12.1 with aqtinstall 3.3.0 (cached) for both
+   jobs; Homebrew installs hamlib, fftw, gcc, boost and libusb as before, but
+   no longer qt@5, so the Intel job no longer compiles Qt from source.
+   `MIN_MACOS=15.0` fails the bundle if anything needs a newer macOS.
    `windows.yml` uses MSYS2's `qt6-*` packages and checks that a `tls/` backend
    is deployed. The .deb depends on `libqt6multimedia6` and `qt6-qpa-plugins`
    with Qt 6 (names checked on meridianpi5, Bookworm, Qt 6.4.2).

@@ -6,8 +6,9 @@
 #
 # Why: Homebrew builds every library for the macOS it runs on, so a bundle
 # made from Homebrew's hamlib / fftw / libusb only starts on that macOS (or
-# newer). The Intel CI job uses this script so the Intel zip runs on
-# macOS 12 Monterey (with Qt 6.8 LTS). The gfortran runtime is linked
+# newer). With Qt 6.8 LTS this gives an Intel build that runs on macOS 12
+# Monterey. CI does not use it (Manoj, 25-12-2026: Qt 6.12 for Intel too,
+# macOS 15 floor); it is kept in case an older Intel Mac needs a build. The gfortran runtime is linked
 # statically instead (CMake option JTDXVU_STATIC_FORTRAN_RUNTIME).
 #
 # Versions and checksums are pinned to the Homebrew formulae of 25-12-2026.

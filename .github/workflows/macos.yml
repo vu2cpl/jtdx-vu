@@ -3,10 +3,12 @@
 # ad-hoc signed JTDX-VU.app from macos-bundle.sh, zipped with ditto.
 #
 # Qt: the official Qt binaries through aqtinstall (Homebrew deprecated qt@5
-# on 19-05-2026 and disables it on 19-05-2027).  Apple Silicon uses Qt 6.12;
-# Intel uses Qt 6.8 LTS, which still runs on macOS 12 Monterey, and builds
-# hamlib / fftw / libusb for macOS 12 itself (tools/macos-deps.sh) with the
-# gfortran runtime linked statically, so the Intel zip runs on macOS 12+.
+# on 19-05-2026 and disables it on 19-05-2027).  Both jobs use Qt 6.12
+# (macOS 14.4+); the Homebrew libraries set the real floor (the runner's
+# macOS, 15), which macos-bundle.sh writes as LSMinimumSystemVersion.
+# (Manoj, 25-12-2026: Qt 6.12 for Intel too.  An Intel build for macOS 12
+# with Qt 6.8 LTS stays possible: tools/macos-deps.sh and
+# -DJTDXVU_STATIC_FORTRAN_RUNTIME=ON, see README "Build (macOS, local)".)
 # Runs on demand or on a v* tag; on a tag the zips go to that release.
 # rc tags (v*-rc*) build Apple silicon only; releases build both.
 # Release zips are then re-signed with the Developer ID, notarised and
@@ -31,7 +33,7 @@ jobs:
       # job can take ~6 h when its keg cache has expired.  A manual run a day
       # before a release refills that cache (it expires after 7 days unused).
       matrix:
-        include: ${{ fromJSON(contains(github.ref_name, '-rc') && '[{"runner":"macos-15","arch":"arm64","qt":"6.12.1","min_macos":""}]' || '[{"runner":"macos-15","arch":"arm64","qt":"6.12.1","min_macos":""},{"runner":"macos-15-intel","arch":"x86_64","qt":"6.8.3","min_macos":"12.0"}]') }}
+        include: ${{ fromJSON(contains(github.ref_name, '-rc') && '[{"runner":"macos-15","arch":"arm64","qt":"6.12.1"}]' || '[{"runner":"macos-15","arch":"arm64","qt":"6.12.1"},{"runner":"macos-15-intel","arch":"x86_64","qt":"6.12.1"}]') }}
     runs-on: ${{ matrix.runner }}
     # Homebrew has no Intel bottles, so the Intel job compiles gcc and boost
     # from source when its keg cache has expired: allow GitHub's full 6 hours
@@ -57,13 +59,7 @@ jobs:
         run: |
           P=$(brew --prefix)
           C=~/brew-cache
-          # Intel: hamlib, fftw and libusb come from tools/macos-deps.sh
-          # (built for macOS 12), not from Homebrew (built for the runner's macOS)
-          if [ -n "${{ matrix.min_macos }}" ]; then
-            FORMULAE="gcc boost pkgconf"
-          else
-            FORMULAE="hamlib fftw gcc boost libusb"
-          fi
+          FORMULAE="hamlib fftw gcc boost libusb"
           brew list --formula -1 | sort > /tmp/kegs-before.txt
           if [ -f $C/kegs.tar ]; then
             echo "restoring $(wc -l < $C/kegs.list) cached kegs"
@@ -103,20 +99,6 @@ jobs:
           path: ~/brew-cache
           key: brew-kegs-${{ matrix.runner }}-v2
 
-      # Intel: hamlib, fftw and libusb built for macOS 12 (cached; the key
-      # follows the script, so a version bump there rebuilds them)
-      - name: Restore macOS ${{ matrix.min_macos }} libraries
-        if: matrix.min_macos != ''
-        id: depscache
-        uses: actions/cache@v4
-        with:
-          path: ~/deps
-          key: macos-deps-${{ matrix.runner }}-${{ matrix.min_macos }}-${{ hashFiles('tools/macos-deps.sh') }}
-
-      - name: Build macOS ${{ matrix.min_macos }} libraries
-        if: matrix.min_macos != '' && steps.depscache.outputs.cache-hit != 'true'
-        run: MACOSX_DEPLOYMENT_TARGET=${{ matrix.min_macos }} tools/macos-deps.sh ~/deps
-
       # the official Qt (universal binaries), pinned aqtinstall
       - name: Qt ${{ matrix.qt }}
         id: qtcache
@@ -137,19 +119,12 @@ jobs:
         run: |
           B=$(brew --prefix)
           Q=~/Qt/${{ matrix.qt }}/macos
-          PREFIX="$Q;$B"; EXTRA=""
-          if [ -n "${{ matrix.min_macos }}" ]; then
-            PREFIX="$HOME/deps;$Q;$B"
-            EXTRA="-DCMAKE_OSX_DEPLOYMENT_TARGET=${{ matrix.min_macos }} -DJTDXVU_STATIC_FORTRAN_RUNTIME=ON"
-            echo "MIN_MACOS=${{ matrix.min_macos }}" >> $GITHUB_ENV
-          fi
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
             -DJTDXVU_QT_MAJOR=6 \
-            -DCMAKE_PREFIX_PATH="$PREFIX" \
+            -DCMAKE_PREFIX_PATH="$Q;$B" \
             -DCMAKE_Fortran_COMPILER="$B/bin/gfortran" \
             -DWSJT_GENERATE_DOCS=OFF -DWSJT_SKIP_MANPAGES=ON \
-            $EXTRA \
             -DCMAKE_INSTALL_PREFIX="$PWD/build/dist"
 
       - name: Build
@@ -157,11 +132,11 @@ jobs:
 
       - name: Bundle
         run: |
-          ./macos-bundle.sh
+          MIN_MACOS=15.0 ./macos-bundle.sh
           VER=$(sed -n 's/^set (JTDXVU_VERSION \(.*\))/\1/p' Versions.cmake)
           echo "VER=$VER" >> $GITHUB_ENV
           # macos-bundle.sh already failed if a library outside the bundle is
-          # loaded, or (Intel, MIN_MACOS set) if anything needs a newer macOS
+          # loaded; MIN_MACOS=15.0 also fails it if anything needs a newer macOS
           file build/bundle/JTDX-VU.app/Contents/MacOS/jtdx | grep -q '${{ matrix.arch }}' 
           Z="JTDX-VU-$VER-macos-${{ matrix.arch }}.zip"
           ditto -c -k --norsrc --keepParent build/bundle/JTDX-VU.app "$Z"
