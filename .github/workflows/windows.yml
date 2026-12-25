@@ -14,6 +14,10 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
+    # Qt tools (dumpcpp, windeployqt) send their messages to the debugger
+    # channel when no console is attached, so CI logs showed only an exit code
+    env:
+      QT_FORCE_STDERR_LOGGING: 1
     defaults:
       run:
         shell: msys2 {0}
@@ -91,6 +95,11 @@ jobs:
           test -n "$DUMPCPP"
           OMNIRIG="$(cygpath -m 'C:/Program Files (x86)/Afreet/OmniRig/OmniRig.exe')"
           ls -la "$OMNIRIG"
+          # Try dumpcpp here, so a failure shows its message before the build
+          mkdir -p /tmp/dumpcpp-check
+          "$DUMPCPP" -o "$(cygpath -m /tmp/dumpcpp-check)/OmniRig" "$OMNIRIG"; echo "dumpcpp (file) rc=$?"
+          "$DUMPCPP" -o "$(cygpath -m /tmp/dumpcpp-check)/OmniRigId" '{4FE359C5-A58F-459D-BE95-CA559FB4F270}'; echo "dumpcpp (typelib id) rc=$?"
+          ls -la /tmp/dumpcpp-check
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
             -DDUMPCPP="$DUMPCPP" -DOMNIRIG_TYPELIB="$OMNIRIG" \
             -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \

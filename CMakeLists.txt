@@ -10,7 +10,14 @@ if (APPLE)
   #
   # otool -l <binary> | grep -A3 LC_VERSION_MIN_MACOSX
   #
-  set (CMAKE_OSX_DEPLOYMENT_TARGET 10.12
+  # JTDX-VU: Qt 6 headers use std::filesystem (macOS 10.15+); on arm64 clang
+  # raises 10.12 to 11.0 by itself, on Intel it does not and the build fails.
+  if (JTDXVU_QT_MAJOR EQUAL 5)
+    set (_jtdxvu_osx_min 10.12)
+  else ()
+    set (_jtdxvu_osx_min 12.0)
+  endif ()
+  set (CMAKE_OSX_DEPLOYMENT_TARGET ${_jtdxvu_osx_min}
     CACHE STRING "Earliest version of macOS supported
 
 Earliest version we can support with Qt 5.12, C++11 & libc++ is 10.13.
@@ -906,6 +913,12 @@ if (APPLE AND TARGET WrapOpenGL::WrapOpenGL)
       set_target_properties (WrapOpenGL::WrapOpenGL PROPERTIES INTERFACE_LINK_LIBRARIES "${_gl_libs}")
     endif ()
   endif ()
+endif ()
+
+if (APPLE AND QT_VERSION_MAJOR EQUAL 6 AND CMAKE_OSX_DEPLOYMENT_TARGET
+    AND CMAKE_OSX_DEPLOYMENT_TARGET VERSION_LESS 10.15)
+  message (FATAL_ERROR "Qt 6 needs CMAKE_OSX_DEPLOYMENT_TARGET 10.15 or later "
+    "(it is ${CMAKE_OSX_DEPLOYMENT_TARGET}); use a fresh build dir or -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0")
 endif ()
 
 if (WIN32)
