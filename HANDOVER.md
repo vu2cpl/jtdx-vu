@@ -325,6 +325,12 @@ Last updated: 2026-12-25
 Manoj: "make rc5 with this too". rc4 + Show tooltips in main window / Color
 Tx message buttons moved from Misc to View (cd79a89f). Private counterpart
 0.7.8-rc5-priv, installed.
+- Pre-release up: CI green (Windows 51708435387, macOS 51708435335), arm64
+  33.2 MB, Windows 61.1 MB, checksums OK, Info.plist 0.7.8-rc5, codesign
+  OK; zips in `~/Desktop/jdxvu/test` (rc3 zips trashed). Not mailed yet.
+- rc4 (`ca637998`, tagged an hour earlier) has only its Windows zip: its
+  macOS job sat queued 15 min and was cancelled before any step (runner
+  queue, not a build fault); not re-run, rc5 replaces it.
 
 ### 2026-12-25 — v0.7.8-rc4 pre-release
 
