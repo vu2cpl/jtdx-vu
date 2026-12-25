@@ -80,7 +80,7 @@ QWebSocket binary frames (`TCITransceiver.cpp`). Flex DAX audio comes as
 VITA-49 over `QUdpSocket`. On those paths the risk is the socket layer, not
 audio, and both socket classes are close to unchanged in Qt 6.
 
-### 2.2 QRegExp / QRegExpValidator: 1 day (or 1 hour with Core5Compat)
+### 2.2 QRegExp / QRegExpValidator: 1 day
 
 Qt 6 removed `QRegExp`; it is only in the Core5Compat module.
 
@@ -102,10 +102,14 @@ Two ways to do it:
   files already use it. Most patterns carry over as they are. Watch for
   `exactMatch` (→ an anchored pattern), `indexIn` / `cap()` (→ `match()` and
   `captured()`) and wildcard mode.
-- **(b) Link `Qt6::Core5Compat`** and change nothing.
+- **(b) Link `Qt6::Core5Compat`.** The real Qt 6 build (section 3) showed
+  this is **not** a full shortcut. Core5Compat has `QRegExp` but no
+  `QRegExpValidator`. Qt 6's `QStringList` also has no `indexOf` /
+  `lastIndexOf` taking a `QRegExp`, and the HRD parser uses both
+  (`HRDTransceiver.cpp:368, 373, 382`). Those sites need rewriting either way.
 
 Recommendation: (a). The HRD parser is the only large piece, and it can be
-tested with HRD's sample replies. Choose (b) only if time runs short.
+tested with HRD's sample replies.
 
 ### 2.3 Small removals and renames: 1–2 days in all
 
@@ -129,6 +133,10 @@ tested with HRD's sample replies. Choose (b) only if time runs short.
 | QTextStream default codec is now UTF-8 (was the locale codec) | `HRDTransceiver.cpp`, `TraceFile.cpp`, `WFPalette.cpp`, `logbook/adif.cpp`, `logbook/countrydat.cpp`, `logqso.cpp`, `mainwindow.cpp` | No change on macOS or Linux (UTF-8 already). On Windows an ADIF log with non-ASCII names written by Qt 5 in the ANSI code page would read differently. Test with a Windows log. |
 | `int` vs `qsizetype` (`size()` is 64-bit) | 7 `std::min/max(… size() …)` sites; many `int n = list.size()` (warnings only) | Cast where the compiler complains. |
 | `QSharedMemory::setKey` (deprecated in 6.6, still works) | `lib/ipcomm.cpp`, `main.cpp`, `mainwindow.cpp`; private `rxhub-jt9d.cpp` | Leave it for now. Legacy keys hash the same way, so app, jtdxjt9 and rx-hub still meet. Move to `QNativeIpcKey` later. |
+| `QStandardPaths::DataLocation` (found by the real Qt 6 build) | 22 uses in 15 files: `Configuration.cpp`, `FlexTransceiver.cpp`, `HRDTransceiver.cpp`, `HamlibTransceiver.cpp`, `Modulator.cpp`, `PollingTransceiver.cpp`, `TCITransceiver.cpp`, `TransceiverBase.hpp`, `clublog.cpp`, `ctyupdate.cpp`, `logbook/logbook.cpp`, `logbook/usstates.cpp`, `logqso.cpp`, `main.cpp`, `mainwindow.cpp` | `AppLocalDataLocation`. **Check that it gives the same folder** (`~/Library/Application Support/JTDX-VU...`) on macOS, Windows and Linux. A different folder would make the log, ALL.TXT, cty.dat and the trace files seem to disappear. |
+| `QFlags` no longer converts to `QVariant` (found by the real Qt 6 build) | `Qt::Align… + Qt::Align…` assigned to a `QVariant` in `Bands.cpp`, `FrequencyList.cpp`, `StationList.cpp`, `IARURegions.cpp`, `Modes.cpp` (10 sites) | `int (Qt::AlignHCenter \| Qt::AlignVCenter)` |
+| `#include <QIODevice>` no longer comes in through other headers | `NetworkMessage.cpp` | Add the include. |
+| `std::random_shuffle` (removed in C++17, not a Qt change) | `WSPRBandHopping.cpp:390, 392` | `std::shuffle` with a `std::mt19937` |
 | `QFuture` / `QtConcurrent::run` | `mainwindow.cpp` (WAV save and read) | Qt 6 `run()` takes the callable directly. The two call sites need small edits (one uses `std::bind`). |
 
 Not affected: `QSerialPort` / `QSerialPortInfo` (`Configuration.cpp`,
@@ -280,21 +288,58 @@ Extra work, all in `macos-bundle.sh` (private diff lines 51–69):
 | **Code total** | **about 8–10 working days** |
 | Testing on air + tester soak (section 5) | 2–4 weeks elapsed |
 
-## 3. Throwaway probe, details
+## 3. Throwaway probes, details
 
-- **Where:** HUB_NVME `claude-scratch/JTDX/qt6probe/`, a copy of the
-  `git ls-files` of `eccc44fb`. Two lines were patched only in that copy
-  (`ItemIsTristate`, `setMargin`) so the build could get past `wsjt_qt`.
+Both probes ran on HUB_NVME, on a copy of the `git ls-files` of `eccc44fb`.
+Patches were made only in those copies, and the probe copies were deleted
+afterwards.
+
+### 3.1 Qt 5 with the Qt 6 removals hidden (25-12-2026)
+
 - **Build:** Homebrew qt@5 5.15.19, `-DQT_DISABLE_DEPRECATED_BEFORE=0x060000`,
-  `make -k`.
+  `make -k`. Two lines were patched so the build could get past `wsjt_qt`
+  (`ItemIsTristate`, `setMargin`).
 - **Result:** wsjt_qt / wsjt_qtmm / wsjt_cxx and jtdxjt9 / udp_daemon /
-  message_aggregator compile clean after the two patches. The `jtdx` target
-  stops at the 7 errors in 2.3: two `toTime_t`, two `QProcess::start(QString)`,
-  one `QOverload::of(buttonClicked)` and two `QString::SkipEmptyParts`.
-- **Not done: a real Qt 6 configure.** It needs `brew install qtbase
-  qtmultimedia qtserialport qtwebsockets qttools` (several hundred MB on the
-  internal disk, into the shared Homebrew), and that wants Manoj's OK. It is
-  the first step of the port in any case.
+  message_aggregator compile clean. The `jtdx` target stops at 7 errors: two
+  `toTime_t`, two `QProcess::start(QString)`, one `QOverload::of(buttonClicked)`
+  and two `QString::SkipEmptyParts`.
+
+### 3.2 A real Qt 6.12.1 build (25-12-2026)
+
+- **Qt:** official Qt 6.12.1 for macOS (universal), installed with
+  `aqtinstall` into HUB_NVME `claude-scratch/JTDX/qt6/Qt` (2.1 GB). Modules:
+  base, qtmultimedia, qtserialport, qtwebsockets, qt5compat. macdeployqt,
+  lrelease and uic are included.
+- **CMake:** configure **succeeds** with text swaps only: `Qt5` → `Qt6` in
+  `find_package` and the targets, `qt5_*` → `qt6_*` macros, `-std=c++11` →
+  `c++17`.
+- **Build problem on this Mac:** Homebrew `qt@5` is force-linked, so its
+  headers sit in `/opt/homebrew/include/Qt*`. The `-I/opt/homebrew/include`
+  that comes with Boost, fftw and hamlib then pulls Qt 5 headers into the Qt 6
+  build (524 errors). This is the same problem the AetherSDR build has. Fix for
+  the probe: point those include dirs at a copy of `/opt/homebrew/include`
+  without the `Qt*` entries. The port's CMake needs the same guard while qt@5
+  stays linked. CI does not hit this, because it would not install qt@5.
+- **Result after scratch fixes** (Core5Compat linked, `DataLocation` →
+  `AppLocalDataLocation`, alignment casts, the stream-operator calls removed,
+  the HRD `indexOf` loops, validators → `QRegularExpressionValidator`):
+  - **`wsjt_qt` builds.** That is all of the rig control: Hamlib, TCI, Flex,
+    HRD, DXLab, OmniRig, polling.
+  - `jtdxjt9`, `udp_daemon_jtdx`, `wsprd` and all the simulators build too.
+  - The `jtdx` target stops on 20 errors, all already listed in 2.1–2.3:
+    `QAudioDeviceInfo` missing (in `Configuration.cpp`, `mainwindow.h`,
+    `soundin.cpp`, `soundout.h`), QRegExp in `wsprnet.cpp`,
+    `MessageAggregator.cpp` and `decodedtext.cpp`, `random_shuffle`,
+    `toTime_t`, `SkipEmptyParts`, `QOverload::of`.
+  - `mainwindow.cpp` and `Configuration.cpp` cannot get past the missing audio
+    header, so their remaining errors appear only once audio is ported. The
+    Qt 5 probe (3.1) suggests few are left there.
+- **New items this build found,** now in 2.3: `QStandardPaths::DataLocation`
+  (15 files), `QFlags` → `QVariant` (10 sites), a missing `QIODevice` include,
+  `std::random_shuffle`, and Core5Compat lacking `QRegExpValidator` and
+  `QStringList::indexOf(QRegExp)` (2.2).
+- The Qt 6.12.1 install stays on HUB_NVME for the port. Delete
+  `claude-scratch/JTDX/qt6` if the port is not done.
 
 ## 4. Keeping qt@5 alive instead: options and cost
 
@@ -362,7 +407,7 @@ Suggested order (Manoj decides the releases):
    probe to `jtdx-vu`. They work on Qt 5.15 today and shrink the Qt 6 diff.
 2. **Port on a `qt6` branch.** First the CMake that supports both versions,
    then audio, then QRegExp and the small items, then the bundle and CI.
-   Install the Homebrew Qt 6 formulae on the Mac (Manoj's OK first).
+   Build against the official Qt 6.12.1 already on HUB_NVME (3.2).
 3. **Test** as in section 5, then send Qt 6 rcs to testers.
 4. **Remove the Qt 5 path** once a Qt 6 release has run for a few weeks.
 
@@ -375,5 +420,8 @@ stays unpatched. Use it only as the insurance in step 1, not as the plan.
 - Whether the Intel macOS zip stays after the change (aqtinstall universal Qt)
   or is dropped.
 - Pi: stay on Bookworm (Qt 6.4 minimum) or move meridianpi5 to Trixie (Qt 6.8).
-- The OK to `brew install` the Qt 6 formulae on the Mac and BlackHole for the
-  loopback tests.
+- Whether the port uses Homebrew's Qt 6 formulae (they need `qt@5` unlinked
+  on this Mac: they conflict with the force-linked qt@5) or the official Qt
+  through aqtinstall (already on HUB_NVME, no Homebrew change; my pick, and the
+  same Qt the Intel CI would use).
+- The OK to install BlackHole for the loopback tests.
