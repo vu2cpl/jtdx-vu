@@ -336,7 +336,8 @@ Tx message buttons moved from Misc to View (cd79a89f). Private counterpart
   macOS run 51710979437 on `jtdx-vu` (= rc5 code + HANDOVER), Intel job 14
   min on the keg cache (cache was 9 days old, still there; now refreshed).
   `JTDX-VU-0.7.8-rc5-macos-x86_64.zip` 36.4 MB, sha OK, x86_64, Info.plist
-  0.7.8-rc5, codesign OK; in `~/Desktop/jdxvu/test`. Not on the release.
+  0.7.8-rc5, codesign OK; in `~/Desktop/jdxvu/test`. Added to the rc5
+  pre-release with its .sha256 at Manoj's word (25-12-2026).
 
 ### 2026-12-25 — v0.7.8-rc4 pre-release
 
