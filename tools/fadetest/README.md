@@ -10,8 +10,8 @@ Used for the Waiting CALL / fade halt and queue-takeover tests in HANDOVER.md.
   one Reply to the first decode matching a text, like a JTAlert click.
 - `run.sh NAME TCIPORT UDPPORT HALTTXREPLYOTHER` - runs one test with a
   throw-away JTDX-VU profile; env `SCHED`, `TOTAL`, and `LOG` (a
-  wsjtx_log.adi to preload, see `logs/`), `FADE` (AutoSeq > Halt and queue
-  a faded-out DX, default true), `WAIT` (Faded-out DX wait, minutes, default
+  wsjtx_log.adi to preload, see `logs/`), `FADE` (the fade halt: AutoSeq > Faded-out DX wait
+  not Off, default true), `WAIT` (Faded-out DX wait, minutes, default
   2), `OUT` (output dir), `SKIP` (Skip Tx1), `SIG` (another signal
   folder), `REPLY` (text of the decode the UDP Reply goes to, default
   `CQ SP9IMY`), `JVU` / `CONF` (extra ini lines for the `[JTDXVU]` /

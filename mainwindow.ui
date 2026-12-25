@@ -4844,8 +4844,6 @@ list. The list can be maintained in Settings (F2).</string>
     <addaction name="separator"/>
     <addaction name="actionSingleShot"/>
     <addaction name="separator"/>
-    <addaction name="actionFadeHaltQueue"/>
-    <addaction name="separator"/>
     <addaction name="menuAuto_RX_frequency_Filter"/>
    </widget>
    <widget class="QMenu" name="menuDXpedition">

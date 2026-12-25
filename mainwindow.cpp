@@ -1371,8 +1371,8 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
   }
   {
     // JTDX-VU (Manoj, 2026-12-10): AutoSeq menu switches for the auto queue,
-    // its logging rule and the Special Message, after "Halt and queue a
-    // faded-out DX" and its wait submenu, in a group of their own
+    // its logging rule and the Special Message, after "Faded-out DX
+    // wait", in a group of their own
     auto * before = ui->menuAuto_RX_frequency_Filter->menuAction ();
     auto add = [this, before] (QString const& text, QString const& tip, QString const& key, bool def) {
       auto * a = new QAction {text, this};
@@ -4135,31 +4135,41 @@ bool MainWindow::nonstop_continue ()
 // the list to remove.
 void MainWindow::queueSetupUi ()
 {
-  // AutoSeq > Faded-out DX wait: how long a faded-out DX stays queued
-  // (Manoj, 2026-12-03; default 2 minutes)
+  // AutoSeq > Faded-out DX wait: Off (keep calling him, stock JTDX) or how long
+  // a faded-out DX stays queued (Manoj, 2026-12-03; default 2 minutes).
+  // Manoj 25-12-2026: one item, not a switch plus a submenu - the macOS menu
+  // bar cannot grey out a submenu entry. Off unticks the hidden
+  // actionFadeHaltQueue, which keeps the "FadeHaltQueue" setting.
   {
     auto * menu = new QMenu (tr ("Faded-out DX wait"), this);
     menu->setToolTipsVisible (true);
     auto * group = new QActionGroup (menu);
+    bool const haltOn = ui->actionFadeHaltQueue->isChecked ();
+    auto * off = menu->addAction (tr ("Off: keep calling him (as stock JTDX)"));
+    off->setCheckable (true);
+    off->setChecked (!haltOn);
+    off->setToolTip (tr ("A DX who is not decoded for 2 of your Rx periods in a row is called on, as stock JTDX does."));
+    group->addAction (off);
+    connect (off, &QAction::triggered, this, [this] {ui->actionFadeHaltQueue->setChecked (false);});
+    menu->addSeparator ();
     for (int min : {1, 2, 3, 5, 10, 0}) {
       auto * a = menu->addAction (0 == min ? tr ("No limit") : 1 == min ? tr ("1 minute") : tr ("%1 minutes").arg (min));
       a->setCheckable (true);
-      a->setChecked (min == m_fadeWaitMin);
-      a->setToolTip (tr ("A DX halted and queued because he faded out leaves the queue after this time without a decode of him.\n"
+      a->setChecked (haltOn && min == m_fadeWaitMin);
+      a->setToolTip (tr ("A DX not decoded for 2 of your Rx periods in a row is queued and Tx stops (or AutoSeq answers\n"
+                         "another caller). He leaves the queue after this time without a decode of him.\n"
                          "Then, if his QSO answered your CQ, CQ is called again; if you had replied to him, Tx stays off."));
       group->addAction (a);
       connect (a, &QAction::triggered, this, [this, min] {
+          ui->actionFadeHaltQueue->setChecked (true);
           // stations already waiting get the new time, counted from now
           m_fadeWaitMin = min;
           for (auto & d : m_fadeDeadline) d = QDateTime::currentMSecsSinceEpoch () + qint64 (min) * 60000;
         });
     }
-    // directly under "Halt and queue a faded-out DX", greyed out while that is off
-    // (Manoj, 25-12-2026: no wait period without the halt)
-    auto * afterHalt = ui->menuAutoSeq->actions ().value (ui->menuAutoSeq->actions ().indexOf (ui->actionFadeHaltQueue) + 1);
-    ui->menuAutoSeq->insertMenu (afterHalt, menu);
-    menu->menuAction ()->setEnabled (ui->actionFadeHaltQueue->isChecked ());
-    connect (ui->actionFadeHaltQueue, &QAction::toggled, menu->menuAction (), &QAction::setEnabled);
+    // after Single shot QSO, in a separator group of its own
+    ui->menuAutoSeq->insertMenu (ui->menuAuto_RX_frequency_Filter->menuAction (), menu);
+    ui->menuAutoSeq->insertSeparator (ui->menuAuto_RX_frequency_Filter->menuAction ());
     m_fadeTimeoutTimer.setInterval (5000);
     connect (&m_fadeTimeoutTimer, &QTimer::timeout, this, &MainWindow::fadeTimeout);
   }

@@ -320,22 +320,29 @@ Last updated: 2026-12-25
 
 ## What changed
 
-### 2026-12-25 — AutoSeq menu regrouped; dependent items greyed out (for the next rc)
+### 2026-12-25 — AutoSeq: one "Faded-out DX wait" item with Off; menu grouped (for the next rc)
 
-Manoj: "if fade out is not active, why have the menu for wait period?"
-**Faded-out DX wait** sat after the Special Message line, away from the
-switch it belongs to. Now (`queueSetupUi`, `mainwindow.ui`):
+Manoj: "if fade out is not active, why have the menu for wait period?" and
+"faded out dx wait itself should be selectable? why need 2 items?"
+**Halt and queue a faded-out DX** (switch) and **Faded-out DX wait**
+(submenu) are now one submenu, **AutoSeq > Faded-out DX wait**: **Off: keep
+calling him (as stock JTDX)** | 1, 2, 3, 5, 10 minutes, No limit. Off unticks
+`actionFadeHaltQueue`, which stays in the .ui but is no longer in any menu,
+so the `FadeHaltQueue` / `FadeWaitMinutes` ini keys and all code using them
+are unchanged; old settings show as Off or as the saved minutes.
 
-- the tail of AutoSeq is grouped with separators: Single shot QSO |
-  Halt and queue a faded-out DX + Faded-out DX wait | Auto queue, Log
-  auto-queued QSOs, Special Message | Auto RX frequency Filter | Auto CQ;
-- **Faded-out DX wait** is greyed out while **Halt and queue a faded-out
-  DX** is off, and **Log auto-queued QSOs without RR73 / 73** while
-  **Auto queue stations calling 4 times** is off (greyed, not hidden, so
-  nothing moves).
+Why not grey the submenu out: Qt 5 on macOS cannot. `menuAction ()->
+setEnabled`, `QMenu::setEnabled` and disabling the actions inside were all
+tried on the installed -priv build; AppKit still draws an item with a
+submenu as active (only the choices inside greyed). Checked with System
+Events (`enabled of menu item`) and Manoj's screenshots.
 
-Same change in jtdx-vu-private (where Hunt joins the auto-queue group).
-Builds clean on both trees. No behaviour change.
+Also: separators at the end of AutoSeq (Single shot QSO | Faded-out DX
+wait | Auto queue, Log auto-queued QSOs, Special Message | Auto RX
+frequency Filter | Auto CQ), and **Log auto-queued QSOs without RR73 /
+73** is greyed out while **Auto queue stations calling 4 times** is off (a
+plain item, so macOS greys it). Same change in jtdx-vu-private, where Hunt
+joins the auto-queue group. No behaviour change.
 
 ### 2026-12-24 — TCI TX level checked on air: same as MSHV; no code change
 

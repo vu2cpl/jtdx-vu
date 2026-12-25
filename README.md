@@ -283,8 +283,8 @@ or Pi 5 is recommended.
   A queued station picked while you were not calling CQ no longer sends
   you "back to CQ" when he fades out: Tx stops and waits for him.
   **Waiting CALL when the DX fades out** (since 0.7.7, asked for by
-  KK4CDK; on by default, switch it off with **AutoSeq > Halt and queue a
-  faded-out DX** to keep calling him as stock JTDX does): while AutoSeq
+  KK4CDK; on by default, switch it off with **AutoSeq > Faded-out DX wait > Off** to keep
+  calling him as stock JTDX does): while AutoSeq
   calls a station, Tx stops when he has
   not been decoded in 2 of your Rx periods in a row (QSB, a fading
   DXpedition), and he is queued. While he waits, the Enable Tx button
@@ -306,8 +306,7 @@ or Pi 5 is recommended.
   If someone calls you later, while he waits, Enable Tx goes back on and
   AutoSeq answers the caller; the queue calls him when that QSO is over.
   He waits at most **AutoSeq > Faded-out DX wait** (1, 2, 3, 5 or 10
-  minutes, or No limit; default 2 minutes; the submenu sits under the
-  halt switch and is greyed out while the halt is off). Then he leaves the queue and
+  minutes, or No limit; default 2 minutes). Then he leaves the queue and
   the DX call is cleared: if his QSO answered your CQ, CQ goes out again
   (Enable Tx on); if you had replied to him, Tx stays off. If Tx is on for
   someone else by then, he only leaves the queue.
