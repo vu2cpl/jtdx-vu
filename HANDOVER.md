@@ -332,6 +332,11 @@ Tx message buttons moved from Misc to View (cd79a89f). Private counterpart
   macOS job sat queued 15 min and was cancelled before any step (runner
   queue, not a build fault); not re-run. Deleted (release + tag) 25-12-2026
   at Manoj's word: rc5 replaces it.
+- Intel Mac zip of rc5 (Manoj: "can we create a intel mac app?"): manual
+  macOS run 51710979437 on `jtdx-vu` (= rc5 code + HANDOVER), Intel job 14
+  min on the keg cache (cache was 9 days old, still there; now refreshed).
+  `JTDX-VU-0.7.8-rc5-macos-x86_64.zip` 36.4 MB, sha OK, x86_64, Info.plist
+  0.7.8-rc5, codesign OK; in `~/Desktop/jdxvu/test`. Not on the release.
 
 ### 2026-12-25 — v0.7.8-rc4 pre-release
 
