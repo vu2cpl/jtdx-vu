@@ -1260,14 +1260,12 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
     m_dtColourAction->setToolTip (tr ("Show a decode's DT in amber beyond 0.5 s and red beyond 1.0 s,\n"
                                       "so a station whose clock (or yours) is off shows at a glance.\n"
                                       "Applies to new decode lines."));
-    ui->menuView->addAction (m_dtColourAction);
     ui->decodedTextBrowser->dtColour_ = ui->decodedTextBrowser2->dtColour_ = m_dtColourAction->isChecked ();
     connect (m_dtColourAction, &QAction::toggled, this, [this] (bool on) {
         ui->decodedTextBrowser->dtColour_ = ui->decodedTextBrowser2->dtColour_ = on;
       });
     auto action = new QAction {tr ("Band && Mode Buttons..."), this};
     action->setMenuRole (QAction::NoRole);
-    ui->menuView->addSeparator ();
     ui->menuView->addAction (action);
     connect (action, &QAction::triggered, this, [this] {m_switcher->settings_dialog (this);});
     // JTDX-VU: FlexRadio panel (VITA-49 rig) - made now and kept, so its
@@ -1284,6 +1282,10 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
     // hidden filter with text in it still applies.
     profileMenuSetup ();
     m_wantedShow = m_settings->value ("JTDXVU/WantedShow", 15).toInt () & 15;
+    // View: windows first (Waterfall ... FlexRadio Panel), then display options
+    // (Manoj 25-12-2026: Colour off-time DT sat among the windows)
+    ui->menuView->addSeparator ();
+    ui->menuView->addAction (m_dtColourAction);
     auto * menu = ui->menuView->addMenu (tr ("Wanted filters"));
     QStringList const names {tr ("Callsign"), tr ("Prefix"), tr ("Grid"), tr ("Country")};
     for (int i = 0; i < names.size (); ++i)
