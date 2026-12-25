@@ -330,7 +330,8 @@ Tx message buttons moved from Misc to View (cd79a89f). Private counterpart
   OK; zips in `~/Desktop/jdxvu/test` (rc3 zips trashed). Not mailed yet.
 - rc4 (`ca637998`, tagged an hour earlier) has only its Windows zip: its
   macOS job sat queued 15 min and was cancelled before any step (runner
-  queue, not a build fault); not re-run, rc5 replaces it.
+  queue, not a build fault); not re-run. Deleted (release + tag) 25-12-2026
+  at Manoj's word: rc5 replaces it.
 
 ### 2026-12-25 — v0.7.8-rc4 pre-release
 
