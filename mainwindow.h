@@ -11,7 +11,7 @@
 #include <QTimer>
 #include <QList>
 #include <QStringList>
-#include <QAudioDeviceInfo>
+#include "AudioCompat.hpp"
 #include <QScopedPointer>
 #include <QDir>
 #include <QProgressDialog>
@@ -411,10 +411,10 @@ private slots:
   void on_S_meter_button_clicked(bool checked);
 
 private:
-  Q_SIGNAL void initializeAudioOutputStream (QAudioDeviceInfo,
+  Q_SIGNAL void initializeAudioOutputStream (SoundCard,
       unsigned channels, unsigned msBuffered) const;
   Q_SIGNAL void stopAudioOutputStream () const;
-  Q_SIGNAL void startAudioInputStream (QAudioDeviceInfo const&,
+  Q_SIGNAL void startAudioInputStream (SoundCard const&,
       int framesPerBuffer, AudioDevice * sink,
       unsigned downSampleFactor, AudioDevice::Channel) const;
   Q_SIGNAL void suspendAudioInputStream () const;

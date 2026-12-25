@@ -6,6 +6,8 @@
 
 #include <qendian.h>
 #include <QAudioFormat>
+
+#include "AudioCompat.hpp"
 #include <QDateTime>
 #include <QDate>
 #include <QTime>
@@ -167,7 +169,19 @@ public:
     return reinterpret_cast<BroadcastAudioExtension *> (bext_.data ());
   }
 
+  // JTDX-VU: a RIFX (big-endian) file. Qt 6's QAudioFormat has no byte
+  // order, so it is kept here; on Qt 5 the format's own byte order counts too.
+  bool big_endian () const
+  {
+#if QT_VERSION >= QT_VERSION_CHECK (6, 0, 0)
+    return big_endian_;
+#else
+    return big_endian_ || QAudioFormat::BigEndian == format_.byteOrder ();
+#endif
+  }
+
   bool header_dirty_;
+  bool big_endian_ {false};
   QAudioFormat format_;
   QFile file_;
   QByteArray bext_;
@@ -231,13 +245,25 @@ bool BWFFile::impl::read_header ()
                       if (file_.read (reinterpret_cast<char *> (&fmt), sizeof fmt) != sizeof fmt) return false;
                       auto audio_format = be ? qFromBigEndian<quint16> (fmt.audio_format) : qFromLittleEndian<quint16> (fmt.audio_format);
                       if (audio_format != 0 && audio_format != 1) return false; // not PCM nor undefined
+                      big_endian_ = be;
+#if QT_VERSION < QT_VERSION_CHECK (6, 0, 0)
                       format_.setByteOrder (be ? QAudioFormat::BigEndian : QAudioFormat::LittleEndian);
+#endif
                       format_.setChannelCount (be ? qFromBigEndian<quint16> (fmt.num_channels) : qFromLittleEndian<quint16> (fmt.num_channels));
+#if QT_VERSION < QT_VERSION_CHECK (6, 0, 0)
                       format_.setCodec ("audio/pcm");
+#endif
                       format_.setSampleRate (be ? qFromBigEndian<quint32> (fmt.sample_rate) : qFromLittleEndian<quint32> (fmt.sample_rate));
                       int bits_per_sample {be ? qFromBigEndian<quint16> (fmt.bits_per_sample) : qFromLittleEndian<quint16> (fmt.bits_per_sample)};
+#if QT_VERSION >= QT_VERSION_CHECK (6, 0, 0)
+                      format_.setSampleFormat (8 == bits_per_sample ? QAudioFormat::UInt8
+                                               : 16 == bits_per_sample ? QAudioFormat::Int16
+                                               : 32 == bits_per_sample ? QAudioFormat::Int32
+                                               : QAudioFormat::Unknown);
+#else
                       format_.setSampleSize (bits_per_sample);
                       format_.setSampleType (8 == bits_per_sample ? QAudioFormat::UnSignedInt : QAudioFormat::SignedInt);
+#endif
                     }
                   else if (!memcmp (&wave_desc.id_, "data", 4))
                     {
@@ -277,11 +303,15 @@ bool BWFFile::impl::read_header ()
 bool BWFFile::impl::write_header (QAudioFormat format)
 {
   data_size_ = -1;
+#if QT_VERSION >= QT_VERSION_CHECK (6, 0, 0)
+  if (QAudioFormat::Unknown == format.sampleFormat ()) return false;
+#else
   if ("audio/pcm" != format.codec ()) return false;
+#endif
   if (!(file_.openMode () & WriteOnly)) return false;
   if (!file_.seek (0)) return false;
   header_length_ = 0;
-  bool be {QAudioFormat::BigEndian == format_.byteOrder ()};
+  bool be {big_endian ()};
   Desc desc {be ? "RIFX" : "RIFF"};
   if (file_.write (&desc, sizeof desc) != sizeof desc) return false;
   header_dirty_ = true;
@@ -295,7 +325,7 @@ bool BWFFile::impl::write_header (QAudioFormat format)
       fmt.sample_rate = qToBigEndian<quint32> (format.sampleRate ());
       fmt.byte_rate = qToBigEndian<quint32> (format.bytesForDuration (1000000));
       fmt.block_align = qToBigEndian<quint16> (format.bytesPerFrame ());
-      fmt.bits_per_sample = qToBigEndian<quint16> (format.sampleSize ());
+      fmt.bits_per_sample = qToBigEndian<quint16> (audio_compat::sample_bits (format));
       desc.set ("fmt", qToBigEndian<quint32> (sizeof fmt));
     }
   else
@@ -305,7 +335,7 @@ bool BWFFile::impl::write_header (QAudioFormat format)
       fmt.sample_rate = qToLittleEndian<quint32> (format.sampleRate ());
       fmt.byte_rate = qToLittleEndian<quint32> (format.bytesForDuration (1000000));
       fmt.block_align = qToLittleEndian<quint16> (format.bytesPerFrame ());
-      fmt.bits_per_sample = qToLittleEndian<quint16> (format.sampleSize ());
+      fmt.bits_per_sample = qToLittleEndian<quint16> (audio_compat::sample_bits (format));
       desc.set ("fmt", qToLittleEndian<quint32> (sizeof fmt));
     }
   if (file_.write (&desc, sizeof desc) != sizeof desc) return false;
@@ -321,7 +351,7 @@ bool BWFFile::impl::update_header ()
 {
   if (header_length_ < 0 || !(file_.openMode () & WriteOnly)) return false;
   auto position = file_.pos ();
-  bool be {QAudioFormat::BigEndian == format_.byteOrder ()};
+  bool be {big_endian ()};
   Desc desc;
   auto size = data_size_ < 0 ? file_.size () - header_length_ : data_size_;
   if (!file_.seek (header_length_ - sizeof desc)) return false;

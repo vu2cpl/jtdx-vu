@@ -79,7 +79,7 @@ namespace
     auto legacy_ini = config_path.absoluteFilePath (legacy_name + ".ini");
     if (!QFile::exists (legacy_ini)) return;
 
-    QDir data_dir {QStandardPaths::writableLocation (QStandardPaths::DataLocation)};
+    QDir data_dir {QStandardPaths::writableLocation (QStandardPaths::AppLocalDataLocation)};
     auto legacy_data = QDir {data_dir.absoluteFilePath ("..")}.absoluteFilePath (legacy_name);
     if (QDir {legacy_data}.exists () && !data_dir.exists ())
       copy_tree (legacy_data, data_dir.absolutePath ());
@@ -325,7 +325,13 @@ int main(int argc, char *argv[])
           localeUsedToDeterminateTranslators = QLocale (lang);
           
           /* load the system translations provided by Qt Currently None useable*/
-          has_style = translator_from_qt.load("qt_" + localeUsedToDeterminateTranslators.name(),QLibraryInfo::location(QLibraryInfo::TranslationsPath));
+          has_style = translator_from_qt.load("qt_" + localeUsedToDeterminateTranslators.name(),
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+            QLibraryInfo::path(QLibraryInfo::TranslationsPath)
+#else
+            QLibraryInfo::location(QLibraryInfo::TranslationsPath)
+#endif
+            );
           if (has_style) {
               qt_OK = a.installTranslator(&translator_from_qt);
           }

@@ -1,6 +1,8 @@
 #include "WSPRBandHopping.hpp"
 
 #include <QPointer>
+#include <QRandomGenerator>
+#include <random>
 #include <QSettings>
 #include <QBitArray>
 #include <QList>
@@ -387,9 +389,9 @@ auto WSPRBandHopping::next_hop (bool tx_enabled) -> Hop
             {
               // build new random permutations
               m_->rx_permutation_ = target_rx_bands.values ();
-              std::random_shuffle (std::begin (m_->rx_permutation_), std::end (m_->rx_permutation_));
+              std::shuffle (std::begin (m_->rx_permutation_), std::end (m_->rx_permutation_), std::mt19937 {QRandomGenerator::global ()->generate ()});
               m_->tx_permutation_ = target_tx_bands.values ();
-              std::random_shuffle (std::begin (m_->tx_permutation_), std::end (m_->tx_permutation_));
+              std::shuffle (std::begin (m_->tx_permutation_), std::end (m_->tx_permutation_), std::mt19937 {QRandomGenerator::global ()->generate ()});
               // qDebug () << "New random Rx permutation:" << m_->rx_permutation_
               //           << "random Tx permutation:" << m_->tx_permutation_;
             }

@@ -4,10 +4,11 @@
 
 #include <QObject>
 #include <QString>
-#include <QAudioOutput>
-#include <QAudioDeviceInfo>
+#include <QScopedPointer>
 
-class QAudioDeviceInfo;
+#include "AudioCompat.hpp"
+
+class QIODevice;
 
 // An instance of this sends audio data to a specified soundcard.
 
@@ -26,7 +27,7 @@ public:
   qreal attenuation () const;
 
 public Q_SLOTS:
-  void setFormat (QAudioDeviceInfo const& device, unsigned channels, int frames_buffered = 0);
+  void setFormat (SoundCard const& device, unsigned channels, int frames_buffered = 0);
   void restart (QIODevice *);
   void suspend ();
   void resume ();
@@ -47,7 +48,7 @@ private Q_SLOTS:
   void handleStateChanged (QAudio::State);
 
 private:
-  QScopedPointer<QAudioOutput> m_stream;
+  QScopedPointer<SoundOutputStream> m_stream;
   unsigned m_msBuffered;
   qreal m_volume;
 };

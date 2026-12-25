@@ -18,7 +18,7 @@ namespace
 void LogBook::init(const QString mycall,const QString mygrid,const QString mydate,
                    const QString clublogFile, bool clublogConfirmedOnly, const QString clublogSince, int lotwDays)
 {
-  QDir dataPath {QStandardPaths::writableLocation (QStandardPaths::DataLocation)};
+  QDir dataPath {QStandardPaths::writableLocation (QStandardPaths::AppLocalDataLocation)};
   QString countryDataFilename,lotwDataFilename;
   if (dataPath.exists (countryFileName))
     {

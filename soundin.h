@@ -6,12 +6,8 @@
 #include <QString>
 #include <QScopedPointer>
 #include <QPointer>
-#include <QAudioInput>
-
+#include "AudioCompat.hpp"
 #include "AudioDevice.hpp"
-
-class QAudioDeviceInfo;
-class QAudioInput;
 
 // Gets audio data from sound sample source and passes it to a sink device
 class SoundInput
@@ -30,7 +26,7 @@ public:
 
   // sink must exist from the start call until the next start call or
   // stop call
-  Q_SLOT void start(QAudioDeviceInfo const&, int framesPerBuffer, AudioDevice * sink, unsigned downSampleFactor, AudioDevice::Channel = AudioDevice::Mono);
+  Q_SLOT void start(SoundCard const&, int framesPerBuffer, AudioDevice * sink, unsigned downSampleFactor, AudioDevice::Channel = AudioDevice::Mono);
   Q_SLOT void suspend ();
   Q_SLOT void resume ();
   Q_SLOT void stop ();
@@ -44,7 +40,7 @@ private:
 
   bool audioError () const;
 
-  QScopedPointer<QAudioInput> m_stream;
+  QScopedPointer<SoundInputStream> m_stream;
   QPointer<AudioDevice> m_sink;
 };
 

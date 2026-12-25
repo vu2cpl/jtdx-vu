@@ -1,8 +1,5 @@
 #include "soundout.h"
 
-#include <QAudioDeviceInfo>
-#include <QAudioOutput>
-#include <QSysInfo>
 #include <qmath.h>
 #include <QDebug>
 
@@ -31,26 +28,25 @@ bool SoundOutput::audioError () const
   return result;
 }
 
-void SoundOutput::setFormat (QAudioDeviceInfo const& device, unsigned channels, int frames_buffered)
+void SoundOutput::setFormat (SoundCard const& device, unsigned channels, int frames_buffered)
 {
   Q_ASSERT (0 < channels && channels < 3);
   QAudioFormat format (device.preferredFormat ());
 //  qDebug () << "Preferred audio output format:" << format;
   format.setChannelCount (channels);
-  format.setCodec ("audio/pcm");
   format.setSampleRate (48000);
-  format.setSampleType (QAudioFormat::SignedInt);
-  format.setSampleSize (16);
-  format.setByteOrder (QAudioFormat::Endian (QSysInfo::ByteOrder));
+  audio_compat::set_pcm16 (format);
   if(!format.isValid ()) Q_EMIT error (tr ("Requested output audio format is not valid."));
   if(!device.isFormatSupported (format)) Q_EMIT error (tr ("Requested output audio format is not supported on device."));
   m_framesBuffered = frames_buffered;
 //  qDebug () << "Selected audio output format:" << format;
-  m_stream.reset (new QAudioOutput (device, format));
+  m_stream.reset (new SoundOutputStream (device, format));
   audioError ();
   m_stream->setVolume (m_volume);
-  m_stream->setNotifyInterval(100);
-  connect (m_stream.data(), &QAudioOutput::stateChanged, this, &SoundOutput::handleStateChanged);
+#if QT_VERSION < QT_VERSION_CHECK (6, 0, 0)
+  m_stream->setNotifyInterval(100);   // nothing connects to notify (); gone in Qt 6
+#endif
+  connect (m_stream.data(), &SoundOutputStream::stateChanged, this, &SoundOutput::handleStateChanged);
   //      qDebug() << "A" << m_volume << m_stream->notifyInterval();
 }
 
@@ -72,7 +68,9 @@ void SoundOutput::restart (QIODevice * source)
     if (m_framesBuffered > 0) { m_stream->setBufferSize (m_stream->format().bytesForFrames (m_framesBuffered)); }
   //  qDebug() << "B" << m_stream->bufferSize() <<
   //  m_stream->periodSize() << m_stream->notifyInterval();
-  m_stream->setCategory ("production");
+#if QT_VERSION < QT_VERSION_CHECK (6, 0, 0)
+  m_stream->setCategory ("production");   // PulseAudio role only; no Qt 6 equivalent
+#endif
   m_stream->start (source);
 }
 
@@ -109,7 +107,7 @@ void SoundOutput::handleStateChanged (QAudio::State newState)
     case QAudio::IdleState: Q_EMIT status (tr ("Idle")); break;
     case QAudio::ActiveState: Q_EMIT status (tr ("Sending")); break;
     case QAudio::SuspendedState: Q_EMIT status (tr ("Suspended")); break;
-#if QT_VERSION >= QT_VERSION_CHECK (5, 10, 0)
+#if QT_VERSION >= QT_VERSION_CHECK (5, 10, 0) && QT_VERSION < QT_VERSION_CHECK (6, 0, 0)
     case QAudio::InterruptedState: Q_EMIT status (tr ("Interrupted")); break;
 #endif
     case QAudio::StoppedState: if(audioError ()) Q_EMIT status (tr ("Error")); else Q_EMIT status (tr ("Stopped")); break;

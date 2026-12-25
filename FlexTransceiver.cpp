@@ -146,7 +146,7 @@ FlexTransceiver::FlexTransceiver (int slice, QString const& address, bool use_fo
   , tx_packet_count_ {0}
   , tx_sent_frames_ {0}
   , tx_gain_ {1.0f}
-  , debug_file_ {QDir (QStandardPaths::writableLocation (QStandardPaths::DataLocation)).absoluteFilePath ("jtdx_debug.txt").toStdString ()}
+  , debug_file_ {QDir (QStandardPaths::writableLocation (QStandardPaths::AppLocalDataLocation)).absoluteFilePath ("jtdx_debug.txt").toStdString ()}
 {
   auto const a = address.trimmed ();
   int const colon = a.lastIndexOf (':');
@@ -909,7 +909,7 @@ int FlexTransceiver::do_start (JTDXDateTime * jtdxtime)
   m_jtdxtime = jtdxtime;
   if (trace_) {fclose (trace_); trace_ = nullptr;}
   {
-    auto const dir = QStandardPaths::writableLocation (QStandardPaths::DataLocation);
+    auto const dir = QStandardPaths::writableLocation (QStandardPaths::AppLocalDataLocation);
     QDir {}.mkpath (dir);
     QString const path = QDir {dir}.absoluteFilePath ("flex_trace.txt");
     // A full trace starts over at the next connection (the old one kept as

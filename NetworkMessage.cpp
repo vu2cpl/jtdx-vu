@@ -3,6 +3,7 @@
 #include <exception>
 
 #include <QString>
+#include <QIODevice>
 #include <QByteArray>
 
 #include "pimpl_impl.hpp"

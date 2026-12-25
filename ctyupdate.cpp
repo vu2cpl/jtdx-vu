@@ -27,7 +27,7 @@ namespace
 
   QString data_path ()
   {
-    return QDir {QStandardPaths::writableLocation (QStandardPaths::DataLocation)}.absoluteFilePath (cty_file_name);
+    return QDir {QStandardPaths::writableLocation (QStandardPaths::AppLocalDataLocation)}.absoluteFilePath (cty_file_name);
   }
 
   QString version_of (QByteArray const& text)

@@ -11,7 +11,7 @@ namespace
 {
   QByteArray read_table (QString const& name)
   {
-    QDir const data {QStandardPaths::writableLocation (QStandardPaths::DataLocation)};
+    QDir const data {QStandardPaths::writableLocation (QStandardPaths::AppLocalDataLocation)};
     QFile file {data.exists (name) ? data.absoluteFilePath (name) : ":/" + name};
     // a Windows checkout embeds the tables with CRLF; a stray '\r' in a
     // state ends the line and leaves a blank row in Band Activity
@@ -23,7 +23,7 @@ namespace
     for (auto const& line : read_table (name).split ('\n'))
       {
         if (line.isEmpty () || line.startsWith ('#')) continue;
-        auto const f = QString::fromLatin1 (line).split (' ', QString::SkipEmptyParts);
+        auto const f = QString::fromLatin1 (line).split (' ', Qt::SkipEmptyParts);
         if (f.size () >= 2) into.insert (f[0], QStringList (f.mid (1)).join ('-'));
       }
   }

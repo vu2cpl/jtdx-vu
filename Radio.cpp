@@ -29,7 +29,7 @@ namespace Radio
   Frequency frequency (QVariant const& v, int scale, QLocale const& locale)
   {
     double value {0};
-    if (QVariant::String == v.type ())
+    if (QMetaType::QString == v.userType ())
       {
         value = locale.toDouble (v.value<QString> ());
       }
@@ -43,7 +43,7 @@ namespace Radio
   FrequencyDelta frequency_delta (QVariant const& v, int scale, QLocale const& locale)
   {
     double value {0};
-    if (QVariant::String == v.type ())
+    if (QMetaType::QString == v.userType ())
       {
         value = locale.toDouble (v.value<QString> ());
       }

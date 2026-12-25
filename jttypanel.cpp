@@ -179,7 +179,7 @@ JttyPanel::JttyPanel (QSettings * settings, QWidget * parent)
   };
   option (lowerCase_, "LowerCase");
   option (includeTime_, "IncludeTime");
-  connect (banks, QOverload<int>::of (&QButtonGroup::buttonClicked), this, [this] (int b) {showBank (b);});
+  connect (banks, &QButtonGroup::idClicked, this, [this] (int b) {showBank (b);});
   connect (setCombo_, QOverload<int>::of (&QComboBox::activated), this, [this] (int index) {
       JttySettings::setActiveSetName (settings_, setCombo_->itemText (index));
       reloadMacros ();

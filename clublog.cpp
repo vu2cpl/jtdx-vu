@@ -135,7 +135,7 @@ namespace
 
   QString data_dir ()
   {
-    return QStandardPaths::writableLocation (QStandardPaths::DataLocation);
+    return QStandardPaths::writableLocation (QStandardPaths::AppLocalDataLocation);
   }
 }
 

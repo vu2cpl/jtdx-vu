@@ -845,16 +845,61 @@ find_package (Usb REQUIRED)
 
 
 #
-# Qt5 setup
+# Qt setup
 #
+# JTDX-VU: builds against Qt 5.15 or Qt 6 (6.4 or later). Qt 5 is preferred
+# when both are on CMAKE_PREFIX_PATH, so existing build trees are unchanged;
+# pass -DJTDXVU_QT_MAJOR=6 (or put only a Qt 6 on the prefix path) for Qt 6.
+set (JTDXVU_QT_MAJOR "" CACHE STRING "Qt major version to build against: 5, 6 or empty for auto (Qt 5 first)")
+if (JTDXVU_QT_MAJOR)
+  find_package (QT NAMES Qt${JTDXVU_QT_MAJOR} COMPONENTS Core REQUIRED)
+else ()
+  find_package (QT NAMES Qt5 Qt6 COMPONENTS Core REQUIRED)
+endif ()
+message (STATUS "Building against Qt ${QT_VERSION}")
+if (QT_VERSION_MAJOR EQUAL 5 AND QT_VERSION VERSION_LESS 5.15)
+  message (FATAL_ERROR "Qt 5.15 or Qt 6 is required (found ${QT_VERSION})")
+endif ()
+if (QT_VERSION_MAJOR EQUAL 6 AND QT_VERSION VERSION_LESS 6.4)
+  message (FATAL_ERROR "Qt 6.4 or later is required (found ${QT_VERSION})")
+endif ()
 
 # Widgets finds its own dependencies.
-find_package (Qt5 COMPONENTS Widgets SerialPort Multimedia LinguistTools WebSockets REQUIRED)
+find_package (Qt${QT_VERSION_MAJOR} COMPONENTS Widgets SerialPort Multimedia LinguistTools WebSockets Network REQUIRED)
 
 if (WIN32)
   add_definitions (-DQT_NEEDS_QTMAIN)
-  find_package (Qt5AxContainer REQUIRED)
+  find_package (Qt${QT_VERSION_MAJOR} COMPONENTS AxContainer REQUIRED)
 endif (WIN32)
+
+# JTDX-VU: a force-linked Homebrew qt@5 puts Qt 5 headers in
+# /opt/homebrew/include, and the Boost / FFTW / Hamlib include dir is that same
+# folder, so a Qt 6 build would see Qt 5 headers. For Qt 6, swap any such dir
+# for a copy (symlinks) without the Qt* entries.
+function (jtdxvu_strip_qt_headers var)
+  set (dir_ "${${var}}")
+  if (QT_VERSION_MAJOR EQUAL 6 AND dir_ AND EXISTS "${dir_}/QtCore/qglobal.h")
+    string (MAKE_C_IDENTIFIER "${dir_}" id_)
+    set (clean_ "${CMAKE_BINARY_DIR}/include-noqt/${id_}")
+    if (NOT EXISTS "${clean_}")
+      file (MAKE_DIRECTORY "${clean_}")
+      file (GLOB entries_ RELATIVE "${dir_}" "${dir_}/*")
+      foreach (e_ ${entries_})
+        if (NOT e_ MATCHES "^[Qq]t")
+          file (CREATE_LINK "${dir_}/${e_}" "${clean_}/${e_}" SYMBOLIC)
+        endif ()
+      endforeach ()
+    endif ()
+    message (STATUS "${var}: ${dir_} has Qt 5 headers, using ${clean_}")
+    set (${var} "${clean_}" PARENT_SCOPE)
+  endif ()
+endfunction ()
+jtdxvu_strip_qt_headers (Boost_INCLUDE_DIRS)
+jtdxvu_strip_qt_headers (FFTW3_INCLUDE_DIRS)
+jtdxvu_strip_qt_headers (Hamlib_INCLUDE_DIR)
+if (TARGET Hamlib::Hamlib)
+  set_target_properties (Hamlib::Hamlib PROPERTIES INTERFACE_INCLUDE_DIRECTORIES "${Hamlib_INCLUDE_DIR}")
+endif ()
 
 #
 # sub-directories
@@ -889,10 +934,10 @@ if (WIN32)
   set (CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fno-keep-inline-dllexport")
 endif (WIN32)
 if (APPLE AND ${CMAKE_CXX_COMPILER_ID} STREQUAL "Clang")
-  set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++11 -stdlib=libc++")
+  set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++17 -stdlib=libc++")  # JTDX-VU: C++17 (Qt 6 needs it)
 else ()
   set (CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -pthread")
-  set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} --std=gnu++11 -pthread")
+  set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} --std=gnu++17 -pthread")
 endif ()
 
 
@@ -993,7 +1038,7 @@ endif ()
 #
 # stuff only qmake can tell us
 #
-get_target_property (QMAKE_EXECUTABLE Qt5::qmake LOCATION)
+get_target_property (QMAKE_EXECUTABLE Qt${QT_VERSION_MAJOR}::qmake LOCATION)
 function (QUERY_QMAKE VAR RESULT)
   exec_program (${QMAKE_EXECUTABLE} ARGS "-query ${VAR}" RETURN_VALUE return_code OUTPUT_VARIABLE output)
   if (NOT return_code)
@@ -1021,7 +1066,7 @@ set (CMAKE_AUTOMOC ON)
 set (CMAKE_INCLUDE_CURRENT_DIR ON)
 
 # project definitions
-add_definitions (-DQT5 -DCMAKE_BUILD -DBIGSYM=1)
+add_definitions (-DQT5 -DCMAKE_BUILD -DBIGSYM=1)  # QT5 means "Qt 5 or later" in the sources
 if (CMAKE_HOST_UNIX)
   add_definitions (-DUNIX)
 elseif (CMAKE_HOST_WIN32)
@@ -1068,13 +1113,13 @@ foreach (lang_ ${LANGUAGES})
 endforeach ()  
 if (UPDATE_TRANSLATIONS)
   message (STATUS "UPDATE_TRANSLATIONS option is set.")
-  qt5_create_translation (
+  qt_create_translation (
     QM_FILES ${wsjt_qt_UISRCS} ${wsjtx_UISRCS} ${wsjt_qt_CXXSRCS} ${wsjtx_CXXSRCS}
     ${TS_FILES}
     OPTIONS -source-language en_US
     )
 else ()
-  qt5_add_translation (QM_FILES ${TS_FILES})
+  qt_add_translation (QM_FILES ${TS_FILES})
 endif ()
 add_custom_target (translations DEPENDS ${QM_FILES})
 set_property (DIRECTORY PROPERTY CLEAN_NO_CUSTOM TRUE)
@@ -1117,11 +1162,11 @@ configure_file (jtdx.qrc.in jtdx.qrc @ONLY)
 
 
 # UI generation
-qt5_wrap_ui (wsjt_qt_GENUISRCS ${wsjt_qt_UISRCS})
-qt5_wrap_ui (wsjtx_GENUISRCS ${wsjtx_UISRCS})
+qt_wrap_ui (wsjt_qt_GENUISRCS ${wsjt_qt_UISRCS})
+qt_wrap_ui (wsjtx_GENUISRCS ${wsjtx_UISRCS})
 
 # Resource generation
-qt5_add_resources (wsjtx_RESOURCES_RCC 
+qt_add_resources (wsjtx_RESOURCES_RCC 
   ${CMAKE_BINARY_DIR}/jtdx.qrc
   contrib/QDarkStyleSheet/qdarkstyle/style.qrc
 )
@@ -1172,14 +1217,14 @@ endif (${OPENMP_FOUND} OR APPLE)
 add_library (wsjt_qt STATIC ${wsjt_qt_CXXSRCS} ${wsjt_qt_GENUISRCS} ${GENAXSRCS})
 # set wsjtx_udp exports to static variants
 target_compile_definitions (wsjt_qt PUBLIC UDP_STATIC_DEFINE)
-target_link_libraries (wsjt_qt Hamlib::Hamlib Qt5::Widgets Qt5::Network Qt5::WebSockets)
+target_link_libraries (wsjt_qt Hamlib::Hamlib Qt::Widgets Qt::Network Qt::WebSockets)
 #target_include_directories (wsjt_qt BEFORE PRIVATE ${hamlib_INCLUDE_DIRS})
 if (WIN32)
-  target_link_libraries (wsjt_qt Qt5::AxContainer Qt5::AxBase)
+  target_link_libraries (wsjt_qt Qt::AxContainer Qt::AxBase)
 endif (WIN32)
 
 add_library (wsjt_qtmm STATIC ${wsjt_qtmm_CXXSRCS} ${wsjt_qtmm_GENUISRCS})
-target_link_libraries (wsjt_qtmm Qt5::Multimedia)
+target_link_libraries (wsjt_qtmm Qt::Multimedia)
 
 add_executable (ft4sim lib/ft4/ft4sim.f90 jtdx.rc)
 target_link_libraries (ft4sim wsjt_fort wsjt_cxx)
@@ -1275,9 +1320,9 @@ if (${OPENMP_FOUND} OR APPLE)
 ##       Fortran_MODULE_DIRECTORY ${CMAKE_BINARY_DIR}/fortran_modules_omp
       )
   endif ()
-  target_link_libraries (jtdxjt9 wsjt_fort_omp wsjt_cxx Qt5::Core)
+  target_link_libraries (jtdxjt9 wsjt_fort_omp wsjt_cxx Qt::Core)
 else (${OPENMP_FOUND} OR APPLE)
-  target_link_libraries (jtdxjt9 wsjt_fort wsjt_cxx Qt5::Core)
+  target_link_libraries (jtdxjt9 wsjt_fort wsjt_cxx Qt::Core)
 endif (${OPENMP_FOUND} OR APPLE)
 
 # build the main application
@@ -1315,9 +1360,9 @@ set_target_properties (jtdx PROPERTIES
 
 target_include_directories (jtdx PRIVATE ${FFTW3_INCLUDE_DIRS})
 if (APPLE)
-  target_link_libraries (jtdx Qt5::SerialPort wsjt_fort wsjt_cxx wsjt_qt wsjt_qtmm ${FFTW3_LIBRARIES})
+  target_link_libraries (jtdx Qt::SerialPort wsjt_fort wsjt_cxx wsjt_qt wsjt_qtmm ${FFTW3_LIBRARIES})
 else (APPLE)
-  target_link_libraries (jtdx Qt5::SerialPort wsjt_fort_omp wsjt_cxx wsjt_qt wsjt_qtmm ${FFTW3_LIBRARIES})
+  target_link_libraries (jtdx Qt::SerialPort wsjt_fort_omp wsjt_cxx wsjt_qt wsjt_qtmm ${FFTW3_LIBRARIES})
   if (OpenMP_C_FLAGS)
     set_target_properties (jtdx PROPERTIES
       COMPILE_FLAGS "${OpenMP_C_FLAGS}"
@@ -1336,7 +1381,7 @@ endif ()
 
 add_resources (message_aggregator_RESOURCES /qss ${message_aggregator_STYLESHEETS})
 configure_file (message_aggregator.qrc.in message_aggregator.qrc @ONLY)
-qt5_add_resources (message_aggregator_RESOURCES_RCC 
+qt_add_resources (message_aggregator_RESOURCES_RCC 
   ${CMAKE_BINARY_DIR}/message_aggregator.qrc
   contrib/QDarkStyleSheet/qdarkstyle/style.qrc
 )
@@ -1345,7 +1390,7 @@ add_executable (message_aggregator
   jtdx.rc
   ${message_aggregator_RESOURCES_RCC}
   )
-target_link_libraries (message_aggregator wsjt_qt Qt5::Widgets)
+target_link_libraries (message_aggregator wsjt_qt Qt::Widgets)
 
 generate_version_info (udp_daemon_jtdx_VERSION_RESOURCES
   NAME udp_daemon_jtdx
@@ -1359,7 +1404,7 @@ add_executable (udp_daemon_jtdx
   jtdx.rc
   ${udp_daemon_jtdx_VERSION_RESOURCES}
   )
-target_link_libraries (udp_daemon_jtdx Qt5::Core Qt5::Network)
+target_link_libraries (udp_daemon_jtdx Qt::Core Qt::Network)
 
 if (WSJT_CREATE_WINMAIN)
   set_target_properties (message_aggregator PROPERTIES WIN32_EXECUTABLE ON)
@@ -1503,12 +1548,21 @@ if (NOT WIN32 AND NOT APPLE)
 endif (NOT WIN32 AND NOT APPLE)
 
 
+# JTDX-VU: Qt plugin folders to install. Qt 6 has no audio/ or accessible/
+# folder; its audio backends are in multimedia/ and HTTPS needs tls/.
+set (WSJT_QT_PLUGIN_DIRS)
+foreach (d_ platforms accessible audio multimedia tls imageformats)
+  if (EXISTS "${QT_PLUGINS_DIR}/${d_}")
+    list (APPEND WSJT_QT_PLUGIN_DIRS "${QT_PLUGINS_DIR}/${d_}")
+  endif ()
+endforeach ()
+
 #
 # bundle fixup only done in Release or MinSizeRel configurations
 #
 if (NOT is_debug_build)
 
-  get_target_property (QtCore_location Qt5::Core LOCATION)
+  get_target_property (QtCore_location Qt${QT_VERSION_MAJOR}::Core LOCATION)
   get_filename_component (QtCore_location ${QtCore_location} PATH)
   list (APPEND fixup_library_dirs ${QtCore_location})
 
@@ -1545,10 +1599,7 @@ if (NOT is_debug_build)
       # install required Qt plugins
       install (
 	DIRECTORY
-	${QT_PLUGINS_DIR}/platforms
-	${QT_PLUGINS_DIR}/audio
-	${QT_PLUGINS_DIR}/accessible
-	${QT_PLUGINS_DIR}/imageformats
+	${WSJT_QT_PLUGIN_DIRS}
 	DESTINATION ${WSJT_PLUGIN_DESTINATION}
 	CONFIGURATIONS Release MinSizeRel
 	#COMPONENT runtime
@@ -1593,10 +1644,7 @@ if (NOT is_debug_build)
       # install required Qt plugins
       install (
 	DIRECTORY
-	${QT_PLUGINS_DIR}/platforms
-	${QT_PLUGINS_DIR}/accessible
-	${QT_PLUGINS_DIR}/audio
-	${QT_PLUGINS_DIR}/imageformats
+	${WSJT_QT_PLUGIN_DIRS}
 	DESTINATION ${WSJT_PLUGIN_DESTINATION}
 	CONFIGURATIONS Release MinSizeRel
 	#COMPONENT runtime

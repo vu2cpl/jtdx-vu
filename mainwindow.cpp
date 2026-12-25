@@ -180,7 +180,7 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
   m_jtdxtime {new JTDXDateTime()},
 
   m_env {env},
-  m_dataDir {QStandardPaths::writableLocation (QStandardPaths::DataLocation)},
+  m_dataDir {QStandardPaths::writableLocation (QStandardPaths::AppLocalDataLocation)},
   m_valid {true},
   m_revision {revision ()},
   m_multiple {multiple},
@@ -1123,7 +1123,7 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
   connect (&m_wav_future_watcher, &QFutureWatcher<void>::finished, this, &MainWindow::diskDat);
 
 #if JTDX_DEBUG_TO_FILE
-  FILE * pFile = fopen (QDir(QStandardPaths::writableLocation (QStandardPaths::DataLocation)).absoluteFilePath ("jtdx_debug.txt").toStdString().c_str(),"a");  
+  FILE * pFile = fopen (QDir(QStandardPaths::writableLocation (QStandardPaths::AppLocalDataLocation)).absoluteFilePath ("jtdx_debug.txt").toStdString().c_str(),"a");  
   fprintf (pFile,"%s(%0.1f) JTDX v%s start, performance %d threads\n",m_jtdxtime->currentDateTimeUtc2().toString("hh:mm:ss.zzz").toStdString().c_str(),m_jtdxtime->GetOffset(),
       (version() + (m_tci ? " tci " : " ") + revision()).toStdString().c_str(),QThread::idealThreadCount ());
   fclose (pFile);
@@ -2439,7 +2439,11 @@ void MainWindow::dataSink(qint64 frames)
 //      cmnd=t3.left(i1+7) + t3.mid(i1+7);
       cmnd=t3.mid(0,i1+7) + t3.mid(i1+7);
       if(ui) ui->DecodeButton->setChecked (true);
-      p1.start(QDir::toNativeSeparators(cmnd));
+      {
+        // JTDX-VU: start(QString) is gone in Qt 6; split it the same way Qt 5 did
+        auto args = QProcess::splitCommand (QDir::toNativeSeparators (cmnd));
+        if (!args.isEmpty ()) { auto prog = args.takeFirst (); p1.start (prog, args); }
+      }
       statusUpdate ();
     }
     m_rxDone=true;
@@ -2456,11 +2460,9 @@ QString MainWindow::save_wave_file (QString const& name, short const * data, int
   // without suitable synchronization.
   //
   QAudioFormat format;
-  format.setCodec ("audio/pcm");
   format.setSampleRate (12000);
   format.setChannelCount (1);
-  format.setSampleSize (16);
-  format.setSampleType (QAudioFormat::SignedInt);
+  audio_compat::set_pcm16 (format);
   auto source = QString {"%1, %2"}.arg (my_callsign).arg (my_grid);
   auto comment = QString {"Mode=%1%2, Freq=%3%4"}
      .arg (mode)
@@ -3513,7 +3515,7 @@ void MainWindow::read_wav_file (QString const& fname)
     // zero unfilled remaining sample space
     std::memset (&dec_data.d2[0] + n, 0, max_bytes - n);
     if (11025 == file.format ().sampleRate ()) {
-      short sample_size = file.format ().sampleSize ();
+      short sample_size = audio_compat::sample_bits (file.format ());
       wav12_ (dec_data.d2, dec_data.d2, &frames_read, &sample_size);
     }
     dec_data.params.kin = frames_read;
@@ -5750,7 +5752,7 @@ void MainWindow::readFromStdout()                             //readFromStdout
             // qDebug() << "To PSKreporter:" << deCall << grid << frequency << msgmode << snr;
             psk_Reporter->addRemoteStation(deCall,grid,QString::number(frequency),msgmode,
                                            QString::number(snr),
-                                           QString::number(m_jtdxtime->currentDateTime2().toTime_t()));
+                                           QString::number(m_jtdxtime->currentDateTime2().toSecsSinceEpoch()));
           }
       }
     }
@@ -6172,7 +6174,7 @@ void MainWindow::guiUpdate()
 #endif
 
           if(m_config.write_decoded_debug()) {
-            QString autoseqa=ui->AutoSeqButton->text(); int indx=autoseqa.length()-1; QString autoseq="AutoSeq"+autoseqa[indx];
+            QString autoseqa=ui->AutoSeqButton->text(); int indx=autoseqa.length()-1; QString autoseq=QString {"AutoSeq"}+autoseqa[indx];
             out << m_jtdxtime->currentDateTimeUtc2().toString("yyyyMMdd_hhmmss.zzz") << "(" << m_jtdxtime->GetOffset() << ")"
                 << "  AF TX/RX " << ui->TxFreqSpinBox->value () << "/" << ui->RxFreqSpinBox->value ()
                 << "Hz " << autoseq << (m_autoseq ? "-On" : "-Off") << " AutoTx" 
@@ -6301,7 +6303,7 @@ void MainWindow::guiUpdate()
       if (f.open(QIODevice::WriteOnly | QIODevice::Text | QIODevice::Append)) {
         QTextStream out(&f);
         if(m_config.write_decoded_debug()) {
-          QString autoseqa=ui->AutoSeqButton->text(); int indx=autoseqa.length()-1; QString autoseq="AutoSeq"+autoseqa[indx];
+          QString autoseqa=ui->AutoSeqButton->text(); int indx=autoseqa.length()-1; QString autoseq=QString {"AutoSeq"}+autoseqa[indx];
           out << m_jtdxtime->currentDateTimeUtc2().toString("yyyyMMdd_hhmmss.zzz") << "(" << m_jtdxtime->GetOffset() << ")"
               << "  " << QCoreApplication::applicationName () << " v" << QCoreApplication::applicationVersion () << revision () <<" Transmitting " << qSetRealNumberPrecision (12)
               << (m_freqNominal / 1.e6) << " MHz + " << ui->TxFreqSpinBox->value () <<"Hz  " << m_modeTx << ":  " << m_currentMessage <<
@@ -10126,7 +10128,10 @@ void MainWindow::WSPR_scheduling ()
               m_config.bands ()->find (m_freqNominal).remove ('m');
           }
         }
-      if(!m_cmnd.isEmpty ()) p3.start(m_cmnd);     // Execute user's hardware controller
+      if(!m_cmnd.isEmpty ()) {     // Execute user's hardware controller
+        auto args = QProcess::splitCommand (m_cmnd);
+        if (!args.isEmpty ()) { auto prog = args.takeFirst (); p3.start (prog, args); }
+      }
 
       // Produce a short tuneup signal
       m_tuneup = false;
