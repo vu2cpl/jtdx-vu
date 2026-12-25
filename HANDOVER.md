@@ -320,6 +320,12 @@ Last updated: 2026-12-25
 
 ## What changed
 
+### 2026-12-25 — v0.7.8-rc5 pre-release
+
+Manoj: "make rc5 with this too". rc4 + Show tooltips in main window / Color
+Tx message buttons moved from Misc to View (cd79a89f). Private counterpart
+0.7.8-rc5-priv, installed.
+
 ### 2026-12-25 — v0.7.8-rc4 pre-release
 
 Manoj: "release as new rc both public and priv". rc3 + the menu work of
