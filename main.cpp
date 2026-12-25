@@ -21,6 +21,9 @@
 #include <QLockFile>
 #include <QFile>
 
+#if defined(Q_OS_WIN)
+#include <windows.h>  // AttachConsole: Qt 5 headers pulled this in, Qt 6 do not
+#endif
 #if QT_VERSION >= 0x050200
 #include <QCommandLineParser>
 #include <QCommandLineOption>
@@ -383,9 +386,10 @@ int main(int argc, char *argv[])
           // deal with Windows Vista and earlier input audio rate
           // converter problems
           downSampleFactor = settings.value ("Audio/DisableInputResampling",
-  #if defined (Q_OS_WIN)
+  #if defined (Q_OS_WIN) && QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
                                              // default to true for
                                              // Windows Vista and older
+                                             // (Qt 6 runs on Windows 10+ only)
                                              QSysInfo::WV_VISTA >= QSysInfo::WindowsVersion ? true : false
   #else
                                              false

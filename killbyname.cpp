@@ -1,3 +1,7 @@
+// Plain ANSI Win32 code (char buffers, ...A functions): Qt 6's CMake
+// targets define UNICODE, which would switch the Windows API to wide strings
+#undef UNICODE
+#undef _UNICODE
 #include <windows.h>
 #include <tlhelp32.h>
 #include <iostream>
