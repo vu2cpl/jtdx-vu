@@ -217,7 +217,7 @@ int ptt(int nport, int ntx, int* iptt, int* nopen)
 
   if(ntx && (!(*nopen))) {
     sprintf(s,"\\\\.\\COM%d",nport);
-    hFile=CreateFile(TEXT(s),GENERIC_WRITE,0,NULL,OPEN_EXISTING,
+    hFile=CreateFileA(s,GENERIC_WRITE,0,NULL,OPEN_EXISTING,
                      FILE_ATTRIBUTE_NORMAL,NULL);
     if(hFile==INVALID_HANDLE_VALUE) {
       QString t;
