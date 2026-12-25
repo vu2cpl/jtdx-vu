@@ -4,6 +4,12 @@ Written 25-12-2026 for Manoj VU2CPL. This plan only scopes the work: no app
 code was changed. Base: public `jtdx-vu` at `eccc44fb` (0.7.8-rc5) and
 private `jtdx-vu-private` at `4876a994` (0.7.8-rc5-priv).
 
+**Update 25-12-2026: the port has started on branch `qt6-port`** (local only,
+not pushed; `jtdx-vu`, Homebrew, the installed app and the shack inis are not
+touched). Manoj decided: **use the official Qt (aqtinstall), not Homebrew's
+Qt 6**, and **keep Intel Macs working as far as possible**. Progress is in
+section 7.
+
 ## 1. Why now
 
 - Homebrew deprecated `qt@5` (5.15.19) on **19-05-2026**, reason "unsupported".
@@ -417,11 +423,71 @@ stays unpatched. Use it only as the insurance in step 1, not as the plan.
 
 ### Open decisions for Manoj
 
-- Whether the Intel macOS zip stays after the change (aqtinstall universal Qt)
-  or is dropped.
+- ~~Whether the Intel macOS zip stays~~ Decided 25-12-2026: keep Intel as far
+  as possible (section 7.3).
 - Pi: stay on Bookworm (Qt 6.4 minimum) or move meridianpi5 to Trixie (Qt 6.8).
-- Whether the port uses Homebrew's Qt 6 formulae (they need `qt@5` unlinked
-  on this Mac: they conflict with the force-linked qt@5) or the official Qt
-  through aqtinstall (already on HUB_NVME, no Homebrew change; my pick, and the
-  same Qt the Intel CI would use).
+- ~~Homebrew Qt 6 or the official Qt~~ Decided 25-12-2026: the official Qt
+  through aqtinstall.
+- Intel: ship the Qt 6.8 LTS build for older Macs (macOS 12+), or require
+  macOS 14.4 with Qt 6.12 for everyone (section 7.3).
 - The OK to install BlackHole for the loopback tests.
+
+## 7. Progress on branch `qt6-port` (25-12-2026)
+
+### 7.1 Done
+
+One source tree builds against **Qt 5.15 or Qt 6 (6.4+)**. Qt 5 stays the
+default; `-DJTDXVU_QT_MAJOR=6` picks Qt 6.
+
+| Commit | What |
+|---|---|
+| `d2a3fe3f` | CMake for both Qt versions (C++17, Qt 5 headers from Homebrew kept out of a Qt 6 build); audio through `AudioCompat.hpp` (QAudioDevice/QAudioSource/QAudioSink on Qt 6); QRegExp → QRegularExpression; the small removals of 2.3 |
+| `55582621` | Settings readable both ways; `tools/settings_compat_test.cpp` |
+| `494e4936` | `macos-bundle.sh` takes the Qt from the build's CMake cache; `BUILD_DIR=` for another build folder; Qt 6 plugin checks |
+
+Results:
+
+- **Qt 5.15.19 (Homebrew) build:** 0 errors, all targets.
+- **Qt 6.12.1 (official) build:** 0 errors, all targets; bundles to a 134 MB
+  app (Qt 5: 80 MB) with `PlugIns/multimedia`, `tls`, `platforms`.
+- **Settings:** copies of all 7 shack inis (600–625 keys each). The Qt 6 build
+  reads every key with the same type and value as Qt 5; an ini written by the
+  Qt 6 build reads back in the Qt 5 build with no invalid keys. One break was
+  found and fixed: Qt 6 saved the waterfall palette under the name `Colours`,
+  which Qt 5 cannot read.
+- **Fake-TCI run (`tools/fadetest`, throwaway `-r` profile):** the Qt 6 app
+  decodes, takes the UDP Reply, runs AutoSeq and keys TX over TCI.
+
+### 7.2 Found on the way: SysV shared memory runs out
+
+Every app instance and every rx-hub decoder (`jtdxjt9`) holds one 13.7 MB
+SysV segment. macOS allows only `kern.sysv.shmall` = 25600 pages (~100 MB) in
+all, so the 8th segment fails with "Unable to create shared memory segment."
+Segments of crashed or killed processes stay behind (`ipcs -m`, NATTCH 0).
+This is the same on Qt 5; Qt 6 does not change it (`QSharedMemory::setKey`
+still uses SysV on macOS). It showed up here because test copies ran next to
+the 3 live rx-hub decoders and 3 orphaned segments. Worth a separate fix
+later: free orphans at start-up, or shrink `dec_data`.
+
+### 7.3 Intel Macs
+
+- The official **Qt 6.12** is universal (arm64 + x86_64) but needs
+  **macOS 14.4 Sonoma** or later. Many Intel Macs stop at macOS 12–13.
+- **Qt 6.8 LTS** (6.8.3 via aqtinstall, supported to 10-2029) runs on
+  **macOS 12 Monterey** and later. The code on `qt6-port` builds with 6.4+,
+  so the same tree works with 6.8.
+- The other libraries also set a minimum: Homebrew builds hamlib, fftw,
+  libusb and the gfortran runtime for the macOS it runs on (here macOS 26).
+  The Intel CI job must build them with `MACOSX_DEPLOYMENT_TARGET=12.0`
+  (or from source in the job) for the Qt 6.8 zip to start on macOS 12.
+- Suggested: Apple Silicon zip with Qt 6.12, Intel zip with Qt 6.8 LTS and
+  a macOS 12 minimum. Manoj decides.
+
+### 7.4 Still to do
+
+1. CI: `macos.yml` with aqtinstall (arm64 Qt 6.12; Intel Qt 6.8 LTS with a
+   macOS 12 target); `windows.yml` Qt 6 packages; Pi/CPack Qt 6 packages.
+2. Private tree: `rxhub-jt9d` links QtCore with a fixed `Versions/5` path;
+   Qt 6 frameworks use `Versions/A`. Not committed there yet.
+3. On-air tests from section 5: real soundcard RX/TX, Flex, Hamlib rigs,
+   a Qt 6.8 build on an Intel Mac, then tester rcs (Manoj calls them).
