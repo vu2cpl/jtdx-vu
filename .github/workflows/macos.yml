@@ -133,7 +133,8 @@ jobs:
       - name: Bundle
         run: |
           MIN_MACOS=15.0 ./macos-bundle.sh
-          VER=$(sed -n 's/^set (JTDXVU_VERSION \(.*\))/\1/p' Versions.cmake)
+          VER=$(sed -n 's/^#define JTDXVU_VERSION "\(.*\)"/\1/p' build/wsjtx_config.h)$(sed -n 's/^#define JTDXVU_VERSION_SUFFIX "\(.*\)"/\1/p' build/wsjtx_config.h)
+          test -n "$VER"
           echo "VER=$VER" >> $GITHUB_ENV
           # macos-bundle.sh already failed if a library outside the bundle is
           # loaded; MIN_MACOS=15.0 also fails it if anything needs a newer macOS

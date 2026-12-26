@@ -324,8 +324,9 @@ Last updated: 2026-12-25
 
 On Qt 6.7+ the Log QSO window handed back local time, so every logged QSO was off
 by the computer's time zone. Fixed in `logqso.cpp` on `qt6-port` only; releases are
-Qt 5 and never had it. The branch's CI zips of 25-12-2026 have the bug. Details:
-`docs/QT6-PLAN.md` 7.3a.
+Qt 5 and never had it. The branch's CI zips of 25-12-2026 have the bug and are
+named plain `0.7.8-rc5` like the Qt 5 release; Qt 6 builds are now labelled, first
+**0.7.8-rc5-qt6-utcfix**. Details: `docs/QT6-PLAN.md` 7.3a.
 
 ### 2026-12-25 — Qt 6 port on branch `qt6-port` (not merged, not released)
 

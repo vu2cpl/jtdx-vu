@@ -518,7 +518,11 @@ ahead in India). Decodes and ALL.TXT were right, and nothing looked wrong in the
 window at a station whose clock is on UTC. Fixed in the `LogQSO` constructor: both
 fields are set to UTC (`setTimeZone`, or `setTimeSpec` before Qt 6.7). Qt 5.15 was
 never affected, so no release has this bug. **The CI zips built from this branch
-on 25-12-2026 have it: don't log with them.**
+on 25-12-2026 have it: don't log with them.** They are also named plain
+`0.7.8-rc5`, the same as the Qt 5 release, so since 26-12-2026 Qt 6 builds carry a
+label after the version (`JTDXVU_QT6_LABEL` in `Versions.cmake`, first one
+**0.7.8-rc5-qt6-utcfix**) in the title, About, Info.plist and zip names. The update
+check still compares the plain version. Give each new Qt 6 test build its own label.
 
 ### 7.4 Still to do
 
