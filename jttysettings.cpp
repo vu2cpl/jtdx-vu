@@ -306,6 +306,9 @@ namespace JttySettings
   int autoCqMax (QSettings * s) {GroupGuard g {s}; return qMax (0, s->value ("AutoCqMax", 0).toInt ());}
   int autoCqMinutes (QSettings * s) {GroupGuard g {s}; return qBound (1, s->value ("AutoCqMinutes", 5).toInt (), 60);}
   bool autoCqStopOnMyCall (QSettings * s) {GroupGuard g {s}; return s->value ("AutoCqStopOnMyCall", true).toBool ();}
+  int sparseCqAfter (QSettings * s) {GroupGuard g {s}; return qBound (1, s->value ("SparseCqAfter", 5).toInt (), 50);}
+  int sparseCqWait (QSettings * s) {GroupGuard g {s}; return qBound (1, s->value ("SparseCqWait", 10).toInt (), 60);}
+  int sparseCqTests (QSettings * s) {GroupGuard g {s}; return qBound (1, s->value ("SparseCqTests", 2).toInt (), 10);}
   StationVar const stationVars[4] = {
     {"%OP",  "OpName",  QT_TRANSLATE_NOOP ("JttySettings", "Name (%OP)")},
     {"%QTH", "Qth",     QT_TRANSLATE_NOOP ("JttySettings", "QTH (%QTH)")},
@@ -334,6 +337,9 @@ JttySettingsPage::JttySettingsPage (QWidget * parent)
   , autoCqGap_ {new QSpinBox}
   , autoCqMax_ {new QSpinBox}
   , autoCqMinutes_ {new QSpinBox}
+  , sparseAfter_ {new QSpinBox}
+  , sparseWait_ {new QSpinBox}
+  , sparseTests_ {new QSpinBox}
   , stopOnMyCall_ {new QCheckBox {tr ("Stop when my call is decoded")}}
   , exchange_ {new QLineEdit}
   , setCombo_ {new QComboBox}
@@ -368,6 +374,26 @@ JttySettingsPage::JttySettingsPage (QWidget * parent)
   autoForm->addRow (tr ("Stop after"), autoCqMax_);
   autoForm->addRow (tr ("Time limit"), autoCqMinutes_);
   autoForm->addRow (stopOnMyCall_);
+
+  // JTDX-VU: Sparse CQ (FT modes), as conceptualised by Gerry G3WIP / VP8DPD
+  sparseAfter_->setRange (1, 50);
+  sparseAfter_->setSuffix (tr (" CQs"));
+  sparseAfter_->setToolTip (tr ("Sparse CQ starts after this many CQs in a row with no answer."));
+  sparseWait_->setRange (1, 60);
+  sparseWait_->setSuffix (tr (" min"));
+  sparseWait_->setToolTip (tr ("Time between test calls. Tx stays off, but a station that calls you\n"
+                               "in this time is answered and the QSO runs as usual."));
+  sparseTests_->setRange (1, 10);
+  sparseTests_->setSuffix (tr (" CQs"));
+  sparseTests_->setToolTip (tr ("CQs in each test call, each followed by its Rx period."));
+  auto sparseBox = new QGroupBox {tr ("Sparse CQ (FT8 / FT4 / FT2)")};
+  sparseBox->setToolTip (tr ("With Auto CQ and AutoSeq > Sparse CQ on: after the unanswered CQs, call only now\n"
+                             "and then to test a quiet band. Any answer goes back to normal Auto CQ.\n"
+                             "Sparse CQ as conceptualised by Gerry G3WIP / VP8DPD."));
+  auto sparseForm = new QFormLayout {sparseBox};
+  sparseForm->addRow (tr ("Start after"), sparseAfter_);
+  sparseForm->addRow (tr ("Wait between tests"), sparseWait_);
+  sparseForm->addRow (tr ("CQs per test"), sparseTests_);
 
 
   auto setsBox = new QGroupBox {tr ("Macro sets")};
@@ -432,7 +458,11 @@ JttySettingsPage::JttySettingsPage (QWidget * parent)
   station_[3]->setPlaceholderText (tr ("e.g. HEXBEAM"));
 
   auto top = new QHBoxLayout;
-  top->addWidget (autoBox);
+  auto left = new QVBoxLayout;
+  left->addWidget (autoBox);
+  left->addWidget (sparseBox);
+  left->addStretch ();
+  top->addLayout (left);
   top->addWidget (stationBox, 1);
   auto page = new QVBoxLayout {this};
   page->addLayout (top);
@@ -539,6 +569,9 @@ void JttySettingsPage::load (QSettings * s)
   autoCqMax_->setValue (autoCqMax (s));
   autoCqMinutes_->setValue (autoCqMinutes (s));
   stopOnMyCall_->setChecked (autoCqStopOnMyCall (s));
+  sparseAfter_->setValue (sparseCqAfter (s));
+  sparseWait_->setValue (sparseCqWait (s));
+  sparseTests_->setValue (sparseCqTests (s));
   for (int i = 0; i < 4; ++i) station_[i]->setText (stationValue (s, stationVars[i].key));
   sets_ = readSets (s);
   auto const active = activeSet (s).name;
@@ -564,6 +597,9 @@ void JttySettingsPage::save (QSettings * s)
   s->setValue ("AutoCqMax", autoCqMax_->value ());
   s->setValue ("AutoCqMinutes", autoCqMinutes_->value ());
   s->setValue ("AutoCqStopOnMyCall", stopOnMyCall_->isChecked ());
+  s->setValue ("SparseCqAfter", sparseAfter_->value ());
+  s->setValue ("SparseCqWait", sparseWait_->value ());
+  s->setValue ("SparseCqTests", sparseTests_->value ());
   for (int i = 0; i < 4; ++i) s->setValue (stationVars[i].key, station_[i]->text ().trimmed ().toUpper ());
   s->endGroup ();
 }

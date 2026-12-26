@@ -1002,6 +1002,22 @@ private:
   void updateCnsButton ();              // Auto CQ: FT-mode non-stop, or JTTY Auto CQ in JTTY
   void updateCnsCountdown ();           // the time left on the Auto CQ button, once a second
   QPushButton * m_cnsButton {nullptr};
+  // JTDX-VU Sparse CQ (FT modes), as conceptualised by Gerry G3WIP /
+  // VP8DPD: with Auto CQ on, after N unanswered CQs Tx holds the CQ
+  // and only tests the band every few minutes; any answer is a normal QSO
+  enum SparseState {SparseNormal, SparseWaiting, SparseTesting};
+  bool m_sparseCq {false};              // AutoSeq > Sparse CQ
+  SparseState m_sparseState {SparseNormal};
+  int m_sparseUnanswered {0};           // CQs sent in a row in normal Auto CQ
+  int m_sparseTestLeft {0};             // CQs still to send in this test
+  qint64 m_sparseNextMs {0};            // when the wait ends
+  qint64 m_sparsePeriod {-1};           // Tx period the hold was last decided for
+  bool m_sparseHeld {false};            // that decision
+  bool sparse_active () const;
+  bool nextTxIsCq () const;
+  bool sparseHoldTx ();                 // true: don't start this CQ
+  void sparseTxStarted (QString const& msg);
+  void sparseSetState (SparseState, QString const& why);
   bool jttyPickCall (QTextCursor cursor, bool quiet);   // word or selection -> DX Call
   void jttyClickOnCall (bool secondPane);
   bool jttyModulatorActive () const;

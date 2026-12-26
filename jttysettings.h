@@ -13,6 +13,7 @@
 //
 // Storage, group [JTTY]:
 //   AutoCqKey, AutoCqGap, AutoCqMax, AutoCqMinutes, AutoCqStopOnMyCall, ActiveMacroSet,
+//   SparseCqAfter, SparseCqWait, SparseCqTests (Sparse CQ, FT modes),
 //   OpName, Qth, Radio, Antenna (%OP %QTH %TX %ANT),
 //   and the array MacroSets/<n>/{name, Msg1..Msg24, Label1..Label24,
 //   exchange}.  Banks=3 marks the one-off migration that gave the built-in
@@ -68,6 +69,13 @@ namespace JttySettings
   int autoCqMinutes (QSettings *);      // 1..60, default 5: JTTY Auto CQ time limit, and the
                                         // Tx watchdog while Call Non-Stop is on in the FT modes
   bool autoCqStopOnMyCall (QSettings *);
+  // Sparse CQ (FT modes, AutoSeq > Sparse CQ with Auto CQ on), as
+  // conceptualised by Gerry G3WIP / VP8DPD: after sparseCqAfter
+  // unanswered CQs in a row, wait sparseCqWait minutes, call sparseCqTests
+  // CQs, and wait again until someone answers
+  int sparseCqAfter (QSettings *);      // 1..50, default 5
+  int sparseCqWait (QSettings *);       // minutes 1..60, default 10
+  int sparseCqTests (QSettings *);      // 1..10, default 2
   QString exchange (QSettings *);       // the active set's exchange
 
   // station details for macros: %OP name, %QTH location, %TX radio, %ANT antenna
@@ -96,6 +104,9 @@ private:
   QSpinBox * autoCqGap_;
   QSpinBox * autoCqMax_;
   QSpinBox * autoCqMinutes_;
+  QSpinBox * sparseAfter_;
+  QSpinBox * sparseWait_;
+  QSpinBox * sparseTests_;
   QCheckBox * stopOnMyCall_;
   QLineEdit * exchange_;      // the shown set's exchange
   QLineEdit * station_[4];    // %OP %QTH %TX %ANT

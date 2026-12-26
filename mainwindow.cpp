@@ -1333,6 +1333,22 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
                             "time limit in Settings > JTTY (5 min by default)."));
     ui->menuAutoSeq->addSeparator ();
     ui->menuAutoSeq->addAction (action);
+    // JTDX-VU Sparse CQ, as conceptualised by Gerry G3WIP / VP8DPD (first built in MSHV)
+    m_sparseCq = m_settings->value ("JTDXVU/SparseCq", false).toBool ();
+    auto sparse = new QAction {tr ("Sparse CQ"), this};
+    sparse->setCheckable (true);
+    sparse->setChecked (m_sparseCq);
+    sparse->setToolTip (tr ("With Auto CQ on (FT8 / FT4 / FT2): after some CQs in a row with no answer, Tx waits and\n"
+                            "only tests the band now and then (default: 5 CQs, then 2 CQs every 10 minutes;\n"
+                            "Settings > JTTY > Sparse CQ). A station that answers, or calls you while it\n"
+                            "waits, gets a normal QSO and Auto CQ goes on as usual. Sparse CQ as conceptualised by Gerry G3WIP / VP8DPD."));
+    connect (sparse, &QAction::toggled, this, [this] (bool on) {
+        m_sparseCq = on;
+        m_settings->setValue ("JTDXVU/SparseCq", on);
+        m_sparseUnanswered = 0;
+        sparseSetState (SparseNormal, on ? "switched on" : "switched off");
+      });
+    ui->menuAutoSeq->addAction (sparse);
     // "Auto CQ": Call Non-Stop in the FT modes, JTTY Auto CQ in JTTY.  It sits
     // in the right-hand button column directly under Monitor, in every mode,
     // so it is always in the same place (JTTY hides Bypass / 1 QSO / AnsB4,
@@ -4134,6 +4150,120 @@ bool MainWindow::nonstop_continue ()
   return true;
 }
 
+// ---- JTDX-VU: Sparse CQ ---------------------------------------------------
+// Sparse CQ as conceptualised by Gerry G3WIP / VP8DPD (first built in his MSHV, 12-2026):
+// on a flat band calling CQ every other period only stresses the Tx.  With
+// Auto CQ on, after SparseCqAfter CQs in a row that nobody answered, a CQ is
+// held at its Tx time (Enable Tx stays on) for SparseCqWait minutes; then
+// SparseCqTests CQs go out, each with its Rx period, and it waits again.  Any
+// other message - a station answered a CQ, or called us during the wait and
+// AutoSeq picked it - goes out as usual and puts it back to normal Auto CQ.
+// The Tx watchdog starts from full at every test, so it guards each burst.
+bool MainWindow::sparse_active () const
+{
+  return m_sparseCq && nonstop_active () && m_autoseq && m_mode.startsWith ("FT");
+}
+
+bool MainWindow::nextTxIsCq () const
+{
+  QString t;
+  switch (m_ntx)
+    {
+    case 1: t = ui->tx1->text (); break;
+    case 2: t = ui->tx2->text (); break;
+    case 3: t = ui->tx3->text (); break;
+    case 4: t = ui->tx4->text (); break;
+    case 5: t = ui->tx5->currentText (); break;
+    case 6: t = ui->tx6->text (); break;
+    case 7: t = ui->genMsg->text (); break;
+    case 8: t = ui->freeTextMsg->currentText (); break;
+    default: break;
+    }
+  t = t.trimmed ();
+  return t == "CQ" || t.startsWith ("CQ ");
+}
+
+void MainWindow::sparseSetState (SparseState state, QString const& why)
+{
+  if (state == m_sparseState) return;
+  m_sparseState = state;
+  if (m_config.write_decoded_debug ())
+    writeToALLTXT (QString {"Sparse CQ: %1 (%2)"}
+                   .arg (state == SparseWaiting ? "waiting" : state == SparseTesting ? "testing" : "normal Auto CQ", why));
+  updateCnsCountdown ();
+}
+
+// called at our Tx time while Enable Tx is on and nothing is on the air
+bool MainWindow::sparseHoldTx ()
+{
+  if (!sparse_active ())
+    {
+      m_sparseUnanswered = 0;
+      sparseSetState (SparseNormal, "Auto CQ, AutoSeq or Sparse CQ off");
+      return false;
+    }
+  // not a CQ: someone answered, or called during the wait - a normal QSO.
+  // Checked every time, so a decode ending after the hold was decided (the
+  // first seconds of the period) still lets the answer go out late
+  if (!nextTxIsCq ())
+    {
+      m_sparseUnanswered = 0;
+      sparseSetState (SparseNormal, "QSO");
+      return false;
+    }
+  qint64 const now = m_jtdxtime->currentMSecsSinceEpoch2 ();
+  qint64 const period = now / qint64 (m_TRperiod * 1000.0);
+  if (period == m_sparsePeriod) return m_sparseHeld;   // decided for this period
+  m_sparsePeriod = period;
+  qint64 const waitMs = qint64 (JttySettings::sparseCqWait (m_settings)) * 60000;
+  switch (m_sparseState)
+    {
+    case SparseNormal:
+      m_sparseHeld = m_sparseUnanswered >= JttySettings::sparseCqAfter (m_settings);
+      if (m_sparseHeld)
+        {
+          m_sparseNextMs = now + waitMs;
+          sparseSetState (SparseWaiting, QString {"%1 CQs unanswered"}.arg (m_sparseUnanswered));
+        }
+      break;
+    case SparseWaiting:
+      m_sparseHeld = now < m_sparseNextMs;
+      if (!m_sparseHeld)
+        {
+          m_sparseTestLeft = JttySettings::sparseCqTests (m_settings);
+          txwatchdog (false);   // the watchdog guards each test from full
+          sparseSetState (SparseTesting, "wait over");
+        }
+      break;
+    case SparseTesting:
+      m_sparseHeld = m_sparseTestLeft <= 0;
+      if (m_sparseHeld)
+        {
+          m_sparseNextMs = now + waitMs;
+          sparseSetState (SparseWaiting, "test unanswered");
+        }
+      break;
+    }
+  return m_sparseHeld;
+}
+
+// a transmission has started (not a restart, not Tune)
+void MainWindow::sparseTxStarted (QString const& msg)
+{
+  if (!sparse_active ()) return;
+  auto const m = msg.trimmed ();
+  if (m == "CQ" || m.startsWith ("CQ "))
+    {
+      if (m_sparseState == SparseNormal) ++m_sparseUnanswered;
+      else if (m_sparseState == SparseTesting) --m_sparseTestLeft;
+    }
+  else
+    {
+      m_sparseUnanswered = 0;
+      sparseSetState (SparseNormal, "QSO");
+    }
+}
+
 // ---- JTDX-VU: AutoSeq queue -----------------------------------------------
 // Right-click a decode > "Call CALL now": AutoSeq calls it the next time it is
 // decoded (any message, in QSO with others or not; see queuePickHeard), ahead
@@ -5933,6 +6063,9 @@ void MainWindow::guiUpdate()
     else m_bTxTime = (t2p >= tx1) and (t2p < tx2);
   }
   if(m_tune) m_bTxTime=true;                 //"Tune" takes precedence
+  // JTDX-VU Sparse CQ: hold a CQ while waiting between tests
+  if (m_bTxTime && !m_tune && !m_transmitting && g_iptt==0 && m_enableTx
+      && m_mode.startsWith ("FT") && sparseHoldTx ()) m_bTxTime = false;
 
   // JTDX-VU: a JTTY Send keys up without Enable Tx, like Tune does
   if(m_transmitting or m_enableTx or m_tune or (m_mode=="JTTY" and m_bTxTime)) {
@@ -6147,6 +6280,7 @@ void MainWindow::guiUpdate()
     m_curMsgTx = QString::fromLatin1 (msgsent);
     if(m_mode.startsWith("FT")) { m_curMsgTx.remove (QChar {'<'}); m_curMsgTx.remove (QChar {'>'}); }
     m_txRepeat = !m_tune && m_curMsgTx == m_lastMessageSent;   // JTDX-VU: same message as the last Tx
+    if (g_iptt==1 && iptt0==0 && !m_tune && !haltedEmpty) sparseTxStarted (m_curMsgTx);   // JTDX-VU Sparse CQ
     if (!m_tune && m_curMsgTx.contains ("RR73; ")) {   // JTDX-VU: SM on the air, its next station
       auto const w = m_curMsgTx.section ("; ", 1).simplified ().split (' ');
       if (w.size () >= 3) {m_smNext = w.at (0); m_smNextRpt = w.last ().toInt (); m_smNextMs = QDateTime::currentMSecsSinceEpoch ();
@@ -10391,6 +10525,20 @@ void MainWindow::updateCnsCountdown ()
           bool const counts = m_enableTx || m_transmitting || watchdog_counts ((now + tick_ms) / 1000);
           sec = counts ? (left_min - 1) * 60 + to_minute : left_min * 60;
         }
+    }
+  // JTDX-VU Sparse CQ: what it is doing, on the same two lines
+  if (!jtty && sparse_active () && m_sparseState != SparseNormal)
+    {
+      QString line2 = tr ("listening");
+      if (m_sparseState == SparseWaiting)
+        {
+          qint64 const left = m_sparseNextMs - m_jtdxtime->currentMSecsSinceEpoch2 ();
+          int const s = left > 0 ? int ((left + 999) / 1000) : 0;
+          line2 = tr ("next %1:%2").arg (s / 60).arg (s % 60, 2, 10, QChar {'0'});
+        }
+      auto const text = tr ("Sparse CQ") + "\n" + line2;
+      if (m_cnsButton->text () != text) m_cnsButton->setText (text);
+      return;
     }
   // the count goes on a second line so the button keeps its width: from 10
   // minutes up whole minutes (rounded up, like the "WD 6m" box), m:ss below
