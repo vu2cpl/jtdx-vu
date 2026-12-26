@@ -323,8 +323,9 @@ Last updated: 2026-12-26
 ### 2026-12-26 — Version 0.7.8-rc6 (not tagged)
 
 `Versions.cmake` bumped to 0.7.8-rc6 so the shack's Sparse CQ test build
-(0.7.8-rc6-priv-qt6) is told apart from rc5. Not tagged, no pre-release, and
-not pushed yet: Manoj tries Sparse CQ on air first, then calls the rc.
+(0.7.8-rc6-priv-qt6) is told apart from rc5. Not tagged, no pre-release.
+Manoj tested Sparse CQ on air (26-12-2026, "tested fine"); the three commits
+were pushed then. The rc6 tag / pre-release waits for Manoj to call it.
 
 ### 2026-12-26 — Sparse CQ (for the next rc)
 
@@ -349,7 +350,7 @@ sets Normal; this is checked every tick, so a decode ending in the first
 seconds of the period still gets its late start. The hold is decided once
 per Tx period. The Auto CQ button shows "Sparse CQ" / "next m:ss" or
 "listening" (fixed size, no move). ALL.TXT debug lines "Sparse CQ: ...".
-Not yet tried on air. Same day, after Manoj's first look: the Sparse CQ item
+Tested fine on air by Manoj the same day. Same day, after Manoj's first look: the Sparse CQ item
 is greyed out while Auto CQ is off (it could be ticked and did nothing). Not
 an Auto CQ submenu: the Qt 5 macOS menu bar cannot grey a submenu entry.
 
