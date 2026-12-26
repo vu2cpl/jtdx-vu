@@ -623,6 +623,18 @@ or Pi 5 is recommended.
   other (since v0.6.0): switching Auto CQ on clears 1 QSO, and pressing
   1 QSO during an Auto CQ run means "finish this QSO, then stop" - both go
   off when Tx halts after it.
+- **Sparse CQ** (AutoSeq menu, under Auto CQ; FT8 / FT4 / FT2; since
+  0.7.8-rc6). For a flat band or a high noise floor, where a CQ every other
+  period only stresses the Tx. With Auto CQ on, after 5 CQs in a row with no
+  answer Tx waits (Enable Tx stays on) and tests the band every 10 minutes
+  with 2 CQs, each followed by its Rx period. A station that answers a test
+  CQ, or calls you during the wait, gets a normal AutoSeq QSO, and Auto CQ
+  then goes on as usual until 5 more CQs go unanswered. The Auto CQ button
+  shows "Sparse CQ" with "next 9:40" while it waits and "listening" while it
+  tests. The three numbers are in Settings > JTTY > Sparse CQ. The Tx
+  watchdog starts from full at every test. Sparse CQ as conceptualised by
+  Gerry G3WIP / VP8DPD, who first built it in MSHV and tested it from the
+  Falklands.
 - **Enable Tx shows when it is armed** (since 0.7.7). While Enable Tx is
   off but something can switch it on by itself - **Auto CQ**, or a station
   in the AutoSeq queue - the button gets an orange border. Its tooltip

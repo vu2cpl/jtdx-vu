@@ -339,6 +339,31 @@ Qt 5 and never had it. The branch's CI zips of 25-12-2026 have the bug and are
 named plain `0.7.8-rc5` like the Qt 5 release; Qt 6 builds are now labelled, first
 **0.7.8-rc5-qt6-utcfix**. Details: `docs/QT6-PLAN.md` 7.3a.
 
+### 2026-12-26 — Sparse CQ (for the next rc)
+
+Gerry G3WIP / VP8DPD (Falklands for a month, flat bands, high noise in
+Stanley) sent his MSHV "sparse CQ" design, tested live on Debian 12 with an
+FT-857D. Manoj: use it in JTDX-VU, public and private, credit "Sparse CQ as
+conceptualised by Gerry". Options picked by Manoj: a separate tick
+**AutoSeq > Sparse CQ** (only acts with Auto CQ on; plain Auto CQ is
+unchanged), three settings with Gerry's defaults on **Settings > JTTY >
+Sparse CQ** (`[JTTY] SparseCqAfter` 5 CQs, `SparseCqWait` 10 min,
+`SparseCqTests` 2 CQs; tick is `JTDXVU/SparseCq`), the Tx watchdog restarts
+at each test burst, and, unlike Gerry's version, a station that calls during
+the wait **is answered**.
+
+How it works (`mainwindow.cpp`, "JTDX-VU: Sparse CQ"): `sparseHoldTx()` runs
+at our Tx time (Enable Tx on, nothing on the air, FT modes) and clears
+`m_bTxTime` to hold a CQ: Normal -> Waiting after N CQs counted at Tx start
+(`sparseTxStarted`), Waiting -> Testing when the wait ends (watchdog reset),
+Testing -> Waiting after the test CQs. Any next message that is not a CQ
+(AutoSeq picked an answer or a caller, at decode end as always) goes out and
+sets Normal; this is checked every tick, so a decode ending in the first
+seconds of the period still gets its late start. The hold is decided once
+per Tx period. The Auto CQ button shows "Sparse CQ" / "next m:ss" or
+"listening" (fixed size, no move). ALL.TXT debug lines "Sparse CQ: ...".
+Not yet tried on air.
+
 ### 2026-12-25 — Qt 6 port on branch `qt6-port` (not merged, not released)
 
 Homebrew disables `qt@5` on 19-05-2027, so the port to Qt 6 has started on
@@ -365,7 +390,6 @@ the testing).
   Intel, Windows 51785939227) after Qt 6 fixes for Intel (deployment target
   12.0) and Windows (ActiveQt/dumpcpp, UNICODE, windows.h, windeployqt6);
   details in QT6-PLAN 7.4. No tag, no release; `jtdx-vu` untouched.
-
 ### 2026-12-25 — v0.7.8-rc5 pre-release
 
 Manoj: "make rc5 with this too". rc4 + Show tooltips in main window / Color
