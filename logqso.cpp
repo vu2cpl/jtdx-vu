@@ -6,6 +6,8 @@
 #include <QStandardPaths>
 #include <QDir>
 #include <QDebug>
+#include <QTimeZone>
+#include <QDateTimeEdit>
 
 #include "JTDXMessageBox.hpp"
 
@@ -28,6 +30,18 @@ LogQSO::LogQSO(QSettings * settings, Configuration const * config, JTDXDateTime 
   ui->buttonBox->button(QDialogButtonBox::Cancel)->setText(tr("&Cancel"));
 //  setWindowTitle("JTDX " + versnumber.simplified () + " - Log QSO");
   setWindowTitle(QCoreApplication::applicationName () + " v" + QCoreApplication::applicationVersion () + " - Log QSO");
+
+  // JTDX-VU: the QSO times are UTC. From Qt 6.7 a QDateTimeEdit converts what
+  // it is given to its own time zone, which is local time unless told
+  // otherwise, so the log got local time marked as UTC.
+  for (auto * edit : {ui->start_date_time, ui->end_date_time})
+    {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 7, 0)
+      edit->setTimeZone (QTimeZone::UTC);
+#else
+      edit->setTimeSpec (Qt::UTC);
+#endif
+    }
 
   loadSettings ();
 }

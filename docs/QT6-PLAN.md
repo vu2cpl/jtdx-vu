@@ -393,7 +393,10 @@ Plan: build Qt 5 and Qt 6 apps from the same commit (the dual-version CMake in
 6. **Windows and Pi.** Send rc zips to the usual testers (Miguel KK4CDK has
    four Flex slices). Ask specifically about soundcard device selection after
    the upgrade. Run a headless start on meridianpi5 plus one RX test.
-7. **Soak.** Run Qt 6 -priv on the shack Mac for a week or two of normal
+7. **Log times.** With the computer on a time zone other than UTC, log a QSO by
+   hand and one automatically; compare TIME_ON / TIME_OFF in `wsjtx_log.adi` and
+   in the UDP ADIF with ALL.TXT.
+8. **Soak.** Run Qt 6 -priv on the shack Mac for a week or two of normal
    operating before a public release. Keep the last Qt 5 -priv app on HUB_NVME
    as the fallback, as is done for rcs now.
 
@@ -504,6 +507,18 @@ later: free orphans at start-up, or shrink `dec_data`.
     files) if anything needs more.
   - Rehearsed here on arm64 (Qt 6.8.3, macOS 12 target): the bundle reports
     minimum macOS 12.0 and passes the fake-TCI run (4 decodes, TX keyed).
+
+### 7.3a Found on the air: the QSO log got local time as UTC (fixed 26-12-2026)
+
+From Qt 6.7 a `QDateTimeEdit` converts the `QDateTime` it is given to its own
+time zone, which is local time unless set. `LogQSO` passes the QSO start and end
+through two of these fields, also for automatic logging, so `wsjtx_log.adi`,
+`wsjtx.log` and both UDP outputs carried local time marked as UTC (5 h 30 min
+ahead in India). Decodes and ALL.TXT were right, and nothing looked wrong in the
+window at a station whose clock is on UTC. Fixed in the `LogQSO` constructor: both
+fields are set to UTC (`setTimeZone`, or `setTimeSpec` before Qt 6.7). Qt 5.15 was
+never affected, so no release has this bug. **The CI zips built from this branch
+on 25-12-2026 have it: don't log with them.**
 
 ### 7.4 Still to do
 

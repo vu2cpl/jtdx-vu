@@ -320,6 +320,13 @@ Last updated: 2026-12-25
 
 ## What changed
 
+### 2026-12-26 — Qt 6 branch: QSO log times are UTC again
+
+On Qt 6.7+ the Log QSO window handed back local time, so every logged QSO was off
+by the computer's time zone. Fixed in `logqso.cpp` on `qt6-port` only; releases are
+Qt 5 and never had it. The branch's CI zips of 25-12-2026 have the bug. Details:
+`docs/QT6-PLAN.md` 7.3a.
+
 ### 2026-12-25 — Qt 6 port on branch `qt6-port` (not merged, not released)
 
 Homebrew disables `qt@5` on 19-05-2027, so the port to Qt 6 has started on
