@@ -623,7 +623,8 @@ or Pi 5 is recommended.
   other (since v0.6.0): switching Auto CQ on clears 1 QSO, and pressing
   1 QSO during an Auto CQ run means "finish this QSO, then stop" - both go
   off when Tx halts after it.
-- **Sparse CQ** (AutoSeq menu, under Auto CQ; FT8 / FT4 / FT2; since
+- **Sparse CQ** (AutoSeq menu, under Auto CQ and greyed out while Auto CQ
+  is off; FT8 / FT4 / FT2; since
   0.7.8-rc6). For a flat band or a high noise floor, where a CQ every other
   period only stresses the Tx. With Auto CQ on, after 5 CQs in a row with no
   answer Tx waits (Enable Tx stays on) and tests the band every 10 minutes

@@ -343,7 +343,9 @@ sets Normal; this is checked every tick, so a decode ending in the first
 seconds of the period still gets its late start. The hold is decided once
 per Tx period. The Auto CQ button shows "Sparse CQ" / "next m:ss" or
 "listening" (fixed size, no move). ALL.TXT debug lines "Sparse CQ: ...".
-Not yet tried on air.
+Not yet tried on air. Same day, after Manoj's first look: the Sparse CQ item
+is greyed out while Auto CQ is off (it could be ticked and did nothing). Not
+an Auto CQ submenu: the Qt 5 macOS menu bar cannot grey a submenu entry.
 
 ### 2026-12-25 — v0.7.8-rc5 pre-release
 

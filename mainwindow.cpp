@@ -1338,7 +1338,9 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
     auto sparse = new QAction {tr ("Sparse CQ"), this};
     sparse->setCheckable (true);
     sparse->setChecked (m_sparseCq);
-    sparse->setToolTip (tr ("With Auto CQ on (FT8 / FT4 / FT2): after some CQs in a row with no answer, Tx waits and\n"
+    sparse->setEnabled (m_nonstop);   // greyed out while Auto CQ is off (Manoj 26-12-2026)
+    sparse->setToolTip (tr ("Needs Auto CQ (greyed out while it is off).\n"
+                            "With Auto CQ on (FT8 / FT4 / FT2): after some CQs in a row with no answer, Tx waits and\n"
                             "only tests the band now and then (default: 5 CQs, then 2 CQs every 10 minutes;\n"
                             "Settings > JTTY > Sparse CQ). A station that answers, or calls you while it\n"
                             "waits, gets a normal QSO and Auto CQ goes on as usual. Sparse CQ as conceptualised by Gerry G3WIP / VP8DPD."));
@@ -1371,8 +1373,9 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
     int const column_index = ui->verticalLayout_2->indexOf (ui->monitorButton) + 1;
     ui->verticalLayout_2->insertWidget (column_index, button);
 
-    auto set = [this, action] (bool on) {
+    auto set = [this, action, sparse] (bool on) {
         m_nonstop = on;
+        sparse->setEnabled (on);   // JTDX-VU: Sparse CQ only means something with Auto CQ
         // JTDX-VU: Auto CQ and 1 QSO exclude each other - Auto CQ on clears 1 QSO
         m_stopAfterQso = false;
         if (on && ui->actionSingleShot->isChecked ()) ui->actionSingleShot->setChecked (false);
