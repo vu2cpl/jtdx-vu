@@ -320,6 +320,12 @@ Last updated: 2026-12-26
 
 ## What changed
 
+### 2026-12-26 — Version 0.7.8-rc6 (not tagged)
+
+`Versions.cmake` bumped to 0.7.8-rc6 so the shack's Sparse CQ test build
+(0.7.8-rc6-priv-qt6) is told apart from rc5. Not tagged, no pre-release, and
+not pushed yet: Manoj tries Sparse CQ on air first, then calls the rc.
+
 ### 2026-12-26 — Sparse CQ (for the next rc)
 
 Gerry G3WIP / VP8DPD (Falklands for a month, flat bands, high noise in
