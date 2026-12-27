@@ -19,6 +19,7 @@
 #include <QRandomGenerator>
 #endif
 #include "commons.h"
+#include "AudioDevice.hpp"   // JTDX-VU: g_vuTciTxGain, the TX slider's level
 #include "JTDXDateTime.h"
 #include "flexshared.h"
 #include "revision_utils.hpp"
@@ -1174,25 +1175,14 @@ void FlexTransceiver::do_audio (bool on)
 void FlexTransceiver::do_period (double period) {m_period = period;}
 void FlexTransceiver::do_blocksize (qint32 blocksize) {m_samplesPerFFT = blocksize;}
 
-// The TX slider: with DAX the radio's RF power is its own business; the
-// slider attenuates the audio we send, 0 dB at the top
-// The TX slider is the radio's RF power, as it is the SDR program's drive with
-// TCI (same scale: drive = 100 - volume x 2.2222, slider = 4.5 x drive): the
-// slider follows the radio (update_drive in do_poll; a Flex keeps RF power per
-// band), and only a slider move sends a new value - nothing at start-up, and
-// nothing before the radio has said what it is set to.  While tuning it is the
-// radio's tune power instead.  The DAX audio itself always goes at full scale.
-void FlexTransceiver::do_txvolume (qreal volume)
+// JTDX-VU (Manoj, 28-12-2026): the TX slider is the transmit audio level, as
+// with TCI and a sound card and as in MSHV: the DAX samples are scaled by
+// g_vuTciTxGain (set by the main window's slider) in the TX packet loop.  The
+// radio's RF / tune power is its own business (the Flex panel or SmartSDR).
+// Until 19-12-2026 the slider set "transmit set rfpower"; that call is gone
+// from the main window, and this stays a no-op so nothing sets it by accident.
+void FlexTransceiver::do_txvolume (qreal)
 {
-  tx_gain_ = 1.0f;
-  int const drive = qBound (0, int (std::lround (100. - volume * 2.2222222)), 100);
-  int & radio = m_tuning ? radio_tunepower_ : radio_rfpower_;
-  char const * key = m_tuning ? "tunepower" : "rfpower";
-  if (!ready_ || radio < 0 || drive == radio) return;
-  trace (QString ("TX slider -> transmit set %1=%2 (was %3)").arg (key).arg (drive).arg (radio));
-  send (QString ("transmit set %1=%2").arg (key).arg (drive));
-  radio = drive;
-  FlexShared::instance ().update ([this] (FlexStatus & st) {st.rfpower = radio_rfpower_; st.tunepower = radio_tunepower_;});
 }
 
 void FlexTransceiver::do_tune (bool newState)
@@ -1530,6 +1520,7 @@ void FlexTransceiver::on_tx_tick ()
       put_be32 (d + 8, 0x00001C2D);                         // FlexRadio OUI
       put_be32 (d + 12, flex_tx_class);
       put_be32 (d + 16, 0); put_be32 (d + 20, 0); put_be32 (d + 24, 0);
+      tx_gain_ = g_vuTciTxGain.load (std::memory_order_relaxed);   // the TX slider
       for (int i = 0; i < flex_frames_per_packet; ++i)
         {
           float v = frames48[i * 4] * tx_gain_ * 32767.0f;   // L of every second 48 kHz frame
