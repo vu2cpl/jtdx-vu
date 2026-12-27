@@ -325,7 +325,12 @@ Last updated: 2026-12-27
 Manoj: "put sparse cq on qt6-port too". `022ad9b2` and `a39bc26f` from
 `jtdx-vu` cherry-picked (HANDOVER conflict only). Same base number as
 `jtdx-vu` (0.7.8-rc6, untagged), label `-qt6`: builds read 0.7.8-rc6-qt6.
-No zips built yet.
+Zips from GitHub runs macos 52043203644 / windows 52043206756 (all three
+start-tested: both Mac zips off-screen here, Windows on the .170 PC). Public
+pre-release **v0.7.8-rc6-qt6** (not latest) made by Manoj's choice with those
+tested zips; the runs its tag started (52046928439/500) were cancelled so they
+would not replace them. Note for next time: a `v*` tag rebuilds and clobbers.
+Tester mail (Ranjith VU2OY, Adersh, Miguel KK4CDK) in ~/projects/JTDX-records.
 
 ### 2026-12-27 — Qt 6 branch: the Windows zip never started; dead controls
 
