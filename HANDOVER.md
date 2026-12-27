@@ -320,6 +320,13 @@ Last updated: 2026-12-27
 
 ## What changed
 
+### 2026-12-27 — Qt 6 branch: Sparse CQ, label 0.7.8-rc6-qt6
+
+Manoj: "put sparse cq on qt6-port too". `022ad9b2` and `a39bc26f` from
+`jtdx-vu` cherry-picked (HANDOVER conflict only). Same base number as
+`jtdx-vu` (0.7.8-rc6, untagged), label `-qt6`: builds read 0.7.8-rc6-qt6.
+No zips built yet.
+
 ### 2026-12-27 — Qt 6 branch: the Windows zip never started; dead controls
 
 - `jtdx.exe` ran the `ft4sim` helper's `main` and ended with code 0, no message.
