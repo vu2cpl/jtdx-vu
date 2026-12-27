@@ -76,7 +76,7 @@ private slots:
   void on_spec2dComboBox_currentIndexChanged(int n);
   void on_fSplitSpinBox_valueChanged(int n);
   void on_fStartSpinBox_valueChanged(int n);
-  void on_paletteComboBox_activated(const QString &palette);
+  void on_paletteComboBox_activated(int index);
   void on_timestampComboBox_currentIndexChanged(int n);
   void on_cbScale_toggled(bool b);
   void on_cbFlatten_toggled(bool b);

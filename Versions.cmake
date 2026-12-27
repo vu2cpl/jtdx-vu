@@ -6,7 +6,7 @@ set (JTDXVU_VERSION 0.7.8-rc5)
 # names), so a test build is not taken for the Qt 5 release of the same number.
 # Not part of JTDXVU_VERSION: the update check must still read a plain X.Y.Z-rcN.
 # Change it with every Qt 6 test build that behaves differently.
-set (JTDXVU_QT6_LABEL "-qt6-utcfix")
+set (JTDXVU_QT6_LABEL "-qt6-fix2")
 
 # Version number components (upstream JTDX base, left as released)
 set (WSJTX_VERSION_MAJOR 2)

@@ -320,13 +320,15 @@ Last updated: 2026-12-27
 
 ## What changed
 
-### 2026-12-27 — Qt 6 branch: the Windows zip never started
+### 2026-12-27 — Qt 6 branch: the Windows zip never started; dead controls
 
 - `jtdx.exe` ran the `ft4sim` helper's `main` and ended with code 0, no message.
   The three simulators are out of `wsjt_FSRCS`; `windows.yml` now has a start
   check. A CI build has to confirm it. Details: `docs/QT6-PLAN.md` 7.3b.
-- Open, same document 7.3c: some controls are not connected on Qt 6, among them
-  the "Next" dots of Tx 1-6. No release has either fault (all are Qt 5).
+- Also fixed (7.3c): controls that did nothing on Qt 6: the "Next" dots of Tx 1-6,
+  the waterfall palette, WSPR Tx power, and five CAT/PTT button groups in
+  Preferences. No release has either fault (all are Qt 5).
+- New label for the test zips: **0.7.8-rc5-qt6-fix2**.
 
 ### 2026-12-26 — Qt 6 branch: QSO log times are UTC again
 

@@ -455,11 +455,11 @@ private:
   Q_SLOT void on_PTT_port_combo_box_activated (int);
   Q_SLOT void on_CAT_port_combo_box_activated (int);
   Q_SLOT void on_CAT_serial_baud_combo_box_currentIndexChanged (int);
-  Q_SLOT void on_CAT_data_bits_button_group_buttonClicked (int);
-  Q_SLOT void on_CAT_stop_bits_button_group_buttonClicked (int);
-  Q_SLOT void on_CAT_handshake_button_group_buttonClicked (int);
+  Q_SLOT void on_CAT_data_bits_button_group_idClicked (int);
+  Q_SLOT void on_CAT_stop_bits_button_group_idClicked (int);
+  Q_SLOT void on_CAT_handshake_button_group_idClicked (int);
   Q_SLOT void on_CAT_poll_interval_spin_box_valueChanged (int);
-  Q_SLOT void on_split_mode_button_group_buttonClicked (int);
+  Q_SLOT void on_split_mode_button_group_idClicked (int);
   Q_SLOT void on_test_CAT_push_button_clicked ();
   Q_SLOT void on_test_PTT_push_button_clicked (bool checked);
   Q_SLOT void on_force_DTR_combo_box_currentIndexChanged (int);
@@ -471,7 +471,7 @@ private:
   Q_SLOT void on_sound_output_combo_box_currentTextChanged (QString const&);
   Q_SLOT void on_add_macro_push_button_clicked (bool = false);
   Q_SLOT void on_delete_macro_push_button_clicked (bool = false);
-  Q_SLOT void on_PTT_method_button_group_buttonClicked (int);
+  Q_SLOT void on_PTT_method_button_group_idClicked (int);
   Q_SLOT void on_callsign_line_edit_textChanged ();
   Q_SLOT void on_grid_line_edit_textChanged ();
   Q_SLOT void on_grid_line_edit_editingFinished ();
@@ -5435,7 +5435,7 @@ void Configuration::impl::on_CAT_serial_baud_combo_box_currentIndexChanged (int 
   set_rig_invariants ();
 }
 
-void Configuration::impl::on_CAT_handshake_button_group_buttonClicked (int /* id */)
+void Configuration::impl::on_CAT_handshake_button_group_idClicked (int /* id */)
 {
   set_rig_invariants ();
 }
@@ -5454,12 +5454,12 @@ void Configuration::impl::on_rig_combo_box_currentIndexChanged (int /* index */)
   }
 }
 
-void Configuration::impl::on_CAT_data_bits_button_group_buttonClicked (int /* id */)
+void Configuration::impl::on_CAT_data_bits_button_group_idClicked (int /* id */)
 {
   set_rig_invariants ();
 }
 
-void Configuration::impl::on_CAT_stop_bits_button_group_buttonClicked (int /* id */)
+void Configuration::impl::on_CAT_stop_bits_button_group_idClicked (int /* id */)
 {
   set_rig_invariants ();
 }
@@ -5469,7 +5469,7 @@ void Configuration::impl::on_CAT_poll_interval_spin_box_valueChanged (int /* val
   set_rig_invariants ();
 }
 
-void Configuration::impl::on_split_mode_button_group_buttonClicked (int /* id */)
+void Configuration::impl::on_split_mode_button_group_idClicked (int /* id */)
 {
   set_rig_invariants ();
 }
@@ -5515,7 +5515,7 @@ void Configuration::impl::on_force_RTS_combo_box_currentIndexChanged (int /* ind
   set_rig_invariants ();
 }
 
-void Configuration::impl::on_PTT_method_button_group_buttonClicked (int /* id */)
+void Configuration::impl::on_PTT_method_button_group_idClicked (int /* id */)
 {
   set_rig_invariants ();
 }

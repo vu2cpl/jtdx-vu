@@ -392,7 +392,7 @@ private slots:
   void on_cbShowSpot_toggled(bool b);
   void dynamicButtonsInit();
   void on_actionWSPR_2_triggered();
-  void on_TxPowerComboBox_currentIndexChanged(const QString &arg1);
+  void on_TxPowerComboBox_currentIndexChanged(int index);
   void on_sbTxPercent_valueChanged(int n);
   void on_cbUploadWSPR_Spots_toggled(bool b);
   void WSPR_config(bool b);

@@ -543,17 +543,25 @@ tried on a real Intel Mac. To ask the tester: macOS version (15 or later is
 needed), first open (the test zips are not notarised, so Open Anyway or `xattr`),
 and the shared-memory step in the README.
 
-### 7.3c Open: controls that do nothing on Qt 6 (found 27-12-2026)
+### 7.3c Controls that did nothing on Qt 6 (found and fixed 27-12-2026)
 
 Seen in the start-up output as "No matching signal" / "No such signal". The code
-connects by signal names that Qt 6 no longer has, so these compile and stay dead:
+connected by signal names that Qt 6 no longer has, so these compiled and stayed dead:
 
-| Control | Code | Effect |
+| Control | Code | Effect before the fix |
 |---|---|---|
-| "Next" dots of Tx 1-6 | `mainwindow.cpp`, `SIGNAL(buttonClicked(int))` -> `set_ntx` | the clicked message is not selected |
-| Waterfall palette | `widegraph.cpp`, `on_paletteComboBox_activated (QString)` | palette does not change |
-| WSPR Tx power | `mainwindow.cpp`, `on_TxPowerComboBox_currentIndexChanged (QString)` | dBm keeps its old value |
-| CAT data bits, stop bits, handshake, split, PTT method | `Configuration.cpp`, `on_*_button_group_buttonClicked (int)` | dependent fields are not refreshed at the click |
+| "Next" dots of Tx 1-6 | `mainwindow.cpp`, `SIGNAL(buttonClicked(int))` -> `set_ntx` | the clicked message was not selected |
+| Waterfall palette | `widegraph.cpp`, `on_paletteComboBox_activated (QString)` | palette did not change |
+| WSPR Tx power | `mainwindow.cpp`, `on_TxPowerComboBox_currentIndexChanged (QString)` | dBm kept its old value |
+| CAT data bits, stop bits, handshake, split, PTT method | `Configuration.cpp`, `on_*_button_group_buttonClicked (int)` | dependent fields were not refreshed at the click |
+
+Fixed with signals that Qt 5.15 and Qt 6 both have: `idClicked (int)` for button
+groups, the `int` form of `activated` / `currentIndexChanged` for combo boxes. A
+search of all `SIGNAL()` strings and `on_<object>_<signal>` slots found no others
+(`QWebSocket::error` in `TCITransceiver.cpp` is deprecated but still sent in 6.12).
+**Check for the next Qt version:** start the app from a terminal; no line may say
+"No matching signal" or "No such signal". First build with this and the 7.3b fix:
+label **0.7.8-rc5-qt6-fix2**.
 
 ### 7.4 Still to do
 

@@ -761,7 +761,9 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
   txMsgButtonGroup->addButton(ui->txrb4,4);
   txMsgButtonGroup->addButton(ui->txrb5,5);
   txMsgButtonGroup->addButton(ui->txrb6,6);
-  connect(txMsgButtonGroup,SIGNAL(buttonClicked(int)),SLOT(set_ntx(int)));
+  // idClicked, not buttonClicked(int): Qt 6 dropped that, and a SIGNAL() string
+  // only fails at run time (the "Next" dots did nothing)
+  connect(txMsgButtonGroup,&QButtonGroup::idClicked,this,&MainWindow::set_ntx);
   connect(ui->decodedTextBrowser2,SIGNAL(selectCallsign(bool,bool)),this,SLOT(doubleClickOnCall(bool,bool)));
   connect(ui->decodedTextBrowser,SIGNAL(selectCallsign(bool,bool)),this,SLOT(doubleClickOnCall2(bool,bool)));
   // JTDX-VU: in JTTY a single click (or a selection) picks a call, like N1MM
@@ -10074,8 +10076,9 @@ void MainWindow::uploadResponse(QString response)
   }
 }
 
-void MainWindow::on_TxPowerComboBox_currentIndexChanged(const QString &arg1)
+void MainWindow::on_TxPowerComboBox_currentIndexChanged(int index)
 {
+  auto const arg1 = ui->TxPowerComboBox->itemText(index);
   int i1=arg1.indexOf(" ");
   m_dBm=arg1.left(i1).toInt();
 }
