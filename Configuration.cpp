@@ -2424,7 +2424,15 @@ void Configuration::impl::read_settings ()
       set_application_font (font_);
     }
 
-  if (next_decoded_text_font_.fromString (settings_->value ("DecodedTextFont", "Courier, 10").toString ())
+  // JTDX-VU: Windows has no real "Courier"; its stand-in draws bold wider than
+  // regular, so the bold CQ / 73 decode lines drifted right. Consolas keeps
+  // one width for every weight. Only the default changes: a saved font stays.
+#if defined (Q_OS_WIN)
+  QString const default_decoded_text_font {"Consolas, 10"};
+#else
+  QString const default_decoded_text_font {"Courier, 10"};
+#endif
+  if (next_decoded_text_font_.fromString (settings_->value ("DecodedTextFont", default_decoded_text_font).toString ())
       && next_decoded_text_font_ != decoded_text_font_)
     {
       decoded_text_font_ = next_decoded_text_font_;
