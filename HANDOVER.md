@@ -320,6 +320,17 @@ Last updated: 2026-12-27
 
 ## What changed
 
+### 2026-12-27 — Windows: decoded text font defaults to Consolas (for the next rc)
+
+Miguel's rc6 screenshot (Windows) showed the bold CQ / 73 decode lines drifting right
+inside the line (dB, DT, Freq, message); the country column was already aligned by
+fa9a9a05 (v0.7.5). Cause: the default decoded text font "Courier" does not exist on
+Windows and its stand-in draws bold wider than regular. `Configuration.cpp` now
+defaults `DecodedTextFont` to "Consolas, 10" on Windows (macOS / Linux keep
+"Courier, 10"). Only the default changes: a font already saved in the .ini stays, so
+existing users (Miguel) pick Consolas or Courier New in Settings → General → Display
+→ Decoded Text Font… (told him so 27-12). Also cherry-picked onto `qt6-port`.
+
 ### 2026-12-27 — Qt 6 branch: Sparse CQ, label 0.7.8-rc6-qt6
 
 Manoj: "put sparse cq on qt6-port too". `022ad9b2` and `a39bc26f` from
