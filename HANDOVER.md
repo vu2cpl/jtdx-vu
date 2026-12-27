@@ -1,6 +1,6 @@
 # HANDOVER — JTDX-VU
 
-Last updated: 2026-12-27
+Last updated: 2026-12-28
 
 ## Current state
 
@@ -319,6 +319,21 @@ Last updated: 2026-12-27
   `spctl -a -vv -t exec` → "Notarized Developer ID".
 
 ## What changed
+
+### 2026-12-28 — Flex: TX slider is the DAX audio level (regression fix, for the next rc)
+
+Miguel KK4CDK (FLEX-6700): "the TX level doesn't work, it is full power all the
+time, and it worked before". Cause: a7fb3854 (19-12, in rc5 / rc6 / rc6-qt6) made
+the TX slider the TCI audio level and dropped the `transceiver_txvolume` call. A
+native Flex (`FlexRadio VITA`) counts as `m_tci`, so on a Flex the slider set
+neither the radio's rfpower (the old call) nor the DAX level (only
+`TCITransceiver` read `g_vuTciTxGain`): DAX at full scale, radio at its own power.
+Manoj chose "audio level on the Flex too" over going back to rfpower:
+`FlexTransceiver` now scales its DAX TX samples by `g_vuTciTxGain`, and
+`do_txvolume` is a no-op (RF / tune power: Flex panel or SmartSDR). New
+`tools/flex_tx_level_test.sh` (fake_flex): fixed build A=450 peak 0.9796, A=250
+(-20 dB) peak 0.0969, no rfpower command; installed rc6-priv at A=250: 0.9796
+(the bug). README TX slider + Flex paragraphs updated. Not tried on a real Flex yet.
 
 ### 2026-12-27 — Windows: decoded text font defaults to Consolas (for the next rc)
 

@@ -9678,7 +9678,7 @@ void MainWindow::on_outAttenuation_valueChanged (int a)
   // Updating attenuation for tuning is done in stop_tuning
   // JTDX-VU (Manoj, 19-12-2026): with TCI the TX slider is the transmit audio
   // level, as with a sound card and as in MSHV; the SDR's drive is not touched
-  g_vuTciTxGain.store (m_txMshvScale && a <= 0 ? 0.f : float (qPow (10.0, -dBAttn / 20.0)));   // read by TCITransceiver only
+  g_vuTciTxGain.store (m_txMshvScale && a <= 0 ? 0.f : float (qPow (10.0, -dBAttn / 20.0)));   // read by TCITransceiver and FlexTransceiver
   if (!m_tci) Q_EMIT outAttenuationChanged (dBAttn);
 }
 

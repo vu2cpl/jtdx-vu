@@ -437,11 +437,12 @@ or Pi 5 is recommended.
   only as ADIF there.
 - **TX and RX sliders** (since v0.6.0). The Pwr slider is now labelled
   **TX**: the transmit audio level, shown at its saved level from the
-  start. **Since 0.7.8 this holds for TCI too**, as in MSHV: the slider
-  scales the audio JTDX-VU sends over TCI and leaves the SDR program's
-  drive (RF power) alone; set the drive in the SDR program. (0.6.0 to
+  start. **Since 0.7.8 this holds for TCI and the FlexRadio rig type too**,
+  as in MSHV: the slider scales the audio JTDX-VU sends over TCI or DAX and
+  leaves the SDR program's drive (RF power) alone; set the drive in the SDR
+  program (or, on a Flex, in View > FlexRadio Panel... or SmartSDR). (0.6.0 to
   0.7.7 made it follow and set the SDR program's drive instead.) With TCI
-  the slider also uses **MSHV's 0 to 100 scale and curve**, so the same
+  or a Flex the slider also uses **MSHV's 0 to 100 scale and curve**, so the same
   number gives the same level as MSHV (100 = 0 dB, 90 = -6.4, 80 = -9.4,
   50 = -16.6 dB; the tooltip shows the number and the dB). With a sound
   card it keeps the stock 0 to 450 scale (-45 to 0 dB). Switching TCI on or
@@ -539,8 +540,9 @@ or Pi 5 is recommended.
   its old session, which unkeys the radio (both since v0.7.6). One
   API session, so the radio's relays click once per over. Ported from the
   MSHV-Mac backend. No split: use Fake It or None. The TX slider is the
-  radio's RF power (it follows the radio, which keeps power per band; while
-  tuning it is the tune power). **View > FlexRadio Panel...** shows the
+  DAX transmit audio level, as with TCI (since 0.7.8; before that it was the
+  radio's RF power, and in the 0.7.8 test builds up to rc6 it did nothing on a
+  Flex). Set RF and tune power in the panel below or in SmartSDR. **View > FlexRadio Panel...** shows the
   radio's meters and the slice's antennas and mode, and sets transmit power,
   the antenna tuner and the M-series front speaker, as MSHV's Flex panel
   does; antennas are remembered per band for transverter users. Each
