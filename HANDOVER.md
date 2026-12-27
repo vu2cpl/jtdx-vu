@@ -329,7 +329,7 @@ Windows and its stand-in draws bold wider than regular. `Configuration.cpp` now
 defaults `DecodedTextFont` to "Consolas, 10" on Windows (macOS / Linux keep
 "Courier, 10"). Only the default changes: a font already saved in the .ini stays, so
 existing users (Miguel) pick Consolas or Courier New in Settings → General → Display
-→ Decoded Text Font… (told him so 27-12). Not yet on `qt6-port`.
+→ Decoded Text Font… (told him so 27-12). Also cherry-picked onto `qt6-port` (e2cfa0ed).
 
 ### 2026-12-26 — Version 0.7.8-rc6 (not tagged)
 
