@@ -150,6 +150,21 @@ jobs:
           cp COPYING stage/
           cp README.md stage/JTDX-VU-README.md
 
+      # Qt 6 zips of 25/26-12-2026 passed every file check and still ended at
+      # once with code 0: the linker had taken a Fortran helper's main.  So
+      # start the staged program, with no MSYS2 on PATH, and see that it stays.
+      - name: Start check
+        run: |
+          cd stage/bin
+          PATH="/c/Windows/system32:/c/Windows" ./jtdx.exe -r citest &
+          pid=$!
+          /usr/bin/sleep 15
+          if ! kill -0 $pid 2>/dev/null; then
+            rc=0; wait $pid || rc=$?
+            echo "::error::jtdx.exe ended within 15 s, code $rc"; exit 1
+          fi
+          kill $pid || true
+
       - name: Package
         run: |
           mv stage "JTDX-VU-$VER-windows-x64"

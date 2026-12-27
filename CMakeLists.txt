@@ -315,6 +315,9 @@ if (WIN32)
     )
 endif (WIN32)
 
+# No Fortran main programs in this list: on Windows the linker can take the
+# "main" of one (ft4sim) in place of Qt 6's WinMain, and jtdx.exe then ends at
+# once with code 0 and no message.  They have their own add_executable below.
 set (wsjt_FSRCS
   lib/afc10.f90
   lib/afc65b.f90
@@ -398,7 +401,6 @@ set (wsjt_FSRCS
   lib/ft4_decode.f90
   lib/ft4_mod1.f90
   lib/ft4/ft4_downsample.f90
-  lib/ft4/ft4sim.f90
   lib/ft8_decode.f90
   lib/ft8_downsample.f90
   lib/ft8_mod1.f90
@@ -409,8 +411,6 @@ set (wsjt_FSRCS
   lib/ft8s.f90
   lib/ft8sd.f90
   lib/ft8sd1.f90
-  lib/ft8sim.f90
-  lib/ft8sim_gfsk.f90
   lib/fqso_first.f90
   lib/ft4/gen_ft4wave.f90
   lib/ft2/gen_ft2wave.f90

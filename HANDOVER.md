@@ -1,6 +1,6 @@
 # HANDOVER — JTDX-VU
 
-Last updated: 2026-12-25
+Last updated: 2026-12-27
 
 ## Current state
 
@@ -319,6 +319,14 @@ Last updated: 2026-12-25
   `spctl -a -vv -t exec` → "Notarized Developer ID".
 
 ## What changed
+
+### 2026-12-27 — Qt 6 branch: the Windows zip never started
+
+- `jtdx.exe` ran the `ft4sim` helper's `main` and ended with code 0, no message.
+  The three simulators are out of `wsjt_FSRCS`; `windows.yml` now has a start
+  check. A CI build has to confirm it. Details: `docs/QT6-PLAN.md` 7.3b.
+- Open, same document 7.3c: some controls are not connected on Qt 6, among them
+  the "Next" dots of Tx 1-6. No release has either fault (all are Qt 5).
 
 ### 2026-12-26 — Qt 6 branch: QSO log times are UTC again
 

@@ -524,6 +524,37 @@ label after the version (`JTDXVU_QT6_LABEL` in `Versions.cmake`, first one
 **0.7.8-rc5-qt6-utcfix**) in the title, About, Info.plist and zip names. The update
 check still compares the plain version. Give each new Qt 6 test build its own label.
 
+### 7.3b Windows: jtdx.exe ended at once, with no message (27-12-2026)
+
+Reported by a tester; reproduced on Windows 10 with the 26-12-2026 zip
+(`0.7.8-rc5-qt6-utcfix`): the process ends within a second with code 0 and
+creates no lock or settings file. The Qt 5 rc5 zip started the same way runs.
+The `main` in that jtdx.exe is Fortran's, from `lib/ft4/ft4sim.f90`: the
+simulator was listed in `wsjt_FSRCS`, so it was in the library, and with Qt 6 the
+linker took its `main` instead of the one that calls Qt's `WinMain`. No DLL was
+missing. `ft4sim`, `ft8sim` and `ft8sim_gfsk` are out of the library now; each
+keeps its own `add_executable`. `windows.yml` starts the staged program and fails
+if it ends within 15 s. **Every Qt 6 Windows zip up to 26-12-2026 should be
+expected to have this fault.** Not yet confirmed: a CI build with the change.
+
+An Intel Mac tester also reported "does not open". That zip does start: under
+Rosetta on macOS 27, off-screen, the main window and `jtdxjt9` ran for 22 s. Not
+tried on a real Intel Mac. To ask the tester: macOS version (15 or later is
+needed), first open (the test zips are not notarised, so Open Anyway or `xattr`),
+and the shared-memory step in the README.
+
+### 7.3c Open: controls that do nothing on Qt 6 (found 27-12-2026)
+
+Seen in the start-up output as "No matching signal" / "No such signal". The code
+connects by signal names that Qt 6 no longer has, so these compile and stay dead:
+
+| Control | Code | Effect |
+|---|---|---|
+| "Next" dots of Tx 1-6 | `mainwindow.cpp`, `SIGNAL(buttonClicked(int))` -> `set_ntx` | the clicked message is not selected |
+| Waterfall palette | `widegraph.cpp`, `on_paletteComboBox_activated (QString)` | palette does not change |
+| WSPR Tx power | `mainwindow.cpp`, `on_TxPowerComboBox_currentIndexChanged (QString)` | dBm keeps its old value |
+| CAT data bits, stop bits, handshake, split, PTT method | `Configuration.cpp`, `on_*_button_group_buttonClicked (int)` | dependent fields are not refreshed at the click |
+
 ### 7.4 Still to do
 
 1. ~~CI~~ Green on GitHub 25-12-2026 (branch `qt6-port` pushed): macOS run
