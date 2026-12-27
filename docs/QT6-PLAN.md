@@ -535,7 +535,9 @@ linker took its `main` instead of the one that calls Qt's `WinMain`. No DLL was
 missing. `ft4sim`, `ft8sim` and `ft8sim_gfsk` are out of the library now; each
 keeps its own `add_executable`. `windows.yml` starts the staged program and fails
 if it ends within 15 s. **Every Qt 6 Windows zip up to 26-12-2026 should be
-expected to have this fault.** Not yet confirmed: a CI build with the change.
+expected to have this fault.** Confirmed fixed 27-12-2026: CI (windows run
+52038726421, start check green) and the fix2 zip ran 15 s with `jtdxjt9` on
+the .170 PC (Windows 10).
 
 An Intel Mac tester also reported "does not open". That zip does start: under
 Rosetta on macOS 27, off-screen, the main window and `jtdxjt9` ran for 22 s. Not

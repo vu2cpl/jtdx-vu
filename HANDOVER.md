@@ -324,7 +324,8 @@ Last updated: 2026-12-27
 
 - `jtdx.exe` ran the `ft4sim` helper's `main` and ended with code 0, no message.
   The three simulators are out of `wsjt_FSRCS`; `windows.yml` now has a start
-  check. A CI build has to confirm it. Details: `docs/QT6-PLAN.md` 7.3b.
+  check. Confirmed by CI (windows run 52038726421) and on the .170 PC (fix2 zip
+  ran 15 s with `jtdxjt9`). Details: `docs/QT6-PLAN.md` 7.3b.
 - Also fixed (7.3c): controls that did nothing on Qt 6: the "Next" dots of Tx 1-6,
   the waterfall palette, WSPR Tx power, and five CAT/PTT button groups in
   Preferences. No release has either fault (all are Qt 5).
