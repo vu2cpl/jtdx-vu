@@ -343,7 +343,12 @@ slider = DAX audio level (4f15409a). `Versions.cmake` 0.7.8-rc7 on both branches
   rc6-qt6 thread (text in ~/projects/JTDX-records/jtdx-vu-rc7-to-KK4CDK-2026-12-28.txt):
   use rc7-qt6 (rc7 Qt 5 as fallback), TX slider = audio level on a Flex, set
   his decoded text font himself. Waiting on Miguel: TX slider on all four slices.
-  Ranjith VU2OY and Adersh still have the deleted rc6-qt6 link; not mailed.
+- Ranjith VU2OY (vutwooy@) and Adersh (vu3wew@) mailed the rc7-qt6 link 28-12-2026
+  07:38 IST (reply in the rc6-qt6 thread, Miguel left out; text in JTDX-records).
+- Qt 5 arm64 zip: the re-run was cancelled too. GitHub: "The job was not acquired
+  by Runner of type hosted even after multiple attempts" + "capacity constraints"
+  notice for macOS arm64 runners: GitHub's runner shortage, not our build.
+  Re-run again 28-12; until it lands rc7 (Qt 5) has Intel + Windows only.
 
 ### 2026-12-28 — Flex: TX slider is the DAX audio level (regression fix, for the next rc)
 
