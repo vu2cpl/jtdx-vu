@@ -352,6 +352,13 @@ slider = DAX audio level (4f15409a). `Versions.cmake` 0.7.8-rc7 on both branches
   Info.plist 0.7.8-rc7, arm64, codesign OK, in ~/Desktop/jdxvu/test. rc7 now
   complete (arm64, Intel, Windows). If a macOS arm64 job is "not acquired",
   just re-run it later.
+- Miguel 28-12-2026: rc7-qt6 TX slider works on his Flex; power reaches zero about
+  half an inch above the bottom. Expected: the MSHV dB scale on DAX audio, and RF
+  power goes as the square of the level (slider 50 is about 2 W of 100 W). Manoj
+  29-12: leave the law as is (an even-power law on a Flex was the option not
+  taken). Font: his new screenshot lines up, Tx lines included; nothing to fix.
+  Reply sent 29-12-2026 04:44 IST in his thread (text in JTDX-records,
+  jtdx-vu-rc7-qt6-reply-to-KK4CDK-2026-12-29.txt); still asked about four slices.
 
 ### 2026-12-28 — Flex: TX slider is the DAX audio level (regression fix, for the next rc)
 
