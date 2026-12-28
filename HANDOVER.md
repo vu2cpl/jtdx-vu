@@ -348,7 +348,10 @@ slider = DAX audio level (4f15409a). `Versions.cmake` 0.7.8-rc7 on both branches
 - Qt 5 arm64 zip: the re-run was cancelled too. GitHub: "The job was not acquired
   by Runner of type hosted even after multiple attempts" + "capacity constraints"
   notice for macOS arm64 runners: GitHub's runner shortage, not our build.
-  Re-run again 28-12; until it lands rc7 (Qt 5) has Intel + Windows only.
+  Second re-run got a runner and passed (28-12-2026): arm64 zip 33.3 MB, sha OK,
+  Info.plist 0.7.8-rc7, arm64, codesign OK, in ~/Desktop/jdxvu/test. rc7 now
+  complete (arm64, Intel, Windows). If a macOS arm64 job is "not acquired",
+  just re-run it later.
 
 ### 2026-12-28 — Flex: TX slider is the DAX audio level (regression fix, for the next rc)
 
