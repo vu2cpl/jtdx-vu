@@ -320,6 +320,31 @@ Last updated: 2026-12-28
 
 ## What changed
 
+### 2026-12-28 — v0.7.8-rc7 and v0.7.8-rc7-qt6 pre-releases; rc5 / rc6-qt6 deleted
+
+Manoj: "make an rc and draft a mail to miguel", then "make rc7-qt6 too". rc7 =
+rc6 (Sparse CQ, untagged) + Consolas default on Windows (9fa876b9) + Flex TX
+slider = DAX audio level (4f15409a). `Versions.cmake` 0.7.8-rc7 on both branches
+(jtdx-vu ae775860, qt6-port 780a09ed); tags `v0.7.8-rc7`, `v0.7.8-rc7-qt6`.
+- rc7 (Qt 5): Windows from the tag run 52159696547 (61.1 MB, sha OK). Intel zip
+  from a manual macOS run on `jtdx-vu` (52160756915; same commit as the tag):
+  36.4 MB, sha OK, Info.plist 0.7.8-rc7, x86_64, codesign OK, uploaded. The Qt 5
+  arm64 job never got a runner twice (tag run and manual run, cancelled after
+  15-18 min with 0 steps while 3-4 other macOS jobs ran); re-run of the tag
+  run 52159696552 queued 28-12 07:26.
+- rc7-qt6: all three from the tag runs (52160346403/394) + Intel from the manual
+  qt6-port run 52160760145: arm64 59.4 MB, Windows 113.9 MB (CI start check
+  passed), Intel 61.3 MB, all sha OK; Intel Info.plist 0.7.8-rc7-qt6, codesign OK.
+- Zips in `~/Desktop/jdxvu/test` (Qt 6 ones under `qt6/0.7.8-rc7-qt6/`); rc5 and
+  rc6-qt6 zips moved to the Trash (rc5-priv Intel zip kept: no newer -priv Intel).
+- Pre-releases v0.7.8-rc5 and v0.7.8-rc6-qt6 (releases + tags) deleted at
+  Manoj's word, 28-12-2026, after both rc7 sets had their Intel zip.
+- Mail to Miguel KK4CDK sent by Claude 28-12-2026 07:23 IST as a reply in his
+  rc6-qt6 thread (text in ~/projects/JTDX-records/jtdx-vu-rc7-to-KK4CDK-2026-12-28.txt):
+  use rc7-qt6 (rc7 Qt 5 as fallback), TX slider = audio level on a Flex, set
+  his decoded text font himself. Waiting on Miguel: TX slider on all four slices.
+  Ranjith VU2OY and Adersh still have the deleted rc6-qt6 link; not mailed.
+
 ### 2026-12-28 — Flex: TX slider is the DAX audio level (regression fix, for the next rc)
 
 Miguel KK4CDK (FLEX-6700): "the TX level doesn't work, it is full power all the
