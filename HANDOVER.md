@@ -1,6 +1,6 @@
 # HANDOVER — JTDX-VU
 
-Last updated: 2026-12-28
+Last updated: 2026-12-29
 
 ## Current state
 
@@ -319,6 +319,22 @@ Last updated: 2026-12-28
   `spctl -a -vv -t exec` → "Notarized Developer ID".
 
 ## What changed
+
+### 2026-12-29 — Flex: a refused slice create says so (for the next rc)
+
+Miguel KK4CDK moved to a FLEX-8600 (29-12-2026, rc7-qt6 on Windows). Copies A-C
+work and transmit; copy D gives "Rig failure: Flex: slice create not answered",
+and copies 3-4 show the expected "no transmit audio" status message. Likely cause
+(not confirmed): the 8600 has four slices (6700: eight; 4 is from memory, not
+checked against FlexRadio's spec) and SmartSDR or another program holds one.
+`FlexTransceiver` ignored the reply code of `slice create`, so a refusal read as
+"not answered". Now a non-zero code gives "the radio refused a new slice (0x..,
+reason) - it may have no free slice: close a slice in SmartSDR or on the radio"
+and a `!! slice create refused` line in flex_trace; "not answered" is left for no
+reply. Build only (macOS), not tried against a refusing radio or fake_flex.
+Not yet on qt6-port or private. Reply to Miguel drafted in JTDX-records
+(jtdx-vu-reply-to-KK4CDK-2026-12-29.txt): reboot the radio, close other programs
+and SmartSDR's slice, retry copy D, send copy D's flex_trace.txt if it fails.
 
 ### 2026-12-28 — v0.7.8-rc7 and v0.7.8-rc7-qt6 pre-releases; rc5 / rc6-qt6 deleted
 
