@@ -726,7 +726,19 @@ bool FlexTransceiver::start_session ()
       if (last_set_frequency_ > 0) create += QString (" freq=%1").arg (double (last_set_frequency_) / 1e6, 0, 'f', 6);
       int const before = owned_slice ();          // a station we joined may already have slices
       seq = send (create);
-      wait_reply (seq, 4000);
+      bool const answered = wait_reply (seq, 4000);
+      quint32 const code = replies_.value (seq).first;
+      if (answered && code != 0)
+        {
+          // the radio said no, most often all its slices are taken (a FLEX-8600
+          // has four, and SmartSDR or the front panel may hold one, KK4CDK
+          // 2026-12-29): say so instead of "not answered"
+          auto const why = replies_.value (seq).second.trimmed ();
+          trace (QString ("!! slice create refused (code 0x%1) %2").arg (code, 0, 16).arg (why));
+          error_ = tr ("Flex: the radio refused a new slice (0x%1%2) - it may have no free slice: close a slice in SmartSDR or on the radio and try again")
+            .arg (code, 0, 16).arg (why.isEmpty () ? QString () : ", " + why);
+          return false;
+        }
       bool ok = false;
       int const made = replies_.value (seq).second.trimmed ().toInt (&ok);   // the radio answers with the slice index
       t.restart ();
