@@ -320,6 +320,16 @@ Last updated: 2026-12-29
 
 ## What changed
 
+### 2026-12-29 — Black text on the UTC clock and TX minute button, light style (for the next rc)
+
+Complaint (via Manoj): time and TX 00/30 tiles hard to read, mostly in light
+mode. `TxMinuteButton` set only a background (#96ffff / #ffff96), so its text
+took the system colour: white on a Mac in dark appearance with JTDX-VU's light
+style (contrast ~1.1). `labUTC` used #1400b1 / #0000ff (10.8 / 8.2). Manoj chose
+black text on both (18 / 20). Light style only: with the dark style the old
+`convert_dark` colours stay. `setClockStyle` (17 setStyleSheet lines) and
+`setMinButton`. Built; on the shack in rc7-priv-qt6 (see PRIVATE.md).
+
 ### 2026-12-29 — Waiting CALL after 3 Rx periods, not 2 (for the next rc)
 
 Miguel KK4CDK's ask from 19-12 ("On Hold" after 2 unanswered calls, wants 4).
