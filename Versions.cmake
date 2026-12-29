@@ -1,6 +1,6 @@
 # JTDX-VU version (what the operator sees: title, About, Info.plist, PSK Reporter,
 # the zip names). Test builds before a release are X.Y.Z-rcN; the release is X.Y.Z.
-set (JTDXVU_VERSION 0.7.8-rc7)
+set (JTDXVU_VERSION 0.7.8-rc8)
 
 # Shown after the version by Qt 6 builds only (title, About, Info.plist, zip
 # names), so a test build is not taken for the Qt 5 release of the same number.
