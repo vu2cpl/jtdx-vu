@@ -320,6 +320,18 @@ Last updated: 2026-12-29
 
 ## What changed
 
+### 2026-12-29 — Enable Tx shown in its real state after a dark/light switch (for rc8)
+
+Manoj (rc7-priv-qt6 with the black clock text): switching dark -> light -> dark
+during Tx left Enable Tx looking off while Tx went on. Stock JTDX bug:
+`styleChanged()` painted `enableTxButton` with the "off" style whatever
+`m_enableTx` was. Now it repaints the real state (on = red, Waiting CALL =
+`setFadeWaiting`, off = `enableTxArmStyle`, orange border when armed), and also
+calls `setMinButton()` and `setClockStyle(true)` so the TX 00/30 button and the
+clock change style at once instead of at their next update. Built; rc8 tags
+(first on 3ff8eb37 / a961b78d) and their CI runs cancelled before any release,
+to be moved to the fixed commits.
+
 ### 2026-12-29 — Black text on the UTC clock and TX minute button, light style (for the next rc)
 
 Complaint (via Manoj): time and TX 00/30 tiles hard to read, mostly in light
