@@ -320,6 +320,15 @@ Last updated: 2026-12-29
 
 ## What changed
 
+### 2026-12-29 — Waiting CALL after 4 Rx periods, not 2 (for the next rc)
+
+Miguel KK4CDK's ask from 19-12 ("On Hold" after 2 unanswered calls, wants 4).
+Manoj 29-12-2026: "4 calls is better". `kFadePeriods` 2 -> 4 (mainwindow.cpp):
+the fade halt (Waiting CALL / queued / back to CQ) and the Hound-mode pause
+both wait 4 Rx periods without a decode of the DX. Status messages print the
+number from the constant. README (3 places) and v0.7.8 notes updated. Build only,
+no fadetest re-run yet, not on air.
+
 ### 2026-12-29 — Flex: a refused slice create says so (for the next rc)
 
 Miguel KK4CDK moved to a FLEX-8600 (29-12-2026, rc7-qt6 on Windows). Copies A-C
@@ -878,9 +887,8 @@ free and the queue CQ". Built (`build/`), **not yet tried in the app or on air**
   `process_Auto`); otherwise the fade halt stops Tx ("Waiting CALL").
   If the tester still sees it, ask for ALL.TXT with debug lines ("Fade: ...
   back to CQ" would confirm the cause).
-- **Open from the same mail (Manoj to decide):** "On Hold" after 2 unanswered
-  calls, tester wants 4: that is `kFadePeriods` = 2 (fade halt). Options: 4
-  everywhere, or 4 only while still on Tx1.
+- **Decided 29-12-2026 (Manoj: "4 calls is better"):** "On Hold" after 2
+  unanswered calls -> 4: `kFadePeriods` = 4 everywhere (see 2026-12-29).
 - **Done (same day): Marco I5MPN's View > PSK Reporter** (he answered: it opens
   the web map); see the entry above.
 

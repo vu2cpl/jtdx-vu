@@ -286,7 +286,7 @@ or Pi 5 is recommended.
   KK4CDK; on by default, switch it off with **AutoSeq > Faded-out DX wait > Off** to keep
   calling him as stock JTDX does): while AutoSeq
   calls a station, Tx stops when he has
-  not been decoded in 2 of your Rx periods in a row (QSB, a fading
+  not been decoded in 4 of your Rx periods in a row (QSB, a fading
   DXpedition), and he is queued. While he waits, the Enable Tx button
   reads **Waiting CALL** on yellow (as in stock JTDX) and he is yellow in
   the queue. **Click it to end the hunt** (since 0.7.8, KK4CDK): he leaves
@@ -298,7 +298,7 @@ or Pi 5 is recommended.
   RR73/73. A report or RR73 he sends you meanwhile is still answered.
   The same setting also keeps a plain-queued station from being picked
   while he works someone else.
-  If other stations called you during those 2 periods, Tx does not stop:
+  If other stations called you during those 4 periods, Tx does not stop:
   he is queued the same way and AutoSeq answers a caller.
   Nor does it stop when he was part of your own run (he answered your CQ,
   or came from the queue): he is queued and **CQ goes out again**. Only a
@@ -312,7 +312,7 @@ or Pi 5 is recommended.
   someone else by then, he only leaves the queue.
   **In Hound mode** (since 0.7.7-rc13, asked for by KK4CDK: a Fox/Hound
   DXpedition needs Hound mode) the queue is not used: when the Fox has not
-  been decoded in 2 of your Rx periods, Tx pauses. His call stays in the DX
+  been decoded in 4 of your Rx periods, Tx pauses. His call stays in the DX
   box, with the message you were sending and your Tx frequency, and Enable
   Tx reads **Waiting CALL**. On his next decode Enable Tx goes back on and
   the exchange carries on from there. After **Faded-out DX wait** Tx
