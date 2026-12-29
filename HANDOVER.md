@@ -320,7 +320,17 @@ Last updated: 2026-12-29
 
 ## What changed
 
-### 2026-12-29 — DT colour from the DT only, not the line colour (for the next rc)
+### 2026-12-29 — v0.7.8-rc9 and v0.7.8-rc9-qt6 built (Manoj, end of day)
+
+Versions.cmake 0.7.8-rc9 (jtdx-vu `3172711c`, qt6-port `986e8275`), tags pushed
+at Manoj's "bump rc and build"; tag runs macOS arm64 + Windows for each, plus
+manual macOS runs for the Intel zips. rc9 = rc8 + the DT colour fix below. The
+rc8 / rc8-qt6 pre-releases (Windows zips only, made before the DT fix) are
+superseded; not deleted yet, Manoj to decide. Private build 0.7.8-rc9-priv-qt6
+(qt6-priv `800f7163`) adds the MA Stop QSOs fixes and the hunt 1 QSO light;
+Manoj tests on air on 30-12-2026.
+
+### 2026-12-29 — DT colour from the DT only, not the line colour (in rc9)
 
 Manoj (screenshot, 17:29 UTC): "it should be based on dt only ... cq colours
 should not change it". In `DisplayText::appendText` a DT within 0.5 s kept the
