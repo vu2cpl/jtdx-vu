@@ -336,6 +336,12 @@ On qt6-port (3938f677) and in qt6-priv (0048af6b; rc7-priv-qt6 rebuilt and
 installed on the shack 29-12-2026 18:42 IST). Reply to Miguel (sent by Manoj) in JTDX-records
 (jtdx-vu-reply-to-KK4CDK-2026-12-29.txt): reboot the radio, close other programs
 and SmartSDR's slice, retry copy D, send copy D's flex_trace.txt if it fails.
+- Miguel 29-12-2026: "there was a slice taken somehow"; after a clean reboot
+  of computer and radio all four slices start and all four have TX audio (copies
+  3-4 via the relay, as since v0.7.7). Cause confirmed: a slice left held; the
+  8600's four slices (README) were all needed. Note: part 2 of the reply wrongly
+  said only copies A and B can transmit - the "no transmit audio" message only
+  shows when a joined copy finds no relay (here: the stale-slice start).
 
 ### 2026-12-28 — v0.7.8-rc7 and v0.7.8-rc7-qt6 pre-releases; rc5 / rc6-qt6 deleted
 
