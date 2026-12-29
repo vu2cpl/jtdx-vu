@@ -332,7 +332,8 @@ checked against FlexRadio's spec) and SmartSDR or another program holds one.
 reason) - it may have no free slice: close a slice in SmartSDR or on the radio"
 and a `!! slice create refused` line in flex_trace; "not answered" is left for no
 reply. Build only (macOS), not tried against a refusing radio or fake_flex.
-Not yet on qt6-port or private. Reply to Miguel drafted in JTDX-records
+On qt6-port (3938f677) and in qt6-priv (0048af6b; rc7-priv-qt6 rebuilt and
+installed on the shack 29-12-2026 18:42 IST). Reply to Miguel (sent by Manoj) in JTDX-records
 (jtdx-vu-reply-to-KK4CDK-2026-12-29.txt): reboot the radio, close other programs
 and SmartSDR's slice, retry copy D, send copy D's flex_trace.txt if it fails.
 
