@@ -320,6 +320,16 @@ Last updated: 2026-12-29
 
 ## What changed
 
+### 2026-12-29 — DT colour from the DT only, not the line colour (for the next rc)
+
+Manoj (screenshot, 17:29 UTC): "it should be based on dt only ... cq colours
+should not change it". In `DisplayText::appendText` a DT within 0.5 s kept the
+line's foreground, so on a red calling-me line (or CQ / wanted colours, background
+highlight off) 0.2 showed red and looked off-time. Now such a DT is drawn in the
+plain text colour (`convert_dark("#000000")`); amber > 0.5 s and red > 1.0 s as
+before; with background highlight on nothing changes (DT keeps the readable line
+text). Built; not in the rc8 tags yet (9cc21b46 / 63f2f4b3).
+
 ### 2026-12-29 — Enable Tx shown in its real state after a dark/light switch (for rc8)
 
 Manoj (rc7-priv-qt6 with the black clock text): switching dark -> light -> dark
