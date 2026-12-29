@@ -320,14 +320,16 @@ Last updated: 2026-12-29
 
 ## What changed
 
-### 2026-12-29 — Waiting CALL after 4 Rx periods, not 2 (for the next rc)
+### 2026-12-29 — Waiting CALL after 3 Rx periods, not 2 (for the next rc)
 
 Miguel KK4CDK's ask from 19-12 ("On Hold" after 2 unanswered calls, wants 4).
-Manoj 29-12-2026: "4 calls is better". `kFadePeriods` 2 -> 4 (mainwindow.cpp):
+Manoj 29-12-2026: "4 calls is better", then "make it 3". `kFadePeriods` 2 -> 3 (mainwindow.cpp):
 the fade halt (Waiting CALL / queued / back to CQ) and the Hound-mode pause
-both wait 4 Rx periods without a decode of the DX. Status messages print the
+both wait 3 Rx periods without a decode of the DX. Status messages print the
 number from the constant. README (3 places) and v0.7.8 notes updated. Build only,
-no fadetest re-run yet, not on air.
+no fadetest re-run yet, not on air. Then Manoj, same day: "make it 3" (4 was
+055e91bc): a station who answered your CQ and fades is also held 3 periods before
+CQ goes on (Sparse CQ's own unanswered-CQ count is separate and unchanged).
 
 ### 2026-12-29 — Flex: a refused slice create says so (for the next rc)
 
@@ -844,7 +846,7 @@ free and the queue CQ". Built (`build/`), **not yet tried in the app or on air**
   If the tester still sees it, ask for ALL.TXT with debug lines ("Fade: ...
   back to CQ" would confirm the cause).
 - **Decided 29-12-2026 (Manoj: "4 calls is better"):** "On Hold" after 2
-  unanswered calls -> 4: `kFadePeriods` = 4 everywhere (see 2026-12-29).
+  unanswered calls -> 3: `kFadePeriods` = 3 everywhere (see 2026-12-29).
 - **Done (same day): Marco I5MPN's View > PSK Reporter** (he answered: it opens
   the web map); see the entry above.
 
