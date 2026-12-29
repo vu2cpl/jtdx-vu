@@ -3162,8 +3162,14 @@ void MainWindow::styleChanged()
 	else { qso_count_label->setStyleSheet(QString("QLabel{background: %1}").arg(Radio::convert_dark("#ffffff",m_useDarkStyle))); }
   }
 ui->dxCallEntry->setStyleSheet(QString("QLineEdit {color: %1; background: %2}").arg(Radio::convert_dark("#000000",m_useDarkStyle),Radio::convert_dark("#ffffff",m_useDarkStyle)));
-ui->enableTxButton->setStyleSheet(QString("QPushButton{color: %1;background: %2;border-style: solid;border-width: 1px;border-color: %3;min-width: 63px;padding: 0px}").arg(Radio::convert_dark("#000000",m_useDarkStyle),
-    Radio::convert_dark("#dcdcdc",m_useDarkStyle),Radio::convert_dark("#adadad",m_useDarkStyle)));
+  // JTDX-VU (Manoj 29-12-2026): repaint Enable Tx in its real state - the "off"
+  // style here left it looking off while Tx went on after a dark/light switch
+  if (m_enableTx)
+    ui->enableTxButton->setStyleSheet(QString("QPushButton {color: %1;background: %2;border-style: solid;border-width: 1px;border-radius: 5px;border-color: %3;min-width: 63px;padding: 0px}").arg(Radio::convert_dark("#000000",m_useDarkStyle),Radio::convert_dark("#ff3c3c",m_useDarkStyle),Radio::convert_dark("#000000",m_useDarkStyle)));
+  else if (!m_fadeWaitCall.isEmpty ()) setFadeWaiting (m_fadeWaitCall);
+  else enableTxArmStyle ();
+  setMinButton ();          // JTDX-VU: TX 00/30 button and clock in the new style at once
+  setClockStyle (true);
   setLastLogdLabel();
   setAutoSeqButtonStyle(m_autoseq);
   if(m_config.spot_to_dxsummit()) {
