@@ -342,6 +342,8 @@ and SmartSDR's slice, retry copy D, send copy D's flex_trace.txt if it fails.
   8600's four slices (README) were all needed. Note: part 2 of the reply wrongly
   said only copies A and B can transmit - the "no transmit audio" message only
   shows when a joined copy finds no relay (here: the stale-slice start).
+  Correction mailed by Manoj 29-12-2026 (JTDX-records
+  jtdx-vu-reply-to-KK4CDK-2026-12-29b.txt). Nothing open with Miguel on this.
 
 ### 2026-12-28 — v0.7.8-rc7 and v0.7.8-rc7-qt6 pre-releases; rc5 / rc6-qt6 deleted
 
