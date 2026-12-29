@@ -2138,25 +2138,25 @@ void MainWindow::setClockStyle(bool reset)
     if(m_mode.startsWith("FT")) {
       if(m_mode=="FT8") {
 		int isecond = second.toInt();
-		if((isecond >= 0 &&  isecond < 15) || (isecond >= 30 &&  isecond < 45)) ui->labUTC->setStyleSheet(QString("font-size: 18pt;background: %1;color : %2").arg(Radio::convert_dark("#96ffff",m_useDarkStyle),Radio::convert_dark("#1400b1",m_useDarkStyle)));
-        else ui->labUTC->setStyleSheet(QString("font-size: 18pt;background: %1;color: %2").arg(Radio::convert_dark("#ffff96",m_useDarkStyle),Radio::convert_dark("#0000ff",m_useDarkStyle)));
+		if((isecond >= 0 &&  isecond < 15) || (isecond >= 30 &&  isecond < 45)) ui->labUTC->setStyleSheet(QString("font-size: 18pt;background: %1;color : %2").arg(Radio::convert_dark("#96ffff",m_useDarkStyle),(m_useDarkStyle ? Radio::convert_dark("#1400b1",true) : QString {"#000000"})));
+        else ui->labUTC->setStyleSheet(QString("font-size: 18pt;background: %1;color: %2").arg(Radio::convert_dark("#ffff96",m_useDarkStyle),(m_useDarkStyle ? Radio::convert_dark("#0000ff",true) : QString {"#000000"})));
       }
       else if(m_mode=="FT4") {
-        if(ft4int==0 || ft4int==2 || ft4int==4 || ft4int==6) ui->labUTC->setStyleSheet(QString("font-size: 18pt;background: %1;color : %2").arg(Radio::convert_dark("#96ffff",m_useDarkStyle),Radio::convert_dark("#1400b1",m_useDarkStyle)));
-        else ui->labUTC->setStyleSheet(QString("font-size: 18pt;background: %1;color: %2").arg(Radio::convert_dark("#ffff96",m_useDarkStyle),Radio::convert_dark("#0000ff",m_useDarkStyle)));
+        if(ft4int==0 || ft4int==2 || ft4int==4 || ft4int==6) ui->labUTC->setStyleSheet(QString("font-size: 18pt;background: %1;color : %2").arg(Radio::convert_dark("#96ffff",m_useDarkStyle),(m_useDarkStyle ? Radio::convert_dark("#1400b1",true) : QString {"#000000"})));
+        else ui->labUTC->setStyleSheet(QString("font-size: 18pt;background: %1;color: %2").arg(Radio::convert_dark("#ffff96",m_useDarkStyle),(m_useDarkStyle ? Radio::convert_dark("#0000ff",true) : QString {"#000000"})));
       }
       else if(m_mode=="FT2") {
-        if(ft2int%2==0) ui->labUTC->setStyleSheet(QString("font-size: 18pt;background: %1;color : %2").arg(Radio::convert_dark("#96ffff",m_useDarkStyle),Radio::convert_dark("#1400b1",m_useDarkStyle)));
-        else ui->labUTC->setStyleSheet(QString("font-size: 18pt;background: %1;color: %2").arg(Radio::convert_dark("#ffff96",m_useDarkStyle),Radio::convert_dark("#0000ff",m_useDarkStyle)));
+        if(ft2int%2==0) ui->labUTC->setStyleSheet(QString("font-size: 18pt;background: %1;color : %2").arg(Radio::convert_dark("#96ffff",m_useDarkStyle),(m_useDarkStyle ? Radio::convert_dark("#1400b1",true) : QString {"#000000"})));
+        else ui->labUTC->setStyleSheet(QString("font-size: 18pt;background: %1;color: %2").arg(Radio::convert_dark("#ffff96",m_useDarkStyle),(m_useDarkStyle ? Radio::convert_dark("#0000ff",true) : QString {"#000000"})));
       }
     }
     else if(!m_mode.startsWith ("WSPR")) {
-      if((minute.toInt())%2==0)	ui->labUTC->setStyleSheet(QString("font-size: 18pt;background: %1;color : %2").arg(Radio::convert_dark("#96ffff",m_useDarkStyle),Radio::convert_dark("#1400b1",m_useDarkStyle)));
-      else ui->labUTC->setStyleSheet(QString("font-size: 18pt;background: %1;color: %2").arg(Radio::convert_dark("#ffff96",m_useDarkStyle),Radio::convert_dark("#0000ff",m_useDarkStyle)));
+      if((minute.toInt())%2==0)	ui->labUTC->setStyleSheet(QString("font-size: 18pt;background: %1;color : %2").arg(Radio::convert_dark("#96ffff",m_useDarkStyle),(m_useDarkStyle ? Radio::convert_dark("#1400b1",true) : QString {"#000000"})));
+      else ui->labUTC->setStyleSheet(QString("font-size: 18pt;background: %1;color: %2").arg(Radio::convert_dark("#ffff96",m_useDarkStyle),(m_useDarkStyle ? Radio::convert_dark("#0000ff",true) : QString {"#000000"})));
     }
 
     if(m_mode.startsWith ("WSPR")) {
-      ui->labUTC->setStyleSheet(QString("font-size: 18pt;background: %1;color: %2").arg(Radio::convert_dark("#ffff96",m_useDarkStyle),Radio::convert_dark("#0000ff",m_useDarkStyle)));
+      ui->labUTC->setStyleSheet(QString("font-size: 18pt;background: %1;color: %2").arg(Radio::convert_dark("#ffff96",m_useDarkStyle),(m_useDarkStyle ? Radio::convert_dark("#0000ff",true) : QString {"#000000"})));
       ui->TxMinuteButton->setText("N/A");
       ui->TxMinuteButton->setStyleSheet(QString("background: %1").arg(Radio::convert_dark("#d2d2d2",m_useDarkStyle))); 
     }
@@ -2164,22 +2164,22 @@ void MainWindow::setClockStyle(bool reset)
   }
   else {
     if(m_mode=="FT8") {
-      if(second=="00" || second=="30") ui->labUTC->setStyleSheet(QString("font-size: 18pt;background: %1;color : %2").arg(Radio::convert_dark("#96ffff",m_useDarkStyle),Radio::convert_dark("#1400b1",m_useDarkStyle)));
-	  else if(second=="15" || second=="45") ui->labUTC->setStyleSheet(QString("font-size: 18pt;background: %1;color: %2").arg(Radio::convert_dark("#ffff96",m_useDarkStyle),Radio::convert_dark("#0000ff",m_useDarkStyle)));
+      if(second=="00" || second=="30") ui->labUTC->setStyleSheet(QString("font-size: 18pt;background: %1;color : %2").arg(Radio::convert_dark("#96ffff",m_useDarkStyle),(m_useDarkStyle ? Radio::convert_dark("#1400b1",true) : QString {"#000000"})));
+	  else if(second=="15" || second=="45") ui->labUTC->setStyleSheet(QString("font-size: 18pt;background: %1;color: %2").arg(Radio::convert_dark("#ffff96",m_useDarkStyle),(m_useDarkStyle ? Radio::convert_dark("#0000ff",true) : QString {"#000000"})));
 	}
     else if(m_mode=="FT4") {
-        if(ft4int==0 || ft4int==2 || ft4int==4 || ft4int==6) ui->labUTC->setStyleSheet(QString("font-size: 18pt;background: %1;color : %2").arg(Radio::convert_dark("#96ffff",m_useDarkStyle),Radio::convert_dark("#1400b1",m_useDarkStyle)));
-        else ui->labUTC->setStyleSheet(QString("font-size: 18pt;background: %1;color: %2").arg(Radio::convert_dark("#ffff96",m_useDarkStyle),Radio::convert_dark("#0000ff",m_useDarkStyle)));
+        if(ft4int==0 || ft4int==2 || ft4int==4 || ft4int==6) ui->labUTC->setStyleSheet(QString("font-size: 18pt;background: %1;color : %2").arg(Radio::convert_dark("#96ffff",m_useDarkStyle),(m_useDarkStyle ? Radio::convert_dark("#1400b1",true) : QString {"#000000"})));
+        else ui->labUTC->setStyleSheet(QString("font-size: 18pt;background: %1;color: %2").arg(Radio::convert_dark("#ffff96",m_useDarkStyle),(m_useDarkStyle ? Radio::convert_dark("#0000ff",true) : QString {"#000000"})));
     }
     else if(m_mode=="FT2") {
-        if(ft2int%2==0) ui->labUTC->setStyleSheet(QString("font-size: 18pt;background: %1;color : %2").arg(Radio::convert_dark("#96ffff",m_useDarkStyle),Radio::convert_dark("#1400b1",m_useDarkStyle)));
-        else ui->labUTC->setStyleSheet(QString("font-size: 18pt;background: %1;color: %2").arg(Radio::convert_dark("#ffff96",m_useDarkStyle),Radio::convert_dark("#0000ff",m_useDarkStyle)));
+        if(ft2int%2==0) ui->labUTC->setStyleSheet(QString("font-size: 18pt;background: %1;color : %2").arg(Radio::convert_dark("#96ffff",m_useDarkStyle),(m_useDarkStyle ? Radio::convert_dark("#1400b1",true) : QString {"#000000"})));
+        else ui->labUTC->setStyleSheet(QString("font-size: 18pt;background: %1;color: %2").arg(Radio::convert_dark("#ffff96",m_useDarkStyle),(m_useDarkStyle ? Radio::convert_dark("#0000ff",true) : QString {"#000000"})));
     }
 	else if((m_mode.startsWith("JT") || m_mode=="T10") && second=="00") {
 		if((minute.toInt())%2==0) {
-			ui->labUTC->setStyleSheet(QString("font-size: 18pt;background: %1;color : %2").arg(Radio::convert_dark("#96ffff",m_useDarkStyle),Radio::convert_dark("#1400b1",m_useDarkStyle)));
+			ui->labUTC->setStyleSheet(QString("font-size: 18pt;background: %1;color : %2").arg(Radio::convert_dark("#96ffff",m_useDarkStyle),(m_useDarkStyle ? Radio::convert_dark("#1400b1",true) : QString {"#000000"})));
         } else {
-			ui->labUTC->setStyleSheet(QString("font-size: 18pt;background: %1;color: %2").arg(Radio::convert_dark("#ffff96",m_useDarkStyle),Radio::convert_dark("#0000ff",m_useDarkStyle)));
+			ui->labUTC->setStyleSheet(QString("font-size: 18pt;background: %1;color: %2").arg(Radio::convert_dark("#ffff96",m_useDarkStyle),(m_useDarkStyle ? Radio::convert_dark("#0000ff",true) : QString {"#000000"})));
         }
     }
   }
@@ -2211,7 +2211,7 @@ void MainWindow::setMinButton()
 		else ui->TxMinuteButton->setText("TX 00");
       }
       else ui->TxMinuteButton->setText(tr("TX Even"));
-      ui->TxMinuteButton->setStyleSheet(QString("QPushButton {background: %1}").arg(Radio::convert_dark("#96ffff",m_useDarkStyle)));
+      ui->TxMinuteButton->setStyleSheet(QString("QPushButton {background: %1%2}").arg(Radio::convert_dark("#96ffff",m_useDarkStyle), m_useDarkStyle ? QString {} : QString {";color: #000000"}));   // JTDX-VU: black text in the light style (white system text on a dark Mac was unreadable)
     } else {
 	  if(m_mode.startsWith("FT")) {
 		if(m_mode=="FT8") ui->TxMinuteButton->setText("TX 15/45");
@@ -2219,7 +2219,7 @@ void MainWindow::setMinButton()
         else ui->TxMinuteButton->setText("TX 7.5");
       } 
       else ui->TxMinuteButton->setText(tr("TX Odd"));
-      ui->TxMinuteButton->setStyleSheet(QString("QPushButton {background: %1}").arg(Radio::convert_dark("#ffff96",m_useDarkStyle)));
+      ui->TxMinuteButton->setStyleSheet(QString("QPushButton {background: %1%2}").arg(Radio::convert_dark("#ffff96",m_useDarkStyle), m_useDarkStyle ? QString {} : QString {";color: #000000"}));   // JTDX-VU: black text in the light style (white system text on a dark Mac was unreadable)
     }
   } 
   else {
