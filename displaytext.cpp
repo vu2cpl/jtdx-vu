@@ -322,6 +322,17 @@ void DisplayText::appendText(QString const& text, QString const& bg_in, QString 
                 dtFormat.setFontWeight (QFont::Black);
                 cursor.insertText (text.mid(s,e-s),dtFormat);
                 cursor.insertText (text.mid(e,ft-e),m_charFormat);
+            } else if (bg == Radio::convert_dark("#ffffff",useDarkStyle_)
+                       && QColor {color} != QColor {Radio::convert_dark("#000000",useDarkStyle_)}) {
+                // JTDX-VU (Manoj 29-12-2026): DT within 0.5 s on a coloured line
+                // (calling me in red, CQ, wanted...) in the plain text colour:
+                // its colour comes from the DT only, not from the line
+                int const s = dm.capturedStart (1), e = dm.capturedEnd (1);
+                cursor.insertText (text.left(s),m_charFormat);
+                auto dtFormat = m_charFormat;
+                dtFormat.setForeground (QColor {Radio::convert_dark("#000000",useDarkStyle_)});
+                cursor.insertText (text.mid(s,e-s),dtFormat);
+                cursor.insertText (text.mid(e,ft-e),m_charFormat);
             } else cursor.insertText (text.left(ft),m_charFormat);
         } else cursor.insertText (text.left(ft),m_charFormat);
         m_charFormat.setFontStrikeOut(strikethrough);
