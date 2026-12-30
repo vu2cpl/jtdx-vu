@@ -122,7 +122,9 @@ private:
   bool use_for_ptt_;
   bool do_snr_;
   bool do_pwr_;
-  bool tci_audio_;
+  bool tci_audio_;      // rig audio in either direction
+  bool tci_rx_audio_;   // JTDX-VU: receive audio from the rig
+  bool tci_tx_audio_;   // JTDX-VU: transmit audio to the rig
   int radio_rfpower_ {-1}, radio_tunepower_ {-1};   // as the radio reports them, -1 = not yet                   // JTDX-VU's "TCI audio" tick: we are the sound card
   QString error_;
 

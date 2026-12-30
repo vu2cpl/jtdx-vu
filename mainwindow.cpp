@@ -282,6 +282,8 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
   m_reply_CQ73 {false},
   m_tci_mod_active {false},
   m_tci {false},
+  m_tciRx {false},
+  m_tciTx {false},
   m_counter {0},
   m_currentMessageType {-1},
   m_currentMessage {""},
@@ -488,7 +490,7 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
   m_optimizingProgress.setAutoReset (false);
   m_optimizingProgress.setMinimumDuration (15000); // only show after 15s delay
 
-  m_tci = m_config.tci_audio() && m_config.is_tci();
+  setTciAudio ();   // JTDX-VU: rig audio per direction
   // Closedown.
   connect (ui->actionExit, &QAction::triggered, this, &QMainWindow::close);
 
@@ -1131,15 +1133,14 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
   fclose (pFile);
 #endif
 //  printf ("is_tci: %d downsampleFactor %d\n",m_tci,m_downSampleFactor);
-  if (m_tci) {
-    Q_EMIT m_config.transceiver_period(double(NTMAX));
-  } else {
-    if (!m_config.audio_input_device ().isNull ()) {
-      Q_EMIT startAudioInputStream (m_config.audio_input_device (), m_rx_audio_buffer_frames, m_detector, m_downSampleFactor, m_config.audio_input_channel ());
-    }
-    if (!m_config.audio_output_device ().isNull ()) {
-      Q_EMIT initializeAudioOutputStream (m_config.audio_output_device (), AudioDevice::Mono == m_config.audio_output_channel () ? 1 : 2, m_tx_audio_buffer_frames);
-    }
+  if (m_tci) Q_EMIT m_config.transceiver_period(double(NTMAX));
+  // JTDX-VU: each direction on its own - the rig's audio or the sound card
+  // (RX from SDR Console through VAC, TX over VITA-49, for one)
+  if (!m_tciRx && !m_config.audio_input_device ().isNull ()) {
+    Q_EMIT startAudioInputStream (m_config.audio_input_device (), m_rx_audio_buffer_frames, m_detector, m_downSampleFactor, m_config.audio_input_channel ());
+  }
+  if (!m_tciTx && !m_config.audio_output_device ().isNull ()) {
+    Q_EMIT initializeAudioOutputStream (m_config.audio_output_device (), AudioDevice::Mono == m_config.audio_output_channel () ? 1 : 2, m_tx_audio_buffer_frames);
   }
 //  if (m_tci) Q_EMIT m_config.transceiver_trfrequency(ui->TxFreqSpinBox->value () - m_XIT); 
 //  else Q_EMIT transmitFrequency (ui->TxFreqSpinBox->value () - m_XIT);
@@ -1544,7 +1545,7 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
 
   if(m_mode!="FT8") { ui->actionEnable_hound_mode->setChecked(false); ui->actionEnable_hound_mode->setEnabled(false); }
 
-  if (m_tci) Q_EMIT m_config.transceiver_trfrequency(ui->TxFreqSpinBox->value () - m_XIT);
+  if (m_tciTx) Q_EMIT m_config.transceiver_trfrequency(ui->TxFreqSpinBox->value () - m_XIT);
   else Q_EMIT transmitFrequency (ui->TxFreqSpinBox->value () - m_XIT);
   ui->actionCallPriorityAndSearchCQ->setEnabled(m_callMode==2 || m_callMode==3);
   m_callPrioCQ=ui->actionCallPriorityAndSearchCQ->isChecked() && (m_callMode==2 || m_callMode==3);
@@ -1586,8 +1587,7 @@ MainWindow::MainWindow(bool multiple, QSettings * settings, QSharedMemory *shdme
   setStopHSym();
   
   progressBar->setMaximum(int(m_TRperiod));
-  if (m_tci) Q_EMIT m_config.transceiver_period(m_TRperiod);
-  else { m_modulator->setPeriod(m_TRperiod); m_detector->setPeriod(m_TRperiod); }// TODO - not thread safe
+  setPeriods ();
   connect( wsprNet, SIGNAL(uploadStatus(QString)), this, SLOT(uploadResponse(QString)));
 
 //  setting up CQ message on init
@@ -2030,7 +2030,7 @@ void MainWindow::readSettings()
   ui->band_hopping_group_box->setChecked (m_settings->value ("BandHopping", false).toBool());
   m_pwrBandTxMemory=m_settings->value("pwrBandTxMemory").toHash();
   m_pwrBandTuneMemory=m_settings->value("pwrBandTuneMemory").toHash();
-  setTxSliderScale (m_tci);   // JTDX-VU: MSHV scale with TCI, stock 0...450 otherwise
+  setTxSliderScale (m_tciTx);   // JTDX-VU: MSHV scale with TCI, stock 0...450 otherwise
   m_rxBandMemory=m_settings->value("rxBandMemory").toHash();   // JTDX-VU
 
   m_swl=m_settings->value("SWLMode",false).toBool();
@@ -2293,7 +2293,7 @@ void MainWindow::dataSink(qint64 frames)
 {
   m_flexNoAudioCount = 0;          // JTDX-VU: audio is arriving
   m_flexAudioSeen = true;
-  if (m_tciNoAudio && m_tci) {   // JTDX-VU: TCI audio is flowing again
+  if (m_tciNoAudio && m_tciRx) {   // JTDX-VU: TCI audio is flowing again
     m_tciNoAudio = false;
     showStatusMessage (tr ("TCI audio back"), 10000);
   }
@@ -2565,49 +2565,50 @@ void MainWindow::on_actionSettings_triggered()               //Setup Dialog
         pskSetLocal ();
       }
       bool was_monitoring = m_monitoring;
-      if (m_monitoring && (m_config.restart_tci () || m_tci != (m_config.tci_audio() && m_config.is_tci()))) on_monitorButton_clicked (false);
-      if (!(m_config.tci_audio() && m_config.is_tci())) {
+      // JTDX-VU: receive and transmit audio each from the rig (TCI / VITA-49)
+      // or from the sound card, switched on their own
+      bool const newRx = m_config.tci_audio_rx ();
+      bool const newTx = m_config.tci_audio_tx ();
+      bool const tciChanged = newRx != m_tciRx || newTx != m_tciTx;
+      auto haltForSettings = [this] {
+        if(m_transmitting || g_iptt==1) {
+          haltTx("settings change is accepted ");
+          enableTx_mode (false);       // switch off EnableTx button
+          ui->enableTxButton->setStyleSheet(QString("QPushButton {color: %1;background: %2;border-style: solid;border-width: 1px;border-radius: 5px;border-color: %3;min-width: 63px;padding: 0px}").arg(Radio::convert_dark("#000000",m_useDarkStyle),Radio::convert_dark("#ffff76",m_useDarkStyle),Radio::convert_dark("#000000",m_useDarkStyle)));
+          TxAgainTimer.start(2000);
+        }
+      };
+      if (m_monitoring && (m_config.restart_tci () || tciChanged)) on_monitorButton_clicked (false);
+      if (!newRx) {
         //here computer soundcard
-        if((m_config.restart_audio_input () || m_tci) && !m_config.audio_input_device ().isNull ()) {
+        if((m_config.restart_audio_input () || m_tciRx) && !m_config.audio_input_device ().isNull ()) {
           Q_EMIT startAudioInputStream (m_config.audio_input_device (), m_rx_audio_buffer_frames, m_detector,
                                         m_downSampleFactor, m_config.audio_input_channel ());
         }
-
-        if((m_config.restart_audio_output () || m_tci) && !m_config.audio_output_device ().isNull ()) {
+        if (m_tciRx) m_detector->setPeriod(m_TRperiod);
+      }
+      if (!newTx) {
+        if((m_config.restart_audio_output () || m_tciTx) && !m_config.audio_output_device ().isNull ()) {
           Q_EMIT initializeAudioOutputStream (m_config.audio_output_device (),
              AudioDevice::Mono == m_config.audio_output_channel () ? 1 : 2, m_tx_audio_buffer_frames);
-          if(m_transmitting || g_iptt==1) {
-  //           ui->stopTxButton->click (); // halt any transmission
-             haltTx("settings change is accepted ");
-             enableTx_mode (false);       // switch off EnableTx button
-             ui->enableTxButton->setStyleSheet(QString("QPushButton {color: %1;background: %2;border-style: solid;border-width: 1px;border-radius: 5px;border-color: %3;min-width: 63px;padding: 0px}").arg(Radio::convert_dark("#000000",m_useDarkStyle),Radio::convert_dark("#ffff76",m_useDarkStyle),Radio::convert_dark("#000000",m_useDarkStyle)));
-             TxAgainTimer.start(2000);
-           }
+          haltForSettings ();
         }
-        if (m_tci) {
+        if (m_tciTx) {
           Q_EMIT transmitFrequency (ui->TxFreqSpinBox->value () - m_XIT);
           m_modulator->setPeriod(m_TRperiod);
-          m_detector->setPeriod(m_TRperiod);
         }
-      } else {
-        if(m_transmitting || g_iptt==1) {
-//           ui->stopTxButton->click (); // halt any transmission
-           haltTx("settings change is accepted ");
-           enableTx_mode (false);       // switch off EnableTx button
-           ui->enableTxButton->setStyleSheet(QString("QPushButton {color: %1;background: %2;border-style: solid;border-width: 1px;border-radius: 5px;border-color: %3;min-width: 63px;padding: 0px}").arg(Radio::convert_dark("#000000",m_useDarkStyle),Radio::convert_dark("#ffff76",m_useDarkStyle),Radio::convert_dark("#000000",m_useDarkStyle)));
-           TxAgainTimer.start(2000);
-         }
-        
+      } else haltForSettings ();
+      if (newRx || newTx) {
         Q_EMIT m_config.transceiver_period(double(NTMAX));
-        Q_EMIT m_config.transceiver_trfrequency(ui->TxFreqSpinBox->value () - m_XIT);
+        if (newTx) Q_EMIT m_config.transceiver_trfrequency(ui->TxFreqSpinBox->value () - m_XIT);
         Q_EMIT m_config.transceiver_period(m_TRperiod);
       }
 
-      if (was_monitoring && (m_config.restart_tci () || m_tci != (m_config.tci_audio() && m_config.is_tci())) && !m_monitoring && !m_transmitting && g_iptt!=1 ) {
-        m_tci = m_config.tci_audio() && m_config.is_tci();
+      if (was_monitoring && (m_config.restart_tci () || tciChanged) && !m_monitoring && !m_transmitting && g_iptt!=1 ) {
+        setTciAudio ();
         on_monitorButton_clicked (true);
-      } else m_tci = m_config.tci_audio() && m_config.is_tci();
-      setTxSliderScale (m_tci);   // JTDX-VU: TCI switched on/off -> slider scale
+      } else setTciAudio ();
+      setTxSliderScale (m_tciTx);   // JTDX-VU: TCI switched on/off -> slider scale
  
       displayDialFrequency ();
 
@@ -2714,6 +2715,22 @@ void MainWindow::on_monitorButton_clicked (bool checked)
     }
 }
 
+// JTDX-VU: which directions use the rig's own audio (TCI / VITA-49); the
+// other one uses the sound card. m_tci: either (period and buffer to the rig)
+void MainWindow::setTciAudio ()
+{
+  m_tciRx = m_config.tci_audio_rx ();
+  m_tciTx = m_config.tci_audio_tx ();
+  m_tci = m_tciRx || m_tciTx;
+}
+
+void MainWindow::setPeriods ()   // TODO - not thread safe
+{
+  if (m_tci) Q_EMIT m_config.transceiver_period(m_TRperiod);
+  if (!m_tciTx) m_modulator->setPeriod(m_TRperiod);
+  if (!m_tciRx) m_detector->setPeriod(m_TRperiod);
+}
+
 void MainWindow::monitor (bool state)
 {
   ui->monitorButton->setChecked (state);
@@ -2721,7 +2738,7 @@ void MainWindow::monitor (bool state)
     m_diskData = false;	// no longer reading WAV files
     if (!m_monitoring) {
       m_mslastMon=m_jtdxtime->currentMSecsSinceEpoch2();
-      if (m_tci) Q_EMIT m_config.transceiver_audio(true);
+      if (m_tciRx) Q_EMIT m_config.transceiver_audio(true);
       else Q_EMIT resumeAudioInputStream ();
       QDateTime  currentTime = m_jtdxtime->currentDateTimeUtc2 (); // decode part of interval
       QString curtime=currentTime.toString("ss.zzz");
@@ -2743,7 +2760,7 @@ void MainWindow::monitor (bool state)
       m_addtx=0;
     }
   } else {
-    if (m_tci) Q_EMIT m_config.transceiver_audio(false);
+    if (m_tciRx) Q_EMIT m_config.transceiver_audio(false);
     else Q_EMIT suspendAudioInputStream ();
   }
   m_monitoring = state;
@@ -6688,7 +6705,7 @@ void MainWindow::startTx2()
 //    else if(i>1) QThread::currentThread()->msleep(10);
 //    printf("%s(%0.1f) Timing modulator",m_jtdxtime->currentDateTimeUtc2().toString("hh:mm:ss.zzz").toStdString().c_str(),m_jtdxtime->GetOffset());
     bool modulator_active;
-    bool tci_active = m_tci;
+    bool tci_active = m_tciTx;
     if (tci_active) modulator_active=m_tci_mod_active;
     else modulator_active=m_modulator->isActive ();
     if (!modulator_active) { // TODO - not thread safe
@@ -6740,7 +6757,7 @@ void MainWindow::startTx2()
 
 void MainWindow::stopTx()
 {
-  if (m_tci) Q_EMIT m_config.transceiver_modulator_stop();
+  if (m_tciTx) Q_EMIT m_config.transceiver_modulator_stop();
   else Q_EMIT endTransmitMessage ();
   m_btxok = false;
   m_transmitting = false;
@@ -6750,7 +6767,7 @@ void MainWindow::stopTx()
 	  tx_status_label->setStyleSheet("");
 	  tx_status_label->setText("");
   }
-  if (m_tci) ptt0Timer.start(0); else {
+  if (m_tciTx) ptt0Timer.start(0); else {
     ptt0Timer.start(200);                //Sequencer delay
     if(!m_monitoroff) monitor (true);
     statusUpdate ();
@@ -6761,7 +6778,7 @@ void MainWindow::stopTx()
 void MainWindow::stopTx2()
 {
   Q_EMIT m_config.transceiver_ptt (false);      //Lower PTT
-  if (m_tci) {
+  if (m_tciTx) {
     if(!m_monitoroff) monitor (true);
     statusUpdate ();
     m_secTxStopped=m_jtdxtime->currentMSecsSinceEpoch2()/1000;
@@ -8311,11 +8328,10 @@ void MainWindow::on_actionWSPR_2_triggered()
   switch_mode (Modes::WSPR);
   m_modeTx="WSPR-2";                                    //### not needed ?? ###
   m_TRperiod=120.0;
-  if (m_tci) Q_EMIT m_config.transceiver_period(m_TRperiod); // TODO - not thread safe
-  else {  m_modulator->setPeriod(m_TRperiod); m_detector->setPeriod(m_TRperiod); }// TODO - not thread safe
+  setPeriods ();
   m_nsps=6912;                   //For symspec only
   m_FFTSize = m_nsps / 2;
-  if (m_tci) Q_EMIT m_config.transceiver_blocksize (m_FFTSize);
+  if (m_tciRx) Q_EMIT m_config.transceiver_blocksize (m_FFTSize);
   else Q_EMIT FFTSize (m_FFTSize);
   m_hsymStop=396;
   m_toneSpacing=12000.0/8192.0;
@@ -8370,7 +8386,7 @@ void MainWindow::commonActions ()
 //  m_detector->setPeriod(m_TRperiod);   // TODO - not thread safe
   m_nsps=6912;                   //For symspec only
   m_FFTSize = m_nsps / 2;
-  if (m_tci) Q_EMIT m_config.transceiver_blocksize(m_FFTSize);
+  if (m_tciRx) Q_EMIT m_config.transceiver_blocksize(m_FFTSize);
   else Q_EMIT FFTSize (m_FFTSize);
   m_toneSpacing=0.0;
   if (m_jttyPanel)   // JTDX-VU: JTTY page in place of the Tx-message tabs; WSPR_config owns the other pages
@@ -8392,8 +8408,7 @@ void MainWindow::commonActions ()
   ui->label_6->setText(tr("Band Activity"));
   ui->decodedTextLabel2->setText(t);
   m_wideGraph->setPeriod(m_TRperiod,m_nsps);
-  if (m_tci) Q_EMIT m_config.transceiver_period(m_TRperiod); // TODO - not thread safe
-  else {m_modulator->setPeriod(m_TRperiod); m_detector->setPeriod(m_TRperiod); }  // TODO - not thread safe
+  setPeriods ();
   ui->label_6->setText(tr("Band Activity"));
   ui->label_7->setText(tr("Rx Frequency"));
   ui->TxMinuteButton->setEnabled(true);
@@ -8464,7 +8479,7 @@ void MainWindow::on_TxFreqSpinBox_valueChanged(int n)
 //  if(n<200 && (!m_rigOk || ui->readFreq->text()!="S")) n=200;
   m_wideGraph->setTxFreq(n);
   if(m_lockTxFreq) ui->RxFreqSpinBox->setValue(n);
-  if (m_tci) Q_EMIT m_config.transceiver_trfrequency(n - m_XIT);
+  if (m_tciTx) Q_EMIT m_config.transceiver_trfrequency(n - m_XIT);
   else Q_EMIT transmitFrequency (n - m_XIT);
   statusUpdate ();
 }
@@ -9088,7 +9103,7 @@ void MainWindow::on_tuneButton_clicked (bool checked)
 //    on_monitorButton_clicked (true);
     m_tune=true;
   }
-  if (m_tci) Q_EMIT m_config.transceiver_tune(checked);
+  if (m_tciTx) Q_EMIT m_config.transceiver_tune(checked);
   else Q_EMIT tune (checked);
   if(checked && m_config.tunetimer() && !m_tuneup) StopTuneTimer.start(m_config.tunetimer()*1000); // shall not start at WSPR band hopping
 }
@@ -9210,7 +9225,7 @@ void MainWindow::setXIT(int n, Frequency base)
   m_XIT = 0;
   if (!m_bSimplex && base) {
     // m_bSimplex is false, so we can use split mode if requested
-    if (m_config.split_mode ()) {if (m_tci) m_XIT = n - 1500; else m_XIT = (n/500)*500 - 1500;}
+    if (m_config.split_mode ()) {if (m_tciTx) m_XIT = n - 1500; else m_XIT = (n/500)*500 - 1500;}
     if ((m_monitoring || m_transmitting) && m_config.is_transceiver_online () && m_config.split_mode ()) {
         // All conditions are met, reset the transceiver Tx dial
         // frequency
@@ -9232,7 +9247,7 @@ void MainWindow::setXIT(int n, Frequency base)
 	}
   }
   //Now set the audio Tx freq
-  if (m_tci) Q_EMIT m_config.transceiver_trfrequency(ui->TxFreqSpinBox->value () - m_XIT);
+  if (m_tciTx) Q_EMIT m_config.transceiver_trfrequency(ui->TxFreqSpinBox->value () - m_XIT);
   else Q_EMIT transmitFrequency (ui->TxFreqSpinBox->value () - m_XIT);
   if(m_transmitting) m_restart=true;
 }
@@ -9564,37 +9579,37 @@ void MainWindow::transmit (double snr)
   if (m_modeTx == "FT8") {
 //    toneSpacing=12000.0/1920.0;
     toneSpacing=-3.0; //GFSK wave
-    if (m_tci) Q_EMIT m_config.transceiver_modulator_start(NUM_FT8_SYMBOLS,1920.0,ui->TxFreqSpinBox->value()-m_XIT,toneSpacing,true,snr,m_TRperiod);
+    if (m_tciTx) Q_EMIT m_config.transceiver_modulator_start(NUM_FT8_SYMBOLS,1920.0,ui->TxFreqSpinBox->value()-m_XIT,toneSpacing,true,snr,m_TRperiod);
     else Q_EMIT sendMessage (NUM_FT8_SYMBOLS,1920.0,ui->TxFreqSpinBox->value()-m_XIT,toneSpacing,m_soundOutput,
                         m_config.audio_output_channel(),true,snr,m_TRperiod);
   }
   else if (m_modeTx == "FT4") {
     toneSpacing=-2.0;                     //Transmit a pre-computed, filtered waveform.
-    if (m_tci) Q_EMIT m_config.transceiver_modulator_start(NUM_FT4_SYMBOLS,576.0,ui->TxFreqSpinBox->value()-m_XIT,toneSpacing,true,snr,m_TRperiod);
+    if (m_tciTx) Q_EMIT m_config.transceiver_modulator_start(NUM_FT4_SYMBOLS,576.0,ui->TxFreqSpinBox->value()-m_XIT,toneSpacing,true,snr,m_TRperiod);
     else Q_EMIT sendMessage (NUM_FT4_SYMBOLS,576.0,ui->TxFreqSpinBox->value()-m_XIT,toneSpacing,m_soundOutput,
                         m_config.audio_output_channel(),true,snr,m_TRperiod);
   }
   else if (m_modeTx == "FT2") {   // JTDX-VU
     toneSpacing=-2.0;                     //Transmit a pre-computed, filtered waveform.
-    if (m_tci) Q_EMIT m_config.transceiver_modulator_start(NUM_FT2_SYMBOLS,288.0,ui->TxFreqSpinBox->value()-m_XIT,toneSpacing,true,snr,m_TRperiod);
+    if (m_tciTx) Q_EMIT m_config.transceiver_modulator_start(NUM_FT2_SYMBOLS,288.0,ui->TxFreqSpinBox->value()-m_XIT,toneSpacing,true,snr,m_TRperiod);
     else Q_EMIT sendMessage (NUM_FT2_SYMBOLS,288.0,ui->TxFreqSpinBox->value()-m_XIT,toneSpacing,m_soundOutput,
                         m_config.audio_output_channel(),true,snr,m_TRperiod);
   }
   else if (m_modeTx == "JT65") {
     toneSpacing=11025.0/4096.0;
-    if (m_tci) Q_EMIT m_config.transceiver_modulator_start(NUM_JT65_SYMBOLS,4096.0*12000.0/11025.0,ui->TxFreqSpinBox->value()-m_XIT,toneSpacing,true,snr,m_TRperiod);
+    if (m_tciTx) Q_EMIT m_config.transceiver_modulator_start(NUM_JT65_SYMBOLS,4096.0*12000.0/11025.0,ui->TxFreqSpinBox->value()-m_XIT,toneSpacing,true,snr,m_TRperiod);
     else Q_EMIT sendMessage (NUM_JT65_SYMBOLS,4096.0*12000.0/11025.0,ui->TxFreqSpinBox->value()-m_XIT,toneSpacing,m_soundOutput,
                         m_config.audio_output_channel(),true,snr,m_TRperiod);
   }
   else if (m_modeTx == "JT9") {
     double sps=m_nsps; m_toneSpacing=12000.0/6912.0;
-    if (m_tci) Q_EMIT m_config.transceiver_modulator_start(NUM_JT9_SYMBOLS,sps,ui->TxFreqSpinBox->value()-m_XIT, m_toneSpacing,true,snr,m_TRperiod);
+    if (m_tciTx) Q_EMIT m_config.transceiver_modulator_start(NUM_JT9_SYMBOLS,sps,ui->TxFreqSpinBox->value()-m_XIT, m_toneSpacing,true,snr,m_TRperiod);
     else Q_EMIT sendMessage (NUM_JT9_SYMBOLS,sps,ui->TxFreqSpinBox->value()-m_XIT, m_toneSpacing,m_soundOutput,
                         m_config.audio_output_channel(),true,snr,m_TRperiod);
   }
   else if (m_modeTx == "T10") {
     double sps=m_nsps; m_toneSpacing=4.0*12000.0/6912.0;
-    if (m_tci) Q_EMIT m_config.transceiver_modulator_start(NUM_T10_SYMBOLS,sps,ui->TxFreqSpinBox->value()-m_XIT,m_toneSpacing,true,snr,m_TRperiod);
+    if (m_tciTx) Q_EMIT m_config.transceiver_modulator_start(NUM_T10_SYMBOLS,sps,ui->TxFreqSpinBox->value()-m_XIT,m_toneSpacing,true,snr,m_TRperiod);
     else Q_EMIT sendMessage (NUM_T10_SYMBOLS,sps,ui->TxFreqSpinBox->value()-m_XIT,m_toneSpacing,m_soundOutput,
                         m_config.audio_output_channel(),true,snr,m_TRperiod);
   }
@@ -9604,12 +9619,12 @@ void MainWindow::transmit (double snr)
     // the playback loop end exactly at nsym*1536; synchronize=false starts at
     // the top of the wave immediately - JTTY has no T/R period.
     toneSpacing=-4.0;
-    if (m_tci) Q_EMIT m_config.transceiver_modulator_start(m_jttyNsym,384.0,ui->TxFreqSpinBox->value()-m_XIT,toneSpacing,false,snr,m_TRperiod);
+    if (m_tciTx) Q_EMIT m_config.transceiver_modulator_start(m_jttyNsym,384.0,ui->TxFreqSpinBox->value()-m_XIT,toneSpacing,false,snr,m_TRperiod);
     else Q_EMIT sendMessage (m_jttyNsym,384.0,ui->TxFreqSpinBox->value()-m_XIT,toneSpacing,m_soundOutput,
                         m_config.audio_output_channel(),false,snr,m_TRperiod);
   }
   else if (m_mode=="WSPR-2") {
-    if (m_tci) Q_EMIT m_config.transceiver_modulator_start(NUM_WSPR_SYMBOLS,8192.0,ui->TxFreqSpinBox->value()-1.5*12000/8192,m_toneSpacing,true,snr,m_TRperiod);
+    if (m_tciTx) Q_EMIT m_config.transceiver_modulator_start(NUM_WSPR_SYMBOLS,8192.0,ui->TxFreqSpinBox->value()-1.5*12000/8192,m_toneSpacing,true,snr,m_TRperiod);
     else Q_EMIT sendMessage (NUM_WSPR_SYMBOLS,8192.0,ui->TxFreqSpinBox->value()-1.5*12000/8192,m_toneSpacing,m_soundOutput,
                         m_config.audio_output_channel(),true,snr,m_TRperiod);
   }
@@ -9685,7 +9700,7 @@ void MainWindow::on_outAttenuation_valueChanged (int a)
   // JTDX-VU (Manoj, 19-12-2026): with TCI the TX slider is the transmit audio
   // level, as with a sound card and as in MSHV; the SDR's drive is not touched
   g_vuTciTxGain.store (m_txMshvScale && a <= 0 ? 0.f : float (qPow (10.0, -dBAttn / 20.0)));   // read by TCITransceiver and FlexTransceiver
-  if (!m_tci) Q_EMIT outAttenuationChanged (dBAttn);
+  if (!m_tciTx) Q_EMIT outAttenuationChanged (dBAttn);
 }
 
 // JTDX-VU (Manoj, 19-12-2026): the RX slider by band and mode, as the TX

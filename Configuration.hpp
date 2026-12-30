@@ -134,7 +134,9 @@ public:
   bool rig_power() const;
   bool rig_power_off() const;
   bool rig_ptt_share() const;
-  bool tci_audio() const;
+  bool tci_audio() const;      // rig audio in either direction
+  bool tci_audio_rx() const;   // JTDX-VU: receive audio from the rig (TCI / VITA-49), else the sound card
+  bool tci_audio_tx() const;   // JTDX-VU: transmit audio to the rig, else the sound card
   bool id_after_73 () const;
   bool tx_QSY_allowed () const;
   bool spot_to_psk_reporter () const;

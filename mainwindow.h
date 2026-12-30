@@ -124,6 +124,8 @@ public slots:
   void showStatusMessage(const QString& statusMsg, int timeout = 0);
   void dataSink(qint64 frames);
   void tci_mod_active(bool on) {m_tci_mod_active = on;}
+  void setTciAudio ();   // JTDX-VU
+  void setPeriods ();
   void diskDat();
   void freezeDecode(int n);
   void guiUpdate();
@@ -568,7 +570,9 @@ private:
   bool	  m_reply_other;
   bool	  m_reply_CQ73;
   bool	  m_tci_mod_active;
-  bool    m_tci;
+  bool    m_tci;     // rig audio in either direction
+  bool    m_tciRx;   // JTDX-VU: receive audio from the rig, else the sound card
+  bool    m_tciTx;   // JTDX-VU: transmit audio to the rig, else the sound card
   qint32  m_counter;
   qint32  m_currentMessageType;
   QString m_currentMessage;
