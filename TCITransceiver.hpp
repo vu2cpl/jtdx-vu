@@ -217,7 +217,9 @@ private:
   bool do_pwr_;
   bool rig_power_;
   bool rig_power_off_;
-  bool tci_audio_;
+  bool tci_audio_;      // rig audio in either direction
+  bool tci_rx_audio_;   // JTDX-VU: receive audio from the rig
+  bool tci_tx_audio_;   // JTDX-VU: transmit audio to the rig
   bool _power_;
   QWebSocket * commander_;
   QLocale locale_;

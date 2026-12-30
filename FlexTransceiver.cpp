@@ -108,6 +108,8 @@ FlexTransceiver::FlexTransceiver (int slice, QString const& address, bool use_fo
   , do_snr_ {(poll_interval & do__snr) == do__snr}
   , do_pwr_ {(poll_interval & do__pwr) == do__pwr}
   , tci_audio_ {(poll_interval & tci__audio) == tci__audio}
+  , tci_rx_audio_ {tci_audio_ && !(poll_interval & tci__norx)}   // JTDX-VU: RX from a sound card when off
+  , tci_tx_audio_ {tci_audio_ && !(poll_interval & tci__notx)}   // JTDX-VU: TX to a sound card when off
   , socket_ {nullptr}
   , audio_ {nullptr}
   , tx_timer_ {nullptr}
@@ -390,7 +392,7 @@ void FlexTransceiver::handle_line (QString const& line)
     }
   // a copy that started with no TX stream picks up one its station brings
   // up later (the station's GUI client reconnecting)
-  if (ready_ && tci_audio_ && bound_handle_ && !tx_stream_ && (tx_stream_ = station_tx_stream ()))
+  if (ready_ && tci_tx_audio_ && bound_handle_ && !tx_stream_ && (tx_stream_ = station_tx_stream ()))
     {
       tx_borrowed_ = true;
       trace (QString ("sending on the station's DAX TX stream 0x%1, now up").arg (tx_stream_, 0, 16));
@@ -757,46 +759,54 @@ bool FlexTransceiver::start_session ()
     {
       seq = send (QString ("dax audio set %1 slice=%2").arg (dax_ch_).arg (slice_));
       wait_reply (seq, 2000);
+      // JTDX-VU: each direction on its own - RX may come from a sound card
+      // (SDR Console through VAC) while the radio transmits our DAX TX audio
       rx_stream_ = 0;
-      seq = send (QString ("stream create type=dax_rx dax_channel=%1").arg (dax_ch_));
-      if (!wait_reply (seq, 3000) || replies_[seq].first != 0) {error_ = tr ("Flex: DAX RX stream refused"); return false;}
-      if (!replies_[seq].second.trimmed ().isEmpty ())
+      if (tci_rx_audio_)
         {
-          bool ok = false;
-          quint32 const id = replies_[seq].second.trimmed ().toUInt (&ok, 16);
-          if (ok && id) rx_stream_ = id;
-        }
-      t.restart ();
-      while (!rx_stream_ && connected_ && t.elapsed () < 3000) wait_ms (50);
-      if (!rx_stream_) {error_ = tr ("Flex: DAX RX stream not granted"); return false;}
-      tx_stream_ = 0;
-      seq = send ("stream create type=dax_tx");
-      if (wait_reply (seq, 3000) && replies_[seq].first == 0)
-        {
+          seq = send (QString ("stream create type=dax_rx dax_channel=%1").arg (dax_ch_));
+          if (!wait_reply (seq, 3000) || replies_[seq].first != 0) {error_ = tr ("Flex: DAX RX stream refused"); return false;}
           if (!replies_[seq].second.trimmed ().isEmpty ())
             {
               bool ok = false;
               quint32 const id = replies_[seq].second.trimmed ().toUInt (&ok, 16);
-              if (ok && id) tx_stream_ = id;
+              if (ok && id) rx_stream_ = id;
             }
           t.restart ();
-          while (!tx_stream_ && connected_ && t.elapsed () < 3000) wait_ms (50);
+          while (!rx_stream_ && connected_ && t.elapsed () < 3000) wait_ms (50);
+          if (!rx_stream_) {error_ = tr ("Flex: DAX RX stream not granted"); return false;}
         }
-      if (!tx_stream_ && bound_handle_)
+      tx_stream_ = 0;
+      if (tci_tx_audio_)
         {
-          // A station has one DAX TX stream, so a third or fourth copy (joined
-          // to a station) gets none of its own. Send on the station's, as
-          // stock JTDX copies all play into the one DAX TX sound device
-          // (KK4CDK, 2026-10-18). Untested on a real radio.
-          t.restart ();
-          while (!(tx_stream_ = station_tx_stream ()) && connected_ && t.elapsed () < 1500) wait_ms (100);
-          tx_borrowed_ = tx_stream_ != 0;
-          if (tx_borrowed_) trace (QString ("own dax_tx refused - sending on the station's DAX TX stream 0x%1").arg (tx_stream_, 0, 16));
+          seq = send ("stream create type=dax_tx");
+          if (wait_reply (seq, 3000) && replies_[seq].first == 0)
+            {
+              if (!replies_[seq].second.trimmed ().isEmpty ())
+                {
+                  bool ok = false;
+                  quint32 const id = replies_[seq].second.trimmed ().toUInt (&ok, 16);
+                  if (ok && id) tx_stream_ = id;
+                }
+              t.restart ();
+              while (!tx_stream_ && connected_ && t.elapsed () < 3000) wait_ms (50);
+            }
+          if (!tx_stream_ && bound_handle_)
+            {
+              // A station has one DAX TX stream, so a third or fourth copy (joined
+              // to a station) gets none of its own. Send on the station's, as
+              // stock JTDX copies all play into the one DAX TX sound device
+              // (KK4CDK, 2026-10-18). Untested on a real radio.
+              t.restart ();
+              while (!(tx_stream_ = station_tx_stream ()) && connected_ && t.elapsed () < 1500) wait_ms (100);
+              tx_borrowed_ = tx_stream_ != 0;
+              if (tx_borrowed_) trace (QString ("own dax_tx refused - sending on the station's DAX TX stream 0x%1").arg (tx_stream_, 0, 16));
+            }
+          relay_lookup (true);           // a joined copy: through the station's JTDX-VU
+          if (tx_stream_ || relay_to_) use_tx_stream ();
+          else trace ("!! no DAX TX stream: PTT will key with no audio");
+          if (!bound_handle_ && tx_stream_) relay_open ();   // a GUI copy: relay for copies that join us
         }
-      relay_lookup (true);           // a joined copy: through the station's JTDX-VU
-      if (tx_stream_ || relay_to_) use_tx_stream ();
-      else trace ("!! no DAX TX stream: PTT will key with no audio");
-      if (!bound_handle_ && tx_stream_) relay_open ();   // a GUI copy: relay for copies that join us
     }
   return true;
 }
@@ -844,7 +854,7 @@ void FlexTransceiver::relay_close ()
 void FlexTransceiver::relay_lookup (bool at_start)
 {
   quint16 port = 0;
-  if (bound_handle_ && tci_audio_)
+  if (bound_handle_ && tci_tx_audio_)
     {
       QFile f {relay_path (bound_handle_)};
       bool const found = f.open (QIODevice::ReadOnly);
@@ -1158,7 +1168,7 @@ void FlexTransceiver::do_poll ()
   if (!connected_ && error_.isEmpty ()) error_ = tr ("Flex connection lost");
   if (ready_ && connected_ && QDateTime::currentMSecsSinceEpoch () - last_udp_register_ms_ > 5000) udp_register ();
   // audio watchdog: connected with DAX on but nothing heard for 10 s
-  if (tci_audio_ && ready_ && connected_ && error_.isEmpty () && rx_stream_)
+  if (tci_rx_audio_ && ready_ && connected_ && error_.isEmpty () && rx_stream_)
     {
       qint64 const now = QDateTime::currentMSecsSinceEpoch ();
       if (PTT_ || !last_rx_audio_ms_) last_rx_audio_ms_ = now;
@@ -1180,6 +1190,7 @@ void FlexTransceiver::do_poll ()
 
 void FlexTransceiver::do_audio (bool on)
 {
+  on = on && tci_rx_audio_;   // JTDX-VU: receive from the sound card - write nothing to the decoder
   if (on) {dec_data.params.kin = 0; m_bufferPos = 0;}
   audio_on_ = on;
 }
@@ -1363,14 +1374,14 @@ void FlexTransceiver::publish_status ()
     .arg (relay_to_ ? tr (", transmit (via station)")
           : tx_refused_ ? tr (", no TX audio")
           : tx_borrowed_ ? tr (", transmit (station's)") : tx_dax_ ? tr (", transmit")
-          : tci_audio_ ? tr (", no TX audio") : tr (", receive only"));
+          : tci_tx_audio_ ? tr (", no TX audio") : tci_audio_ ? tr (", TX by sound card") : tr (", receive only"));
   FlexShared::instance ().update ([&] (FlexStatus & st) {
       st.up = ready_ && connected_;
       st.status = line;
       st.slice = slice_;
       st.dax_channel = dax_ch_;
       st.tx = tx_dax_;
-      st.tx_missing = tci_audio_ && !relay_to_ && (!tx_dax_ || tx_refused_);
+      st.tx_missing = tci_tx_audio_ && !relay_to_ && (!tx_dax_ || tx_refused_);
       st.frequency = qint64 (frequency_);
       if (!model_.isEmpty ()) st.model = model_;
     });

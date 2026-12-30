@@ -1,6 +1,6 @@
 # HANDOVER — JTDX-VU
 
-Last updated: 2026-12-29
+Last updated: 2026-12-30
 
 ## Current state
 
@@ -320,6 +320,28 @@ Last updated: 2026-12-29
 
 ## What changed
 
+### 2026-12-30 — Receive / transmit audio each on its own (public from the next release)
+
+The 23-12-2026 plan (below, "On hold: separate TCI receive / transmit
+audio") is built. Manoj's own case: TX over VITA-49 from one Flex, RX from
+SDR Console through VAC (not two radios, not two slices). First built as a
+Qt 6 test build on the .170 Windows box; Manoj (30-12-2026): "rx tx split
+from next onwards will be a public feature", so it is on jtdx-vu and qt6-port
+for the next release.
+**Not tested on air yet.**
+- Preferences… > Audio: **Receive** / **Transmit** beside "Use TCI / VITA-49
+  Audio" (`TCIAudioRx` / `TCIAudioTx`, default on = as before). The Input /
+  Output lists follow the boxes at once; "TCI audio" in a list no longer
+  overwrites the saved sound card on OK.
+- Rig bits `tci__norx` 0x800000 / `tci__notx` 0x1000000 beside `tci__audio`.
+- MainWindow `m_tciRx` / `m_tciTx` (m_tci = either), `setTciAudio ()`,
+  `setPeriods ()`; the settings-accepted block switches each direction alone.
+- TCITransceiver: no receive audio to the decoder and no watchdog with
+  Receive off; `trx:..,tci` (ExpertSDR3) only with Transmit on.
+- FlexTransceiver: DAX RX stream only with Receive, DAX TX stream / relay /
+  station borrowing only with Transmit; panel ", TX by sound card".
+- Qt 5 port: device names via `deviceName ()`, `QAudio::AudioInput`.
+
 ### 2026-12-29 — v0.7.8-rc9 and v0.7.8-rc9-qt6 built (Manoj, end of day)
 
 Versions.cmake 0.7.8-rc9 (jtdx-vu `3172711c`, qt6-port `986e8275`), tags pushed
@@ -611,7 +633,7 @@ MSHV-scale slider. No code change.
   ALC) was used once from HUB_NVME scratch and then deleted. AetherSDR keeps
   `tx_sensors_enable` per client, so a second client does not disturb JTDX-VU.
 
-### 2026-12-23 — On hold: separate TCI receive / transmit audio (VU24DX's QO-100)
+### 2026-12-23 — On hold: separate TCI receive / transmit audio (VU24DX's QO-100) — built 30-12-2026, see above
 
 Manoj asked why TCI receive and transmit audio can't be chosen apart: needed
 for QO-100 setups with separate chains (VU24DX: RX on an RTL-SDR through a

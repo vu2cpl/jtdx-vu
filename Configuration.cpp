@@ -468,6 +468,9 @@ private:
   Q_SLOT void on_rig_combo_box_currentIndexChanged (int);
   Q_SLOT void on_refresh_push_button_clicked ();
   Q_SLOT void on_tci_audio_check_box_clicked(bool checked);
+  Q_SLOT void on_tci_audio_rx_check_box_clicked(bool checked);   // JTDX-VU
+  Q_SLOT void on_tci_audio_tx_check_box_clicked(bool checked);
+  void show_tci_audio_boxes ();
   Q_SLOT void on_sound_input_combo_box_currentTextChanged (QString const&);
   Q_SLOT void on_sound_output_combo_box_currentTextChanged (QString const&);
   Q_SLOT void on_add_macro_push_button_clicked (bool = false);
@@ -774,6 +777,8 @@ private:
   bool rig_power_off_;
   bool rig_ptt_share_;
   bool tci_audio_;
+  bool tci_audio_rx_ {true};   // JTDX-VU: rig audio for receive / transmit, each on its own
+  bool tci_audio_tx_ {true};   // (RX from a sound card, TX over TCI / VITA-49: QO-100, VU24DX)
   bool id_after_73_;
   bool tx_QSY_allowed_;
   bool spot_to_psk_reporter_;
@@ -1038,7 +1043,9 @@ bool Configuration::do_pwr () const {return m_->do_pwr_;}
 bool Configuration::rig_power () const {return m_->rig_power_;}
 bool Configuration::rig_power_off () const {return m_->rig_power_off_;}
 bool Configuration::rig_ptt_share () const {return m_->rig_ptt_share_;}
-bool Configuration::tci_audio () const {return m_->tci_audio_;}
+bool Configuration::tci_audio () const {return m_->tci_audio_ && (m_->tci_audio_rx_ || m_->tci_audio_tx_);}
+bool Configuration::tci_audio_rx () const {return m_->is_tci_ && m_->tci_audio_ && m_->tci_audio_rx_;}
+bool Configuration::tci_audio_tx () const {return m_->is_tci_ && m_->tci_audio_ && m_->tci_audio_tx_;}
 bool Configuration::id_after_73 () const {return m_->id_after_73_;}
 bool Configuration::tx_QSY_allowed () const {return m_->tx_QSY_allowed_;}
 bool Configuration::spot_to_psk_reporter () const
@@ -2166,6 +2173,9 @@ Radio::convert_dark("#fafbfe",useDarkStyle_),Radio::convert_dark("#dcdef1",useDa
   ui_->rig_power_off_check_box->setChecked (rig_power_off_);
   ui_->rig_ptt_share_check_box->setChecked (rig_ptt_share_);
   ui_->tci_audio_check_box->setChecked (tci_audio_);
+  ui_->tci_audio_rx_check_box->setChecked (tci_audio_rx_);
+  ui_->tci_audio_tx_check_box->setChecked (tci_audio_tx_);
+  show_tci_audio_boxes ();
   ui_->sbTopFreq->setValue (ntopfreq65_);
   ui_->sbAnswerCQCounter->setValue (nAnswerCQCounter_);
   ui_->sbAnswerInCallCounter->setValue (nAnswerInCallCounter_);
@@ -2502,6 +2512,8 @@ void Configuration::impl::read_settings ()
   rig_power_off_ = settings_->value ("RigPower_off", rig_power_).toBool ();
   rig_ptt_share_ = settings_->value ("RigShare_ptt", false).toBool ();
   tci_audio_ = settings_->value ("TCIAudio", is_tci_).toBool ();
+  tci_audio_rx_ = settings_->value ("TCIAudioRx", true).toBool ();
+  tci_audio_tx_ = settings_->value ("TCIAudioTx", true).toBool ();
   if(settings_->value ("hideAfrica").toString()=="false" || settings_->value ("hideAfrica").toString()=="true")
     hideAfrica_ = settings_->value ("hideAfrica").toBool ();
   else hideAfrica_ = false;
@@ -2915,6 +2927,8 @@ void Configuration::impl::write_settings ()
   settings_->setValue ("RigPower_off", rig_power_off_);
   settings_->setValue ("RigShare_ptt", rig_ptt_share_);
   settings_->setValue ("TCIAudio", tci_audio_);
+  settings_->setValue ("TCIAudioRx", tci_audio_rx_);
+  settings_->setValue ("TCIAudioTx", tci_audio_tx_);
   settings_->setValue ("hideAfrica", hideAfrica_);
   settings_->setValue ("hideAntarctica", hideAntarctica_);
   settings_->setValue ("hideAsia", hideAsia_);
@@ -3165,6 +3179,7 @@ void Configuration::impl::set_rig_invariants ()
     && TransceiverFactory::handshake_hardware == static_cast<TransceiverFactory::Handshake> (ui_->CAT_handshake_button_group->checkedId ());
   is_tci_ = ui_->rig_combo_box->currentText().startsWith("TCI Cli") || ui_->rig_combo_box->currentText().startsWith("FlexRadio VITA");
   ui_->tci_audio_check_box->setVisible(is_tci_);
+  show_tci_audio_boxes ();
   ui_->test_CAT_push_button->setStyleSheet ({});
 
   ui_->CAT_poll_interval_label->setEnabled (!asynchronous_CAT);
@@ -3469,7 +3484,12 @@ TransceiverFactory::ParameterPack Configuration::impl::gather_rig_data ()
   if(ui_->rig_power_off_check_box->isChecked ()) result.poll_interval |= rig__power_off;
   if(ui_->qo100_rig_spin_box->value () > 0.) result.poll_interval |= no__probe;   // JTDX-VU: QO-100 through SDR-Control
   if(ui_->rig_ptt_share_check_box->isChecked ()) result.poll_interval |= ptt__share;
-  if(is_tci_ && ui_->tci_audio_check_box->isChecked ()) result.poll_interval |= tci__audio;
+  if(is_tci_ && ui_->tci_audio_check_box->isChecked ()
+     && (ui_->tci_audio_rx_check_box->isChecked () || ui_->tci_audio_tx_check_box->isChecked ())) {
+    result.poll_interval |= tci__audio;
+    if (!ui_->tci_audio_rx_check_box->isChecked ()) result.poll_interval |= tci__norx;   // JTDX-VU: RX from a sound card
+    if (!ui_->tci_audio_tx_check_box->isChecked ()) result.poll_interval |= tci__notx;   // JTDX-VU: TX to a sound card
+  }
   result.ptt_type = static_cast<TransceiverFactory::PTTMethod> (ui_->PTT_method_button_group->checkedId ());
   result.ptt_port = ui_->PTT_port_combo_box->currentText ();
   result.audio_source = static_cast<TransceiverFactory::TXAudioSource> (ui_->TX_audio_source_button_group->checkedId ());
@@ -3570,7 +3590,8 @@ void Configuration::impl::accept ()
   // and save user parameters.
   {
     auto const& device_name = ui_->sound_input_combo_box->currentText ();
-    if (device_name != audio_input_device_.deviceName ())
+    // JTDX-VU: "TCI audio" is no sound card: keep the one chosen before
+    if (device_name != "TCI audio" && device_name != audio_input_device_.deviceName ())
       {
         auto const& default_device = QAudioDeviceInfo::defaultInputDevice ();
         if (device_name == default_device.deviceName ())
@@ -3599,7 +3620,7 @@ void Configuration::impl::accept ()
 
   {
     auto const& device_name = ui_->sound_output_combo_box->currentText ();
-    if (device_name != audio_output_device_.deviceName ())
+    if (device_name != "TCI audio" && device_name != audio_output_device_.deviceName ())
       {
         auto const& default_device = QAudioDeviceInfo::defaultOutputDevice ();
         if (device_name == default_device.deviceName ())
@@ -3712,6 +3733,8 @@ void Configuration::impl::accept ()
   rig_power_off_ = ui_->rig_power_off_check_box->isChecked ();
   rig_ptt_share_ = ui_->rig_ptt_share_check_box->isChecked ();
   tci_audio_ = ui_->tci_audio_check_box->isChecked ();
+  tci_audio_rx_ = ui_->tci_audio_rx_check_box->isChecked ();
+  tci_audio_tx_ = ui_->tci_audio_tx_check_box->isChecked ();
   id_after_73_ = ui_->CW_id_after_73_check_box->isChecked ();
   tx_QSY_allowed_ = ui_->tx_QSY_check_box->isChecked ();
   monitor_off_at_startup_ = ui_->monitor_off_check_box->isChecked ();
@@ -5591,6 +5614,31 @@ void Configuration::impl::on_refresh_push_button_clicked ()
 void Configuration::impl::on_tci_audio_check_box_clicked(bool checked)
 {
   tci_audio_ = checked;
+  show_tci_audio_boxes ();
+  on_refresh_push_button_clicked ();   // JTDX-VU: Input / Output lists follow at once
+}
+
+// JTDX-VU: Receive / Transmit beside "Use TCI / VITA-49 Audio": which
+// directions take the rig's own audio; the other one uses the sound card
+// chosen below (e.g. RX from SDR Console through VAC, TX over VITA-49)
+void Configuration::impl::on_tci_audio_rx_check_box_clicked(bool checked)
+{
+  tci_audio_rx_ = checked;
+  on_refresh_push_button_clicked ();
+}
+
+void Configuration::impl::on_tci_audio_tx_check_box_clicked(bool checked)
+{
+  tci_audio_tx_ = checked;
+  on_refresh_push_button_clicked ();
+}
+
+void Configuration::impl::show_tci_audio_boxes ()
+{
+  ui_->tci_audio_rx_check_box->setVisible (is_tci_);
+  ui_->tci_audio_tx_check_box->setVisible (is_tci_);
+  ui_->tci_audio_rx_check_box->setEnabled (ui_->tci_audio_check_box->isChecked ());
+  ui_->tci_audio_tx_check_box->setEnabled (ui_->tci_audio_check_box->isChecked ());
 }
 
 void Configuration::impl::on_sound_input_combo_box_currentTextChanged (QString const& text)
@@ -6773,7 +6821,7 @@ bool Configuration::impl::load_audio_devices (QAudio::Mode mode, QComboBox * com
 
   int current_index = -1;
   int default_index = -1;
-  if (is_tci_ && tci_audio_) {
+  if (is_tci_ && tci_audio_ && (QAudio::AudioInput == mode ? tci_audio_rx_ : tci_audio_tx_)) {
     default_index = 0;
     QList<QVariant> channel_counts;
     QList<int> scc({1});

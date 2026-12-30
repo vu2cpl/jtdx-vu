@@ -84,6 +84,8 @@ public:
   #define tci__audio 0x100000
   #define tci__agcc 0x200000
   #define ptt__share 0x400000
+  #define tci__norx 0x800000    // JTDX-VU: with tci__audio, receive from the sound card, not the rig
+  #define tci__notx 0x1000000   // JTDX-VU: with tci__audio, transmit to the sound card, not the rig
 
   TransceiverFactory ();
   ~TransceiverFactory ();

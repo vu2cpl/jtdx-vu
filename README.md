@@ -589,6 +589,14 @@ or Pi 5 is recommended.
   Up to v0.7.6-rc1, a drop in the middle of an over left every later over
   silent (PTT keyed, no TX audio) until JTDX-VU was restarted; fixed in
   v0.7.6.
+  **Receive and transmit audio can come from different places** (since
+  0.7.8): Preferences… > Audio > *Use TCI / VITA-49 Audio* has **Receive** and
+  **Transmit** tick boxes. A direction left unticked uses the sound card
+  chosen as Input or Output, e.g. receive from SDR Console through a virtual
+  audio cable while a Flex transmits over VITA-49 (QO-100 with a separate
+  receiver). With Receive unticked the Flex opens no DAX RX stream and the
+  receive-audio watchdog is off; with Transmit unticked it opens no DAX TX
+  stream and ExpertSDR is not asked for TCI transmit audio.
   With TCI audio on, JTDX-VU also watches the receive audio: if none
   arrives for 10 s (Tx aside), it asks for it again once, then says
   "no audio from the SDR program - restart it" and keeps retrying until

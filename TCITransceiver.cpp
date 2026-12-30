@@ -169,6 +169,8 @@ TCITransceiver::TCITransceiver (std::unique_ptr<TransceiverBase> wrapped,QString
   , rig_power_ {(poll_interval & rig__power) == rig__power}
   , rig_power_off_ {(poll_interval & rig__power_off) == rig__power_off}
   , tci_audio_ {(poll_interval & tci__audio) == tci__audio}
+  , tci_rx_audio_ {tci_audio_ && !(poll_interval & tci__norx)}   // JTDX-VU: RX from a sound card when off
+  , tci_tx_audio_ {tci_audio_ && !(poll_interval & tci__notx)}   // JTDX-VU: TX to a sound card when off
   , commander_ {nullptr}
   , tci_timer1_ {nullptr}
   , tci_loop1_ {nullptr}
@@ -1304,6 +1306,7 @@ quint32 TCITransceiver::writeAudioData (float * data, qint32 maxSize)
   fprintf (pFile,"%s(%0.1f) TCI do_audio:%d audio_:%d state:%d\n",m_jtdxtime->currentDateTimeUtc2().toString("hh:mm:ss.zzz").toStdString().c_str(),m_jtdxtime->GetOffset(),on,audio_,state().audio());
   fclose (pFile);
 #endif
+  on = on && tci_rx_audio_;   // JTDX-VU: receive from the sound card - write nothing to the decoder
   if (on) {
     dec_data.params.kin = 0;
     m_bufferPos = 0;
@@ -1378,7 +1381,8 @@ quint32 TCITransceiver::writeAudioData (float * data, qint32 maxSize)
         else busy_PTT_ = true;
         requested_PTT_ = on;
         if (ESDR3) {
-          const QString cmd = CmdTrx + SmDP + rx_ + SmCM + (on ? "true" : "false") + SmCM + "tci"+ SmTZ;
+          // JTDX-VU: TX audio from TCI only when JTDX-VU sends it; else the SDR's own input (a sound card)
+          const QString cmd = CmdTrx + SmDP + rx_ + SmCM + (on ? "true" : "false") + (tci_tx_audio_ ? SmCM + "tci" : QString {}) + SmTZ;
           sendTextMessage(cmd);
         } else {
           const QString cmd = CmdTrx + SmDP + rx_ + SmCM + (on ? "true" : "false") + SmTZ;
@@ -1621,7 +1625,7 @@ void TCITransceiver::do_poll ()
   // not come, report it, so the main window reconnects and says so. Seen with
   // AetherSDR 26.9.5, which can stop sending audio after the last audio client
   // has been gone for more than 10 s, while still answering audio_start.
-  if (tci_audio_ && tci_Ready && inConnected && error_.isEmpty ()) {
+  if (tci_rx_audio_ && tci_Ready && inConnected && error_.isEmpty ()) {
     qint64 const now = QDateTime::currentMSecsSinceEpoch ();
     if (PTT_ || last_rx_audio_ms_ == 0) last_rx_audio_ms_ = now;
     else if (now - last_rx_audio_ms_ > 10000) {
