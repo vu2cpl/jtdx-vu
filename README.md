@@ -234,6 +234,11 @@ or Pi 5 is recommended.
   queue shows above the Rx Frequency pane while it has calls; right-click
   there (or the decode again) to remove one, or clear it. A queued QSO
   counts as your own run, so Auto CQ carries on afterwards. FT modes only.
+  Since 0.7.8 **each band has its own queue**: on a band change (band menu
+  or the rig) the old band's queue is kept aside and the new band's comes
+  back, and the status line says so. A "Waiting CALL" ends on a band
+  change; he stays in his band's queue, and back on that band his QSO
+  starts from the beginning. The queues are not kept over a restart.
   Since v0.7.5 a queued pick also switches **Enable Tx** on if
   it was off (and moves your Tx period to the opposite one from where the
   station was heard), so the queue works while you are only listening.
