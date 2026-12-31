@@ -320,6 +320,17 @@ Last updated: 2026-12-31
 
 ## What changed
 
+### 2026-12-31 — v0.7.8-rc10 and v0.7.8-rc10-qt6 built
+
+Pre-releases at Manoj's yes: `v0.7.8-rc10` (jtdx-vu `2ec6408d`) and
+`v0.7.8-rc10-qt6` (qt6-port `bc9ef43c`): one queue per band plus the RX/TX
+audio split. Tag runs green (macos 52974295467 / 52974294595, windows
+52974295214 / 52974294598); Intel zips from manual branch runs 52975177289 /
+52975181390, checked (sha, version, x86_64, codesign) and uploaded. All three
+platforms on both. Zips in ~/Desktop/jdxvu/test (rc9 trashed). Shack Mac:
+0.7.8-rc10-priv-qt6 (qt6-priv `53296cc9`). Tester mail to Ranjith VU2OY drafted
+in JTDX-records (reply in the rc9-qt6 thread).
+
 ### 2026-12-31 — One queue per band (Ranjith VU2OY)
 
 Ranjith (rc9-qt6, 31-12-2026): "q is not cleared on band change". His
