@@ -1,6 +1,6 @@
 # HANDOVER — JTDX-VU
 
-Last updated: 2026-12-30
+Last updated: 2026-12-31
 
 ## Current state
 
@@ -319,6 +319,24 @@ Last updated: 2026-12-30
   `spctl -a -vv -t exec` → "Notarized Developer ID".
 
 ## What changed
+
+### 2026-12-31 — One queue per band (Ranjith VU2OY)
+
+Ranjith (rc9-qt6, 31-12-2026): "q is not cleared on band change". His
+screenshots: TL8GD queued and "Waiting TL8GD" on 20m, still both after the
+change to 40m. Manoj picked option 3 of three (1 clear on band change,
+2 clear on band and mode change, 3 a queue per band).
+- `queueBandSwitch (oldBand, newBand)`, called from `band_change_reset`
+  (band menu `band_changed` and rig-side `displayDialFrequency`; not on a
+  mode change). `m_bandQueues` holds `m_queue` + `m_queueWait` per band;
+  `m_queueBand` is the band the live queue belongs to, so a second call for
+  the same change does nothing. `m_queueHeard` cleared, `houndPauseEnd ()`,
+  `queueChanged ()` ends a "Waiting CALL" for a station not in the new queue.
+  `m_qsoResume` is not kept (back on the band, the QSO starts from 0).
+- Status line: "Band changed: …; 20m queue kept for later (TL8GD); 40m queue
+  back (…)"; ALL.TXT line "Queue: …" with debug writing on.
+- Not saved over a restart (the queue never was). The ignore list stays
+  global. Built locally; **not tested on air yet**. Also on qt6-port.
 
 ### 2026-12-30 — Receive / transmit audio each on its own (public from the next release)
 

@@ -750,6 +750,9 @@ private:
   BandModeSwitcher *m_switcher {nullptr};  // JTDX-VU
   bool m_nonstop {false};  // JTDX-VU Non-stop (Tx watchdog still applies)
   QStringList m_queue;          // JTDX-VU: right-click queue, called by AutoSeq when next decoded
+  struct BandQueue { QStringList queue; QSet<QString> wait; };
+  QHash<QString, BandQueue> m_bandQueues;   // JTDX-VU: the queue of each band we left, back when we return
+  QString m_queueBand;          // JTDX-VU: the band m_queue belongs to
   QWidget * m_queueBox {nullptr};
   QListWidget * m_queueList {nullptr};
   QStringList m_ignored;        // JTDX-VU: right-click > Ignore, never answered by AutoSeq (kept per profile)
@@ -974,7 +977,8 @@ private:
   void fadeTimeout ();
   void qsoResumeSave (QString const& call);
   void qsoResume (QString const& call);
-  void band_change_reset (bool modeChange = false);  // JTDX-VU: Auto CQ and Enable Tx off on a new band / mode
+  void band_change_reset (bool modeChange = false, QString const& oldBand = {}, QString const& newBand = {});
+  QString queueBandSwitch (QString const& oldBand, QString const& newBand);  // JTDX-VU: one queue per band  // JTDX-VU: Auto CQ and Enable Tx off on a new band / mode
   bool nonstop_active () const;  // JTDX-VU: Non-stop on and not in Hound mode
   bool watchdog_counts (qint64 sec) const;  // JTDX-VU: does the Tx watchdog count the minute ending at 'sec'
   bool singleshot_now () const;  // JTDX-VU: 1 QSO, or Non-stop with a QSO we answered

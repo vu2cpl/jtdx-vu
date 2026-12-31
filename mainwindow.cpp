@@ -3000,8 +3000,39 @@ void MainWindow::bumpFqso(int n)                                 //bumpFqso()
 // Auto CQ) and Enable Tx switch off (Manoj, 2026-10-03; Enable Tx and mode
 // changes 2026-12-10), whether the band was changed here or on the rig / SDR
 // program. AnsB4 and 1 QSO stay as set (Manoj, 2026-10-04).
-void MainWindow::band_change_reset (bool modeChange)
+// JTDX-VU (Ranjith VU2OY / Manoj, 31-12-2026): "q is not cleared on band
+// change".  Each band has its own queue: leaving a band keeps its queue (and
+// its Halt-and-queue waits) aside, coming back brings it back.  A "Waiting
+// CALL" ends, since he is not on the new band; he stays in his band's queue.
+// Where a QSO stood (m_qsoResume) is not kept: back on the band he starts
+// from 0.  Not saved over a restart, like the queue itself.
+QString MainWindow::queueBandSwitch (QString const& oldBand, QString const& newBand)
 {
+  QString const from = m_queueBand.isEmpty () ? oldBand : m_queueBand;   // a second call for the same change does nothing
+  if (newBand.isEmpty () || from == newBand) return {};
+  QStringList const left = m_queue;
+  if (!from.isEmpty ()) {
+    if (m_queue.isEmpty ()) m_bandQueues.remove (from);
+    else m_bandQueues.insert (from, BandQueue {m_queue, m_queueWait});
+  }
+  auto const back = m_bandQueues.take (newBand);
+  m_queue = back.queue;
+  m_queueWait = back.wait;
+  m_queueHeard.clear ();
+  m_queueBand = newBand;
+  houndPauseEnd ();
+  queueChanged ();   // ends a "Waiting CALL" for a station not in this queue
+  if (m_config.write_decoded_debug () && (!left.isEmpty () || !m_queue.isEmpty ()))
+    writeToALLTXT ("Queue: " + from + " kept (" + left.join (", ") + "), " + newBand + " back (" + m_queue.join (", ") + ")");
+  QStringList notes;
+  if (!left.isEmpty ()) notes << tr ("%1 queue kept for later (%2)").arg (from, left.join (", "));
+  if (!m_queue.isEmpty ()) notes << tr ("%1 queue back (%2)").arg (newBand, m_queue.join (", "));
+  return notes.join ("; ");
+}
+
+void MainWindow::band_change_reset (bool modeChange, QString const& oldBand, QString const& newBand)
+{
+  QString const queueNote = modeChange ? QString {} : queueBandSwitch (oldBand, newBand);
   QStringList off;
   if (m_cnsButton && m_cnsButton->isChecked ()) { m_cnsButton->setChecked (false); off << tr ("Auto CQ"); }
   if (m_enableTx || m_transmitting) {
@@ -3013,7 +3044,11 @@ void MainWindow::band_change_reset (bool modeChange)
     setTimeOffset (0, modeChange ? "reset by mode change" : "reset by band change");
     off << tr ("time offset");
   }
-  if (!off.isEmpty ()) showStatusMessage ((modeChange ? tr ("Mode changed: %1 switched off") : tr ("Band changed: %1 switched off")).arg (off.join (", ")), 10000);
+  QStringList msg;
+  if (!off.isEmpty ()) msg << (modeChange ? tr ("Mode changed: %1 switched off") : tr ("Band changed: %1 switched off")).arg (off.join (", "));
+  else if (!queueNote.isEmpty ()) msg << tr ("Band changed");
+  if (!queueNote.isEmpty ()) msg << queueNote;
+  if (!msg.isEmpty ()) showStatusMessage (msg.join ("; "), 10000);
 }
 
 // JTDX-VU (Manoj, 15-12-2026): a time shift is for one QSO, and it ends
@@ -3097,7 +3132,7 @@ void MainWindow::displayDialFrequency ()
           else { m_pwrBandTxMemory[curBand] = ui->outAttenuation->value(); }
       }
       rxBandRecall (band_name + m_mode);   // JTDX-VU
-      band_change_reset ();   // JTDX-VU: band changed on the rig side
+      band_change_reset (false, m_lastBand, band_name);   // JTDX-VU: band changed on the rig side
       startup=false;
     }
     ui->bandComboBox->setCurrentText (band_name);
@@ -8683,7 +8718,7 @@ void MainWindow::band_changed (Frequency f)
           cleared=true;
       }
     }
-    if (oldband != newband) band_change_reset ();
+    if (oldband != newband) band_change_reset (false, oldband, newband);
 //    m_lastBand.clear ();
     m_bandEdited = false;
     psk_Reporter->sendReport();      // Upload any queued spots before changing band
