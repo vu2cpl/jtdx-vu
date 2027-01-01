@@ -1,6 +1,6 @@
 # HANDOVER — JTDX-VU
 
-Last updated: 2026-12-31
+Last updated: 2027-01-01
 
 ## Current state
 
@@ -319,6 +319,20 @@ Last updated: 2026-12-31
   `spctl -a -vv -t exec` → "Notarized Developer ID".
 
 ## What changed
+
+### 2027-01-01: sound card transmit was silent in the Qt 6 builds
+
+Found by Manoj on a radio fed by a USB sound card: PTT keyed, no audio. Qt 6
+(6.12 checked) calls `bytesAvailable ()` on the audio source before it reads in
+pull mode; `Modulator` did not override it, so `QIODevice`'s 0 stood and the
+sound card played silence. `Modulator.hpp` now says there is data while a
+transmission is on. Every `-qt6` pre-release up to and including
+**v0.7.8-rc10-qt6** has the fault on a sound card (radio interface, virtual
+cable). TCI transmit and FlexRadio transmit do not use this path. Qt 5 builds
+are not affected: Qt 5 reads without asking, so `jtdx-vu` needs no change
+until this branch is merged. Checked on macOS by decoding what the app hands to
+the system: FT8, DT 0.0. Windows and Linux: not yet checked with a sound card.
+No new pre-release built yet.
 
 ### 2026-12-31 — v0.7.8-rc10 and v0.7.8-rc10-qt6 built
 
