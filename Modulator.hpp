@@ -33,6 +33,14 @@ public:
   bool isTuning () const {return m_tuning;}
   double frequency () const {return m_frequency;}
   bool isActive () const {return m_state != Idle;}
+
+  // JTDX-VU: Qt 6 reads only what the device says it has; the stock 0 from
+  // QIODevice means silence on the sound card.  While a transmission is on,
+  // the next samples can always be made.  Same thread as readData ().
+  qint64 bytesAvailable () const override
+  {
+    return (Idle == m_state ? 0 : qint64 (1) << 20) + QIODevice::bytesAvailable ();
+  }
   void setSpread(double s) {m_fSpread=s;}
   void setPeriod(double p) {m_period=p;}
   void set_nsym(int n) {m_symbolsLength=n;}
